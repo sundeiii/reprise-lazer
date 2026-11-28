@@ -25,12 +25,14 @@ namespace osu.Game.Tests.Visual.Menus
 
         public override void SetUpSteps()
         {
-            base.SetUpSteps();
+            // On from the start, as a player who uses them: set during the intro, before the menu first comes up.
+            CreateNewGame();
+            AddStep("set legacy skin", () => Game.Dependencies.Get<SkinManager>().CurrentSkinInfo.Value = Game.Dependencies.Get<SkinManager>().DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Game.LocalConfig.SetValue(OsuSetting.StableMainMenu, true));
+            ConfirmAtMainMenu();
 
             AddStep("don't fetch online content", () => Game.ChildrenOfType<OnlineMenuBanner>().Single().FetchOnlineContent = false);
             AddStep("disable return to top on idle", () => buttons.ReturnToTopOnIdle = false);
-            AddStep("set legacy skin", () => Game.Dependencies.Get<SkinManager>().CurrentSkinInfo.Value = Game.Dependencies.Get<SkinManager>().DefaultClassicSkin.SkinInfo);
-            AddStep("use stable layouts", () => Game.LocalConfig.SetValue(OsuSetting.StableMainMenu, true));
         }
 
         [Test]
@@ -95,6 +97,9 @@ namespace osu.Game.Tests.Visual.Menus
         public void TestLogoInPlaceBackFromSongSelect()
         {
             AddUntilStep("stable menu", () => Game.ChildrenOfType<LegacyMainMenu>().Any(m => m.IsLoaded));
+            // The start screen (before the menu is opened): only stable's logo, not the game's as well.
+            AddWaitStep("let the logo arrive", 5);
+            AddAssert("game's logo unseen at the start", () => Game.ChildrenOfType<OsuLogo>().Single().Colour == Color4.Transparent);
             AddStep("open the menu", () => buttons.State = ButtonSystemState.TopLevel);
             AddStep("click Play", () => button("play").TriggerClick());
             AddStep("click Freeplay", () => button("freeplay").TriggerClick());

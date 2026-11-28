@@ -336,10 +336,12 @@ namespace osu.Game.Screens.Menu
         {
             base.LogoArriving(logo, resuming);
 
-            Buttons.SetOsuLogo(logo);
-
             logo.FadeColour(Color4.White, 100, Easing.OutQuint);
             logo.FadeIn(100, Easing.OutQuint);
+
+            // After the colour above: with osu!stable's menu, the button system makes the game's logo unseen (stable's is drawn in
+            // its place), which the fade to white undid (both logos showed when the menu first came up).
+            Buttons.SetOsuLogo(logo);
 
             logoProxy = logo.ProxyToContainer(logoTarget);
 
