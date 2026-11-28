@@ -38,6 +38,9 @@ namespace osu.Game.Screens.Play
         private const double pass_delay = 20;
         private const double fail_delay = 130;
 
+        // Stable plays a queued sound up to 400ms after its time (after a stutter), not later.
+        private const double late_window = 400;
+
         private readonly IReadOnlyList<BreakPeriod> breaks;
         private readonly HealthProcessor healthProcessor;
 
@@ -312,10 +315,10 @@ namespace osu.Game.Screens.Play
                 }
             }
 
-            if (soundTime is double at && time >= at && (!soundsHeld || time - at >= 200))
+            if (soundTime is double at && time >= at && (!soundsHeld || time - at >= late_window))
             {
                 // Not when seeking far past it (a replay).
-                if (time - at < 200)
+                if (time - at < late_window)
                 {
                     stopSound();
                     soundChannel = (passed ? passSample : failSample)?.GetChannel();
