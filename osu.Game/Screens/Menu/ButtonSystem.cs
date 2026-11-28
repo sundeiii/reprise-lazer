@@ -532,6 +532,21 @@ namespace osu.Game.Screens.Menu
         private ScheduledDelegate? logoDelayedAction;
         private IDisposable? logoTracking;
 
+        protected override void Update()
+        {
+            base.Update();
+
+            // osu!stable's menu: its logo kept where stable's goes for the screen's size now (the size can change after it was placed,
+            // as the screen settles after coming back from another, or with the window), unless it's on its way somewhere.
+            if (stableLayout && logo?.Parent != null && state is ButtonSystemState.TopLevel or ButtonSystemState.Play or ButtonSystemState.Edit or ButtonSystemState.Multi
+                && !logo.Transforms.Any(t => t.TargetMember == nameof(Position)))
+            {
+                var position = Skinning.LegacyMainMenu.LogoPosition(logo.Parent.DrawSize, stableIdle);
+                if (logo.Position != position)
+                    logo.Position = position;
+            }
+        }
+
         private void updateLogoState(ButtonSystemState lastState = ButtonSystemState.Initial)
         {
             if (logo == null) return;
@@ -551,8 +566,19 @@ namespace osu.Game.Screens.Menu
                 var position = Skinning.LegacyMainMenu.LogoPosition(logo.Parent?.DrawSize ?? Vector2.Zero, stableIdle);
 
                 StableLogoScale = scale;
-                logo.MoveTo(position, stableIdle ? 2000 : 400, Easing.Out);
-                logo.ScaleTo(scale, 400, Easing.OutQuint);
+
+                // Back from another screen (song select's logo was in its footer): in place at once, growing in, as lazer's menu and
+                // stable's do, not gliding across from where that screen had it.
+                if (lastState == ButtonSystemState.EnteringMode)
+                {
+                    logo.MoveTo(position);
+                    logo.ScaleTo(scale, 200, Easing.OutQuint);
+                }
+                else
+                {
+                    logo.MoveTo(position, stableIdle ? 2000 : 400, Easing.Out);
+                    logo.ScaleTo(scale, 400, Easing.OutQuint);
+                }
 
                 // Stable's own logo is drawn over it.
                 logo.FadeColour(Color4.Transparent);

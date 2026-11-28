@@ -7,6 +7,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.IO.Stores;
+using osu.Framework.Screens;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
 using osu.Game.Screens.Menu;
@@ -88,6 +89,28 @@ namespace osu.Game.Tests.Visual.Menus
             AddStep("stop using stable layouts", () => Game.LocalConfig.SetValue(OsuSetting.StableMainMenu, false));
             AddUntilStep("game's menu", () => !Game.ChildrenOfType<LegacyMainMenu>().Any() && !buttons.StableLayout);
             AddUntilStep("game's logo seen again", () => Game.ChildrenOfType<OsuLogo>().Single().Colour == Color4.White);
+        }
+
+        [Test]
+        public void TestLogoInPlaceBackFromSongSelect()
+        {
+            AddUntilStep("stable menu", () => Game.ChildrenOfType<LegacyMainMenu>().Any(m => m.IsLoaded));
+            AddStep("open the menu", () => buttons.State = ButtonSystemState.TopLevel);
+            AddStep("click Play", () => button("play").TriggerClick());
+            AddStep("click Freeplay", () => button("freeplay").TriggerClick());
+            AddUntilStep("song select", () => Game.ScreenStack.CurrentScreen is osu.Game.Screens.Select.SongSelect { IsLoaded: true });
+            AddWaitStep("let it settle", 5);
+
+            AddStep("back", () => Game.ScreenStack.CurrentScreen.Exit());
+            AddUntilStep("main menu at the top", () => Game.ScreenStack.CurrentScreen is osu.Game.Screens.Menu.MainMenu && buttons.State == ButtonSystemState.TopLevel);
+            // Straight there, as lazer's menu and stable's do: not gliding across from song select's footer.
+            AddAssert("logo not gliding", () => !Game.ChildrenOfType<OsuLogo>().Single().Transforms.Any(t => t.TargetMember == nameof(OsuLogo.Position)));
+            AddWaitStep("wait", 10);
+            AddAssert("logo where stable's is", () =>
+            {
+                var logo = Game.ChildrenOfType<OsuLogo>().Single();
+                return (logo.Position - LegacyMainMenu.LogoPosition(logo.Parent!.DrawSize, false)).Length < 0.001f;
+            });
         }
 
         // The player card, info, music bar... round the logo.
