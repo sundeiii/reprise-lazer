@@ -121,6 +121,27 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddAssert("fail shown", () => sprite(1).Alpha == 1 && sprite(0).Alpha == 0);
         }
 
+        // A replay's back and forth: the pass doesn't stay up after seeking away from it, and comes back when seeking to it again.
+        [Test]
+        public void TestSeeking()
+        {
+            create(true, 0.5);
+            AddStep("break starts", () => clock.CurrentTime = 1500);
+            AddStep("its middle", () => clock.CurrentTime = 4030);
+            AddAssert("pass shown", () => sprite(0).Alpha == 1);
+
+            AddStep("seek back in the break", () => clock.CurrentTime = 2000);
+            AddAssert("pass not shown yet", () => sprite(0).Alpha == 0 && sprite(1).Alpha == 0);
+            AddStep("on to its middle", () => clock.CurrentTime = 4030);
+            AddAssert("pass shown again", () => sprite(0).Alpha == 1);
+
+            AddStep("seek back before the break", () => clock.CurrentTime = 500);
+            AddAssert("nothing", () => sprite(0).Alpha == 0 && sprite(1).Alpha == 0);
+
+            AddStep("seek far past it", () => clock.CurrentTime = 9000);
+            AddAssert("still nothing", () => sprite(0).Alpha == 0 && sprite(1).Alpha == 0);
+        }
+
         [Test]
         public void TestOff()
         {

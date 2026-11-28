@@ -61,6 +61,13 @@ namespace osu.Game.Screens.Play
         private BreakPeriod? currentBreak;
         private double? soundTime;
 
+        // The pass or fail sound while it plays: paused with the game (and carried on after), stopped by a seek.
+        private SampleChannel? soundChannel;
+        private bool soundPaused;
+
+        // The clock last frame, to tell a seek (a replay's back and forth) from play.
+        private double lastTime = double.NaN;
+
         /// <summary>How many times the pass or fail sound has played (for tests).</summary>
         public int SoundsPlayed { get; private set; }
         private bool passed;
@@ -255,11 +262,23 @@ namespace osu.Game.Screens.Play
 
             double time = Time.Current;
 
+            // A seek (backwards, or over two seconds ahead at once): the sound stopped and the break worked out again for where it is now
+            // (its images are timed to the clock, so landing in one shows it from there; past it, nothing).
+            bool seeked = !double.IsNaN(lastTime) && (time < lastTime - 1 || time - lastTime > 2000);
+            lastTime = time;
+
+            if (seeked)
+            {
+                stopSound();
+                currentBreak = null;
+                hide();
+            }
+
             arrows.Alpha = enabled.Value && arrowsOn(time) ? 1 : 0;
 
             var breakNow = breaks.FirstOrDefault(b => b.HasEffect && time >= b.StartTime && time < b.EndTime);
 
-            if (breakNow != currentBreak)
+            if (breakNow != currentBreak || (seeked && breakNow != null))
             {
                 currentBreak = breakNow;
 
@@ -275,12 +294,38 @@ namespace osu.Game.Screens.Play
             // Not while the game's sounds are held (paused, or catching up after a seek): it waits for the clock to reach it again.
             bool soundsHeld = samplePlaybackDisabler?.SamplePlaybackDisabled.Value == true || Time.Elapsed <= 0;
 
+            // One already playing pauses with the game, and carries on from there after; once it's over, it's let go.
+            if (soundChannel != null && !soundPaused && !soundChannel.Playing)
+                stopSound();
+
+            if (soundChannel != null)
+            {
+                if (soundsHeld && soundChannel.Playing)
+                {
+                    soundChannel.Stop();
+                    soundPaused = true;
+                }
+                else if (!soundsHeld && soundPaused)
+                {
+                    soundChannel.Play();
+                    soundPaused = false;
+                }
+            }
+
             if (soundTime is double at && time >= at && (!soundsHeld || time - at >= 200))
             {
                 // Not when seeking far past it (a replay).
                 if (time - at < 200)
                 {
-                    (passed ? passSample : failSample)?.Play();
+                    stopSound();
+                    soundChannel = (passed ? passSample : failSample)?.GetChannel();
+
+                    if (soundChannel != null)
+                    {
+                        // Kept (not freed while paused) until it's let go.
+                        soundChannel.ManualFree = true;
+                        soundChannel.Play();
+                    }
                     SoundsPlayed++;
                 }
 
@@ -360,6 +405,25 @@ namespace osu.Game.Screens.Play
             }
         }
 
+        private void stopSound()
+        {
+            if (soundChannel is { IsDisposed: false } channel)
+            {
+                channel.Stop();
+                // Freed as any finished sound is.
+                channel.ManualFree = false;
+            }
+
+            soundChannel = null;
+            soundPaused = false;
+        }
+
+        /// <summary>Whether the pass or fail sound is playing now (for tests).</summary>
+        public bool SoundPlaying => soundChannel is { IsDisposed: false, Playing: true };
+
+        /// <summary>Whether the pass or fail image shows now (for tests).</summary>
+        public bool ImageShown => pass.Alpha > 0 || fail.Alpha > 0;
+
         private void hide()
         {
             soundTime = null;
@@ -377,6 +441,8 @@ namespace osu.Game.Screens.Play
         protected override void Dispose(bool isDisposing)
         {
             base.Dispose(isDisposing);
+
+            stopSound();
 
             if (skin.IsNotNull())
                 skin.SourceChanged -= onSkinChanged;
