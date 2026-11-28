@@ -4,11 +4,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Localisation;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Skinning.Settings;
 
 namespace osu.Game.Overlays.Settings
 {
@@ -31,6 +33,9 @@ namespace osu.Game.Overlays.Settings
         /// </summary>
         public readonly Bindable<SettingsNote.Data?> Note = new Bindable<SettingsNote.Data?>();
 
+        private readonly FillFlowContainer contentFlow;
+        private readonly Container controlRow;
+
         public SettingsItemV2(IFormControl control)
         {
             Control = control;
@@ -38,7 +43,7 @@ namespace osu.Game.Overlays.Settings
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
 
-            InternalChild = new FillFlowContainer
+            InternalChild = contentFlow = new FillFlowContainer
             {
                 RelativeSizeAxes = Axes.X,
                 AutoSizeAxes = Axes.Y,
@@ -46,7 +51,7 @@ namespace osu.Game.Overlays.Settings
                 Direction = FillDirection.Vertical,
                 Children = new Drawable[]
                 {
-                    new Container
+                    controlRow = new Container
                     {
                         RelativeSizeAxes = Axes.X,
                         AutoSizeAxes = Axes.Y,
@@ -73,6 +78,18 @@ namespace osu.Game.Overlays.Settings
                     },
                 },
             };
+        }
+
+        [BackgroundDependencyLoader]
+        private void load(LegacySettingsStyle? stableStyle)
+        {
+            // Reprise: in osu!stable's options panel, stable's control for it (the game's stays, unseen, as what changes the setting).
+            if (stableStyle == null || LegacySettingsControls.Create(Control) is not var (entry, row))
+                return;
+
+            entry.Note.BindTo(Note);
+            contentFlow.Alpha = 0;
+            AddInternal(row);
         }
 
         protected override void LoadComplete()

@@ -16,6 +16,8 @@ using osu.Game.Extensions;
 using osu.Game.Graphics.UserInterfaceV2;
 using osu.Game.Localisation;
 using osu.Game.Screens.Play.PlayerSettings;
+using osu.Game.Skinning;
+using osu.Game.Skinning.Settings;
 using osuTK;
 
 namespace osu.Game.Overlays.Settings.Sections.Audio
@@ -38,15 +40,39 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
 
         private Container<Circle> notchContainer = null!;
         private SettingsNote hintNote = null!;
-        private RoundedButton applySuggestion = null!;
+        private SettingsButtonV2 applySuggestion = null!;
 
         [Resolved]
         private OverlayColourProvider colourProvider { get; set; } = null!;
 
         [BackgroundDependencyLoader]
-        private void load(SessionAverageHitErrorTracker hitErrorTracker)
+        private void load(SessionAverageHitErrorTracker hitErrorTracker, LegacySettingsStyle? stableStyle)
         {
             averageHitErrorHistory.BindTo(hitErrorTracker.AverageHitErrorHistory);
+
+            var hint = new Container
+            {
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                // Reprise: in osu!stable's options panel, a stable row's margins (on its section line) instead.
+                Padding = stableStyle == null ? SettingsPanel.CONTENT_PADDING : new MarginPadding(),
+                Children = new Drawable[]
+                {
+                    notchContainer = new Container<Circle>
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        Width = 0.5f,
+                        Height = notch_container_height,
+                        Anchor = Anchor.TopRight,
+                        Origin = Anchor.TopRight,
+                        Padding = new MarginPadding
+                        {
+                            Horizontal = FormSliderBar<double>.InnerSlider.NUB_WIDTH / 2
+                        },
+                    },
+                    hintNote = new SettingsNote { RelativeSizeAxes = Axes.X },
+                }
+            };
 
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
@@ -67,33 +93,11 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
                         LabelFormat = v => $"{v:N0} ms",
                         TooltipFormat = BeatmapOffsetControl.GetOffsetExplanatoryText,
                     }),
-                    new Container
+                    stableStyle == null ? hint : LegacySettingsControls.Row(hint),
+                    // Reprise: a settings button (osu!stable's in its options panel; looks as the plain one did elsewhere).
+                    applySuggestion = new SettingsButtonV2
                     {
-                        RelativeSizeAxes = Axes.X,
-                        AutoSizeAxes = Axes.Y,
-                        Padding = SettingsPanel.CONTENT_PADDING,
-                        Children = new Drawable[]
-                        {
-                            notchContainer = new Container<Circle>
-                            {
-                                RelativeSizeAxes = Axes.X,
-                                Width = 0.5f,
-                                Height = notch_container_height,
-                                Anchor = Anchor.TopRight,
-                                Origin = Anchor.TopRight,
-                                Padding = new MarginPadding
-                                {
-                                    Horizontal = FormSliderBar<double>.InnerSlider.NUB_WIDTH / 2
-                                },
-                            },
-                            hintNote = new SettingsNote { RelativeSizeAxes = Axes.X },
-                        }
-                    },
-                    applySuggestion = new RoundedButton
-                    {
-                        RelativeSizeAxes = Axes.X,
                         Text = AudioSettingsStrings.ApplySuggestedOffset,
-                        Padding = SettingsPanel.CONTENT_PADDING,
                         Action = () =>
                         {
                             if (SuggestedOffset.Value.HasValue)

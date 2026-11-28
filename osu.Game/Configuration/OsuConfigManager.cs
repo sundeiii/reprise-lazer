@@ -234,6 +234,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableIntroSkip, false);
             SetDefault(OsuSetting.StableSkipButton, false);
             SetDefault(OsuSetting.StableFonts, false);
+            SetDefault(OsuSetting.StableSettings, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
@@ -743,6 +744,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's font (Aller) on song select's leaderboard and the results screen in their osu!stable layouts.</summary>
         StableFonts,
+
+        /// <summary>Reprise: osu!stable's options panel (its sidebar and look) for the settings, with a legacy skin.</summary>
+        StableSettings,
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,

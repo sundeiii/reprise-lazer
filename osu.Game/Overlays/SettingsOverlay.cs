@@ -19,6 +19,10 @@ using osu.Game.Overlays.Settings.Sections;
 using osu.Game.Overlays.Settings.Sections.Input;
 using osu.Game.Rulesets;
 using osuTK.Graphics;
+using osu.Framework.Input.Events;
+using osu.Game.Configuration;
+using osu.Game.Skinning;
+using osu.Game.Skinning.Settings;
 
 namespace osu.Game.Overlays
 {
@@ -50,6 +54,13 @@ namespace osu.Game.Overlays
 
         public void ShowAtControl<T>() where T : Drawable
         {
+            if (wantsStable)
+            {
+                Show();
+                stablePanel?.ScrollToControl<T>();
+                return;
+            }
+
             // if search isn't cleared then the target control won't be visible if it doesn't match the query
             SearchTextBox.Current.SetDefault();
 
@@ -67,15 +78,42 @@ namespace osu.Game.Overlays
 
         protected override float ExpandedPosition => lastOpenedSubPanel?.State.Value == Visibility.Visible ? -PANEL_WIDTH : base.ExpandedPosition;
 
+        private RulesetStore rulesets = null!;
+        private KeyBindingPanel keyBindingPanel = null!;
+
+        // Reprise: osu!stable's options panel instead of this one's (OsuSetting.StableSettings, with a legacy skin), with its own copy of the
+        // sections (drawn in stable's look); made the first time it's wanted.
+        private Bindable<bool> stableSettings = null!;
+        private LegacySettingsPanel? stablePanel;
+        private bool stableShown;
+
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
+        private bool wantsStable => stableSettings.Value && skinManager.CurrentSkin.Value is LegacySkin;
+
         [BackgroundDependencyLoader]
-        private void load(RulesetStore rulesets)
+        private void load(RulesetStore rulesets, OsuConfigManager config)
+        {
+            this.rulesets = rulesets;
+            stableSettings = config.GetBindable<bool>(OsuSetting.StableSettings);
+            keyBindingPanel = createSubPanel(new KeyBindingPanel());
+
+            foreach (var s in createSections())
+                AddSection(s);
+
+            foreach (var s in subPanels)
+                ContentContainer.Add(s);
+        }
+
+        private List<SettingsSection> createSections()
         {
             var sections = new List<SettingsSection>
             {
                 // This list should be kept in sync with ScreenBehaviour.
                 new GeneralSection(),
                 new SkinSection(),
-                new InputSection(createSubPanel(new KeyBindingPanel())),
+                new InputSection(keyBindingPanel),
                 new UserInterfaceSection(),
                 new GameplaySection()
             };
@@ -108,11 +146,59 @@ namespace osu.Game.Overlays
             if (today.Month == 4 && today.Day == 1)
                 sections.Insert(9, new AfToggleSection());
 
-            foreach (var s in sections)
-                AddSection(s);
+            return sections;
+        }
 
-            foreach (var s in subPanels)
-                ContentContainer.Add(s);
+        protected override void PopIn()
+        {
+            if (!wantsStable)
+            {
+                if (stableShown)
+                {
+                    stableShown = false;
+                    stablePanel?.Close();
+                }
+
+                base.PopIn();
+                return;
+            }
+
+            stableShown = true;
+
+            if (stablePanel == null)
+                AddInternal(stablePanel = new LegacySettingsPanel(createSections(), Hide));
+
+            // The game's panel stays away.
+            ContentContainer.MoveToX(-WIDTH);
+            Sidebar?.MoveToX(-SettingsSidebar.EXPANDED_WIDTH);
+
+            stablePanel.Open();
+            this.FadeIn();
+            Schedule(() => stablePanel.TakeSearchFocus());
+        }
+
+        protected override void PopOut()
+        {
+            base.PopOut();
+
+            if (stableShown)
+            {
+                stablePanel?.Close();
+                // Stable's closes as it opens (its own easing, hiding itself once closed), not with the game's fade.
+                ClearTransforms(targetMember: nameof(Alpha));
+                Alpha = 1;
+            }
+        }
+
+        protected override void OnFocus(FocusEvent e)
+        {
+            if (stableShown)
+            {
+                stablePanel?.TakeSearchFocus();
+                return;
+            }
+
+            base.OnFocus(e);
         }
 
         private T createSubPanel<T>(T subPanel)
@@ -147,7 +233,8 @@ namespace osu.Game.Overlays
                     Sidebar.FadeColour(Color4.White, 300, Easing.OutQuint);
 
                     SectionsContainer.FadeIn(500, Easing.OutQuint);
-                    ContentContainer.MoveToX(0, 500, Easing.OutQuint);
+                    // With osu!stable's panel, the game's goes back out of sight.
+                    ContentContainer.MoveToX(stableShown ? -WIDTH : 0, 500, Easing.OutQuint);
                     break;
             }
         }

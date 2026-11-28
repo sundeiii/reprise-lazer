@@ -15,6 +15,9 @@ using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osuTK;
+using osu.Game.Skinning.Settings;
+using System.Linq;
+using osu.Game.Overlays.Settings.Rendering.Stable;
 
 namespace osu.Game.Overlays.Settings
 {
@@ -85,9 +88,19 @@ namespace osu.Game.Overlays.Settings
             };
         }
 
+        [Resolved(canBeNull: true)]
+        private LegacySettingsStyle stableStyle { get; set; }
+
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
+            // Reprise: in osu!stable's panel, stable's category (Torii's StableSectionFrame: its title right-aligned, faint unless current).
+            if (stableStyle != null)
+            {
+                AddInternal(new StableSectionFrame(Header, FlowContent));
+                return;
+            }
+
             this.colourProvider = colourProvider;
             colourProvider.ColoursChanged += updateColours;
 
@@ -140,7 +153,19 @@ namespace osu.Game.Overlays.Settings
             updateColours();
         }
 
-        private bool isCurrentSection => selectedSection.Value == this;
+        private bool isCurrentSection => stableStyle != null || selectedSection.Value == this;
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            // Reprise: in osu!stable's panel, the title overlaps the room before a first subsection (as stable's); a section starting with a
+            // setting (Skin's) leaves that room itself.
+            if (stableStyle != null && FlowContent.FirstOrDefault() is not SettingsSubsection)
+                FlowContent.Padding = new MarginPadding { Top = osu.Game.Overlays.Settings.Rendering.Stable.StableOptionsMetrics.SECTION_PADDING_BEFORE };
+        }
+
+
 
         protected override bool OnHover(HoverEvent e)
         {
@@ -171,11 +196,17 @@ namespace osu.Game.Overlays.Settings
             isCurrentSection;
         private void updateColours()
         {
+            if (separator == null)
+                return;
+
             separator.Colour = colourProvider.Background6;
             dim.Colour = colourProvider.Background5;
         }
         private void updateContentFade()
         {
+            if (dim == null)
+                return;
+
             float dimFade = 0;
 
             if (!isCurrentSection)

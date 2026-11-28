@@ -7,8 +7,14 @@ using osu.Framework.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using System.Collections.Generic;
 using osu.Framework.Allocation;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Localisation;
 using osu.Game.Graphics;
+using osu.Game.Skinning;
+using osu.Game.Skinning.Settings;
+using osu.Framework.Graphics.Shapes;
+using osuTK.Graphics;
+using osu.Game.Overlays.Settings.Rendering.Stable;
 
 namespace osu.Game.Overlays.Settings
 {
@@ -49,9 +55,32 @@ namespace osu.Game.Overlays.Settings
         private const int header_height = 43;
         private const int header_font_size = 20;
 
+        [Resolved(canBeNull: true)]
+        private LegacySettingsStyle? stableStyle { get; set; }
+
         [BackgroundDependencyLoader]
         private void load()
         {
+            // Reprise: osu!stable's section header (Torii's StableSubsectionHeader: capitals at 12, the guide line's start), or the
+            // subsection's own (an input device's, with its toggle; a ruleset's, empty).
+            if (stableStyle != null)
+            {
+                bool hasOwnHeader = GetType().GetMethod(nameof(CreateHeader), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.DeclaringType != typeof(SettingsSubsection);
+
+                AddRangeInternal(new[]
+                {
+                    hasOwnHeader ? CreateHeader() : new StableSubsectionHeader(Header),
+                    new Container
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        Margin = new MarginPadding { Top = SettingsSection.ITEM_SPACING_V2 },
+                        Child = FlowContent
+                    },
+                });
+                return;
+            }
+
             AddRangeInternal(new[]
             {
                 CreateHeader(),

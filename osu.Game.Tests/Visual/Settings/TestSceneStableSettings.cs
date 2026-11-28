@@ -1,0 +1,105 @@
+// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+using System.Linq;
+using NUnit.Framework;
+using osu.Framework.Allocation;
+using osu.Framework.Graphics.Containers;
+using osu.Framework.Testing;
+using osu.Game.Configuration;
+using osu.Game.Overlays;
+using osu.Game.Overlays.Settings;
+using osu.Game.Overlays.Settings.Sections;
+using osu.Game.Skinning;
+using osu.Game.Skinning.Settings;
+using osu.Game.Overlays.Settings.Rendering.Stable;
+
+namespace osu.Game.Tests.Visual.Settings
+{
+    /// <summary>
+    /// Reprise: osu!stable's options panel for the settings (OsuSetting.StableSettings, with a legacy skin).
+    /// </summary>
+    public partial class TestSceneStableSettings : OsuManualInputManagerTestScene
+    {
+        [Resolved]
+        private SkinManager skins { get; set; } = null!;
+
+        [Resolved]
+        private OsuConfigManager config { get; set; } = null!;
+
+        private SettingsOverlay settings = null!;
+
+        private LegacySettingsPanel panel => settings.ChildrenOfType<LegacySettingsPanel>().Single();
+
+        [SetUpSteps]
+        public void SetUpSteps()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable settings", () => config.SetValue(OsuSetting.StableSettings, true));
+            AddStep("create settings", () =>
+            {
+                settings?.Expire();
+                Add(settings = new SettingsOverlay { State = { Value = Visibility.Visible } });
+            });
+            AddUntilStep("stable panel open", () => settings.ChildrenOfType<LegacySettingsPanel>().SingleOrDefault() is { IsLoaded: true, IsOpen: true });
+        }
+
+        [Test]
+        public void TestStablePanel()
+        {
+            AddUntilStep("every section in it", () => panel.ChildrenOfType<SettingsSection>().Count() >= 9);
+            AddAssert("sections titled as stable's", () => panel.ChildrenOfType<StableSectionFrame>().Count() == panel.ChildrenOfType<SettingsSection>().Count());
+            AddAssert("stable's checkboxes", () => panel.ChildrenOfType<StableCheckbox>().Count() > 20);
+            AddAssert("stable's sliders", () => panel.ChildrenOfType<StableSettingsItem>().Any(r => r.GetType().Name.StartsWith("StableSlider", System.StringComparison.Ordinal)));
+            AddAssert("stable's dropdowns", () => panel.ChildrenOfType<StableSettingsItem>().Any(r => r.GetType().Name.StartsWith("StableDropdown", System.StringComparison.Ordinal)));
+            AddUntilStep("the first section current", () => panel.CurrentSection.Value is GeneralSection);
+            AddUntilStep("opened all the way", () => panel.DrawWidth > 300);
+
+            AddStep("close", () => settings.Hide());
+            AddUntilStep("closed", () => panel.Alpha == 0);
+        }
+
+        [Test]
+        public void TestCheckboxChangesSetting()
+        {
+            AddStep("turn off stable fonts", () => config.SetValue(OsuSetting.StableFonts, false));
+            AddUntilStep("its checkbox loaded", () => fontsCheckbox() != null);
+            AddStep("scroll to it", () => panel.ScrollTo(fontsCheckbox()!));
+            AddWaitStep("let it scroll", 5);
+            AddStep("click it", () =>
+            {
+                InputManager.MoveMouseTo(fontsCheckbox()!);
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddUntilStep("setting on", () => config.Get<bool>(OsuSetting.StableFonts));
+            AddStep("turn off again", () => config.SetValue(OsuSetting.StableFonts, false));
+        }
+
+        [Test]
+        public void TestGameLookWithoutStableSetting()
+        {
+            AddStep("stop using stable settings", () => config.SetValue(OsuSetting.StableSettings, false));
+            AddStep("reopen", () =>
+            {
+                settings.Hide();
+                settings.Show();
+            });
+            AddUntilStep("stable panel closed", () => !panel.IsOpen);
+            AddUntilStep("game's sections loaded", () => settings.SectionsContainer.Any());
+        }
+
+        [TearDownSteps]
+        public void TearDownSteps()
+        {
+            AddStep("reset", () =>
+            {
+                config.SetValue(OsuSetting.StableSettings, false);
+                config.SetValue(OsuSetting.StableFonts, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
+        // The "osu!stable fonts" checkbox (its hint names Aller).
+        private StableCheckbox? fontsCheckbox() => panel.ChildrenOfType<StableCheckbox>().FirstOrDefault(c => c.FilterTerms.Any(t => t.ToString().Contains("Aller")));
+    }
+}

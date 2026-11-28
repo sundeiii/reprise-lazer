@@ -12,6 +12,8 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Input.Handlers.Tablet;
 using osu.Game.Graphics;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Overlays.Settings.Rendering.Stable;
+using osu.Game.Skinning.Settings;
 
 namespace osu.Game.Overlays.Settings.Sections.Input
 {
@@ -74,6 +76,28 @@ namespace osu.Game.Overlays.Settings.Sections.Input
             }
         }
 
+        [Resolved(canBeNull: true)]
+        private LegacySettingsStyle stableStyle { get; set; }
+
+        // Reprise: in osu!stable's options panel, one stable row of stable's buttons (the chosen one in stable's pink).
+        private FillFlowContainer stableButtons;
+
+        [BackgroundDependencyLoader]
+        private void load()
+        {
+            if (stableStyle == null)
+                return;
+
+            base.Padding = new MarginPadding();
+            AutoSizeAxes = Axes.Y;
+            InternalChild = LegacySettingsControls.Row(stableButtons = new FillFlowContainer
+            {
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                Direction = FillDirection.Horizontal,
+            });
+        }
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
@@ -83,6 +107,18 @@ namespace osu.Game.Overlays.Settings.Sections.Input
             {
                 foreach (var b in rotationPresets)
                     b.IsSelected = b.Preset == val.NewValue;
+
+                if (stableButtons != null)
+                {
+                    stableButtons.Children = Enumerable.Range(0, preset_count).Select(i =>
+                    {
+                        int rotationValue = i * 90;
+                        var button = LegacySettingsControls.BareButton($@"{rotationValue}º", false, () => tabletHandler.Rotation.Value = rotationValue, new BindableBool(true),
+                            rotationValue == val.NewValue ? StableSettingsColours.MAIN : StableSettingsColours.SECONDARY);
+                        button.Width = 1f / preset_count;
+                        return button;
+                    }).ToArray();
+                }
             }, true);
         }
 

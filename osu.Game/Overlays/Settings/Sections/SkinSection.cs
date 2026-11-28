@@ -67,20 +67,11 @@ namespace osu.Game.Overlays.Settings.Sections
                     Caption = SkinSettingsStrings.CurrentSkin,
                     Current = skins.CurrentSkinInfo,
                 }),
-                new FillFlowContainer
-                {
-                    RelativeSizeAxes = Axes.X,
-                    AutoSizeAxes = Axes.Y,
-                    Direction = FillDirection.Horizontal,
-                    Padding = SettingsPanel.CONTENT_PADDING,
-                    Children = new Drawable[]
-                    {
-                        // This is all super-temporary until we move skin settings to their own panel / overlay.
-                        new RenameSkinButton { Padding = new MarginPadding { Right = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
-                        new ExportSkinButton { Padding = new MarginPadding { Horizontal = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
-                        new DeleteSkinButton { Padding = new MarginPadding { Left = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
-                    }
-                },
+                // This is all super-temporary until we move skin settings to their own panel / overlay.
+                new SettingsButtonRow(
+                    new RenameSkinButton { Padding = new MarginPadding { Right = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
+                    new ExportSkinButton { Padding = new MarginPadding { Horizontal = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
+                    new DeleteSkinButton { Padding = new MarginPadding { Left = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f }),
                 new SettingsButtonV2
                 {
                     Text = LocalisableString.Interpolate($@"{SkinSettingsStrings.SkinLayoutEditor}..."),
@@ -94,6 +85,7 @@ namespace osu.Game.Overlays.Settings.Sections
                 stablePart(config, OsuSetting.StableMainMenu, "osu!stable main menu", "With a legacy skin, the main menu looks like osu!stable's."),
                 stablePart(config, OsuSetting.StableSongSelect, "osu!stable song select", "With a legacy skin, song select looks like osu!stable's."),
                 stablePart(config, OsuSetting.StableResults, "osu!stable results screen", "With a legacy skin, the results screen looks like osu!stable's."),
+                stablePart(config, OsuSetting.StableSettings, "osu!stable settings", "With a legacy skin, the settings look like osu!stable's options panel."),
                 stablePart(config, OsuSetting.StablePauseMenu, "osu!stable pause and fail menus", "With a legacy skin, the pause and fail menus look like osu!stable's."),
                 stablePart(config, OsuSetting.StableGameplayLeaderboard, "osu!stable in-game leaderboard", "With a legacy skin, the leaderboard during gameplay looks like osu!stable's."),
                 stablePart(config, OsuSetting.StableGameplayMods, "osu!stable in-game mod icons", "With a legacy skin, the mods during gameplay show as osu!stable's icons."),
