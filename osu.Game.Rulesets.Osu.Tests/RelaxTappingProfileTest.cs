@@ -19,7 +19,8 @@ namespace osu.Game.Rulesets.Osu.Tests
             {
                 "mrekk", "Ivaxa", "Akolibed", "NINERIK", "milosz", "lifeline", "xootynator",
                 "FlyingTuna", "BTMC", "chocomint", "WhiteCat", "Zylice", "ASecretBox", "Abyssal", "cedru",
-                "Vaxei", "Rafis", "RyuK", "Bubbleman", "rektygon", "decaten", "luciano", "Lilily",
+                "Vaxei", "Rafis", "RyuK", "Bubbleman", "rektygon", "decaten", "luciano", "Lilily", "MALISZEWSKI",
+                "Dereban", "aetrna", "saiyku", "sytho", "ThePooN",
             }));
 
             foreach (string name in RelaxTappingProfile.Available)
@@ -65,6 +66,10 @@ namespace osu.Game.Rulesets.Osu.Tests
         [TestCase("chocomint", "single-tapper")]
         [TestCase("NINERIK", "single-taps jumps")]
         [TestCase("xootynator", "mixed")]
+        [TestCase("MALISZEWSKI", "mixed")]
+        [TestCase("Dereban", "single-tapper")]
+        [TestCase("sytho", "single-taps jumps")]
+        [TestCase("saiyku", "alternates")]
         public void TestStyle(string name, string style)
         {
             var profile = RelaxTappingProfile.Load(name)!;
