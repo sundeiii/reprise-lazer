@@ -60,6 +60,25 @@ namespace osu.Game.Tests.Visual.Settings
         }
 
         [Test]
+        public void TestButtonRunsItsAction()
+        {
+            bool clicked = false;
+            SettingsButtonV2 button = null!;
+
+            AddUntilStep("a button loaded", () => (button = panel.ChildrenOfType<SettingsButtonV2>().FirstOrDefault(b => b.IsLoaded && b.Enabled.Value
+                                                                     && b.ChildrenOfType<StableButton.ButtonBody>().Any())!) != null);
+            AddStep("watch its action", () => button.Action = () => clicked = true);
+            AddStep("scroll to it", () => panel.ScrollTo(button));
+            AddWaitStep("let it scroll", 5);
+            AddStep("click stable's button", () =>
+            {
+                InputManager.MoveMouseTo(button.ChildrenOfType<StableButton.ButtonBody>().Single());
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddAssert("its action ran", () => clicked);
+        }
+
+        [Test]
         public void TestCheckboxChangesSetting()
         {
             AddStep("turn off stable fonts", () => config.SetValue(OsuSetting.StableFonts, false));

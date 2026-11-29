@@ -37,8 +37,8 @@ namespace osu.Game.Overlays.Settings
 
             // One of several sharing a row (SettingsButtonRow): only stable's button, the row is drawn once around them all.
             var row = RelativeSizeAxes.HasFlag(Axes.X) && Width < 1
-                ? LegacySettingsControls.BareButton(Text, dangerous, () => TriggerClick(), Enabled)
-                : LegacySettingsControls.Button(Text, dangerous, () => TriggerClick(), Enabled).Row;
+                ? LegacySettingsControls.BareButton(Text, dangerous, clickFromStable, Enabled)
+                : LegacySettingsControls.Button(Text, dangerous, clickFromStable, Enabled).Row;
 
             Padding = new MarginPadding();
             Content.Alpha = 0;
@@ -55,8 +55,26 @@ namespace osu.Game.Overlays.Settings
                 Height = stableRow.DrawHeight;
         }
 
-        // A stable row's own button takes the click; the row around it is not this button.
-        protected override bool OnClick(osu.Framework.Input.Events.ClickEvent e) => stableRow == null && base.OnClick(e);
+        private bool clickingFromStable;
+
+        // Stable's button was clicked: this button's own click (its action, popover, sound), which it otherwise refuses.
+        private void clickFromStable()
+        {
+            clickingFromStable = true;
+
+            try
+            {
+                TriggerClick();
+            }
+            finally
+            {
+                clickingFromStable = false;
+            }
+        }
+
+        // A stable row's own button takes the click; the row around it is not this button (it refused even the stable button's, so
+        // no button in osu!stable's options did anything).
+        protected override bool OnClick(osu.Framework.Input.Events.ClickEvent e) => (stableRow == null || clickingFromStable) && base.OnClick(e);
 
         public IEnumerable<string> Keywords { get; set; } = Array.Empty<string>();
 

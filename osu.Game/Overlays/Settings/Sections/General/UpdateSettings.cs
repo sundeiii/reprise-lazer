@@ -47,10 +47,13 @@ namespace osu.Game.Overlays.Settings.Sections.General
 
             bool isDesktop = RuntimeInfo.IsDesktop;
 
-            Add(new SettingsCheckbox
+            // Reprise: a form checkbox as the section's others are (osu!stable's options panel draws those as its own).
+            Add(new SettingsItemV2(new FormCheckBox
             {
-                LabelText = "Disable automatic updates",
+                Caption = "Disable automatic updates",
                 Current = config.GetBindable<bool>(OsuSetting.DisableAutomaticUpdates),
+            })
+            {
                 Keywords = new[] { "update", "automatic", "disable", "reprise" },
             });
 
