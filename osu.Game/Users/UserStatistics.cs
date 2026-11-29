@@ -40,24 +40,13 @@ namespace osu.Game.Users
         [JsonProperty(@"global_rank")]
         public int? GlobalRank;
 
-        /// <summary>
-        /// Reprise: these statistics with another global rank ("Rank on osu!": where the pp would place on osu!'s own ranking).
-        /// </summary>
-        public UserStatistics WithGlobalRank(int? rank)
-        {
-            var copy = (UserStatistics)MemberwiseClone();
-            copy.GlobalRank = rank;
-            copy.GlobalRankPercent = null;
-            return copy;
-        }
-
         /// <summary>Reprise: a row of osu!'s own ranking (an osu.ppy.sh player, not one of ours).</summary>
         [JsonProperty(@"tomyum_bancho")]
         public bool TomYumBancho;
 
-        /// <summary>Reprise: the player's own row on osu!'s ranking, where their pp would place them.</summary>
-        [JsonProperty(@"tomyum_bancho_you")]
-        public bool TomYumBanchoYou;
+        /// <summary>Reprise: a row of the Bancho rankings, shown at its place there (<see cref="GlobalRank"/>) rather than its place in the list.</summary>
+        [JsonProperty(@"tomyum_bancho_place")]
+        public bool TomYumBanchoPlace;
 
         [JsonProperty(@"global_rank_percent")]
         public float? GlobalRankPercent;

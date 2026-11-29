@@ -7,14 +7,10 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
-using osu.Framework.Graphics.Sprites;
-using osu.Game.Configuration;
 using osu.Game.Extensions;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osu.Game.Online.API.Requests.Responses;
-using osu.Game.Overlays;
-using osu.Game.Overlays.Notifications;
 using osu.Game.Rulesets;
 using osu.Game.Scoring;
 using osu.Game.Users;
@@ -46,18 +42,6 @@ namespace osu.Game.Online
 
         private readonly Dictionary<string, UserStatistics> statisticsCache = new Dictionary<string, UserStatistics>();
 
-        // Reprise: "Rank on osu!" (OsuSetting.BanchoRank): the server's statistics (with our own rank) for each ruleset, and where their pp
-        // would place on osu!'s own ranking; the shown statistics (statisticsCache) carry that place instead while it's on.
-        private readonly Dictionary<string, (RulesetInfo Ruleset, UserStatistics Statistics)> ownStatistics = new Dictionary<string, (RulesetInfo, UserStatistics)>();
-        private readonly Dictionary<string, BanchoRank> banchoRanks = new Dictionary<string, BanchoRank>();
-        private readonly Bindable<bool> banchoRank = new Bindable<bool>();
-
-        [Resolved(canBeNull: true)]
-        private OsuConfigManager? config { get; set; }
-
-        [Resolved(canBeNull: true)]
-        private INotificationOverlay? notifications { get; set; }
-
         /// <summary>
         /// Returns the <see cref="UserStatistics"/> currently available for the given ruleset.
         /// This may return null if the requested statistics has not been fetched before yet.
@@ -69,17 +53,6 @@ namespace osu.Game.Online
         {
             base.LoadComplete();
 
-            if (config != null)
-            {
-                config.BindWith(OsuSetting.BanchoRank, banchoRank);
-                // Every ruleset's statistics shown again, with the other rank.
-                banchoRank.BindValueChanged(_ =>
-                {
-                    foreach (var (ruleset, statistics) in ownStatistics.Values.ToArray())
-                        UpdateStatistics(statistics, ruleset);
-                });
-            }
-
             localUser.BindTo(api.LocalUser);
             localUser.BindValueChanged(_ =>
             {
@@ -89,11 +62,14 @@ namespace osu.Game.Online
             }, true);
         }
 
+        /// <summary>
+        /// Reprise: every ruleset's statistics fetched again (the Bancho rankings switched: other global ranks).
+        /// </summary>
+        public void RefetchAll() => Schedule(initialiseStatistics);
+
         private void initialiseStatistics()
         {
             statisticsCache.Clear();
-            ownStatistics.Clear();
-            banchoRanks.Clear();
 
             if (api.LocalUser.Value == null || api.LocalUser.Value.Id <= 1)
                 return;
@@ -147,55 +123,6 @@ namespace osu.Game.Online
         }
 
         protected void UpdateStatistics(UserStatistics newStatistics, RulesetInfo ruleset, Action<UserStatisticsUpdate>? callback = null)
-        {
-            ownStatistics[ruleset.ShortName] = (ruleset, newStatistics);
-
-            if (!banchoRank.Value || newStatistics.PP is not > 0)
-            {
-                publish(newStatistics, ruleset, callback);
-                return;
-            }
-
-            // Reprise: shown with the place its pp would take on osu!'s ranking (our own rank if osu! can't be asked).
-            var request = new GetBanchoRankRequest(ruleset.ShortName, newStatistics.PP.Value);
-            request.Success += place => Schedule(() =>
-            {
-                if (place.Rank is not { } rank)
-                {
-                    publish(newStatistics, ruleset, callback);
-                    return;
-                }
-
-                var previous = banchoRanks.GetValueOrDefault(ruleset.ShortName);
-                banchoRanks[ruleset.ShortName] = place;
-                publish(newStatistics.WithGlobalRank(rank), ruleset, callback);
-
-                if (previous?.Rank is { } previousRank && rank < previousRank)
-                    notifyRankUp(previousRank, previous.Above, place);
-            });
-            request.Failure += _ => Schedule(() => publish(newStatistics, ruleset, callback));
-            api.Queue(request);
-        }
-
-        // Climbing osu!'s (imagined) ranking: by how much, and past whom.
-        private void notifyRankUp(int previousRank, BanchoRankNeighbour? previouslyAbove, BanchoRank now)
-        {
-            if (notifications == null || now.Rank is not { } rank)
-                return;
-
-            string passed = previouslyAbove != null && previouslyAbove.Rank >= rank
-                ? $@", past {previouslyAbove.Username} ({previouslyAbove.PP:N0}pp)"
-                : string.Empty;
-            string roughly = now.Estimated ? @" (roughly)" : string.Empty;
-
-            notifications.Post(new SimpleNotification
-            {
-                Text = $@"On osu!'s ranking you'd now be #{rank:N0}{roughly}: up {previousRank - rank:N0}{passed}!",
-                Icon = FontAwesome.Solid.ArrowUp,
-            });
-        }
-
-        private void publish(UserStatistics newStatistics, RulesetInfo ruleset, Action<UserStatisticsUpdate>? callback)
         {
             var oldStatistics = statisticsCache.GetValueOrDefault(ruleset.ShortName);
             statisticsCache[ruleset.ShortName] = newStatistics;

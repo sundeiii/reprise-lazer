@@ -24,9 +24,6 @@ namespace osu.Game.Tests.Visual.Online
     {
         private LocalUserStatisticsProvider statisticsProvider = null!;
 
-        [Resolved]
-        private Configuration.OsuConfigManager config { get; set; } = null!;
-
         private readonly Dictionary<(int userId, string rulesetName), UserStatistics> serverSideStatistics = new Dictionary<(int userId, string rulesetName), UserStatistics>();
 
         [SetUpSteps]
@@ -54,13 +51,6 @@ namespace osu.Game.Tests.Visual.Online
                             };
 
                             userRequest.TriggerSuccess(response);
-                            return true;
-
-                        // Reprise: osu!'s ranking as a pp ladder (Akolibed at #4 on 28,109pp).
-                        case GetBanchoRankRequest rankRequest:
-                            rankRequest.TriggerSuccess(rankRequest.PP >= 28_109
-                                ? new BanchoRank { Rank = 4, Above = new BanchoRankNeighbour { Username = "Ivaxa", PP = 30_166, Rank = 3 } }
-                                : new BanchoRank { Rank = 5, Above = new BanchoRankNeighbour { Username = "Akolibed", PP = 28_109, Rank = 4 } });
                             return true;
 
                         default:
@@ -165,26 +155,6 @@ namespace osu.Game.Tests.Visual.Online
                 () => Is.EqualTo(9_000_000));
 
             void onStatisticsUpdated(UserStatisticsUpdate u) => update = u;
-        }
-
-        [Test]
-        public void TestRankOnOsu()
-        {
-            setUser(1002);
-
-            AddStep("our own rank #1 on 27,889pp", () => serverSideStatistics[(1002, "osu")] = new UserStatistics { GlobalRank = 1, PP = 27_889 });
-            AddStep("refetch", () => statisticsProvider.RefetchStatistics(new OsuRuleset().RulesetInfo));
-            AddUntilStep("our own rank shown", () => statisticsProvider.GetStatisticsFor(new OsuRuleset().RulesetInfo)?.GlobalRank, () => Is.EqualTo(1));
-
-            AddStep("rank on osu!", () => config.SetValue(Configuration.OsuSetting.BanchoRank, true));
-            AddUntilStep("osu!'s place shown", () => statisticsProvider.GetStatisticsFor(new OsuRuleset().RulesetInfo)?.GlobalRank, () => Is.EqualTo(5));
-
-            AddStep("a play to 28,200pp", () => serverSideStatistics[(1002, "osu")] = new UserStatistics { GlobalRank = 1, PP = 28_200 });
-            AddStep("refetch", () => statisticsProvider.RefetchStatistics(new OsuRuleset().RulesetInfo));
-            AddUntilStep("past Akolibed", () => statisticsProvider.GetStatisticsFor(new OsuRuleset().RulesetInfo)?.GlobalRank, () => Is.EqualTo(4));
-
-            AddStep("rank on Reprise", () => config.SetValue(Configuration.OsuSetting.BanchoRank, false));
-            AddUntilStep("our own rank again", () => statisticsProvider.GetStatisticsFor(new OsuRuleset().RulesetInfo)?.GlobalRank, () => Is.EqualTo(1));
         }
 
         private UserStatistics tryGetStatistics(int userId, string rulesetName)

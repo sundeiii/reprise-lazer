@@ -11,10 +11,6 @@ namespace osu.Game.Overlays.Rankings
         [LocalisableDescription(typeof(RankingsStrings), nameof(RankingsStrings.StatPerformance))]
         Performance,
 
-        /// <summary>Reprise: osu!'s own performance ranking, with the player where their pp would place them.</summary>
-        [System.ComponentModel.Description("osu!")]
-        Bancho,
-
         [LocalisableDescription(typeof(RankingsStrings), nameof(RankingsStrings.StatRankedScore))]
         Score,
 

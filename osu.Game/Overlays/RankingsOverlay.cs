@@ -3,7 +3,10 @@
 
 #nullable disable
 
+using System;
 using osu.Framework.Allocation;
+using osu.Framework.Graphics.Containers;
+using osuTK;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Game.Overlays.Rankings;
@@ -43,6 +46,8 @@ namespace osu.Game.Overlays
 
             Country.BindValueChanged(_ =>
             {
+                page = 1;
+
                 // if a country is requested, force performance scope.
                 if (!Country.IsDefault)
                     Header.Current.Value = RankingsScope.Performance;
@@ -52,6 +57,8 @@ namespace osu.Game.Overlays
 
             ruleset.BindValueChanged(_ =>
             {
+                page = 1;
+
                 if (Header.Current.Value == RankingsScope.Playlists)
                     return;
 
@@ -72,8 +79,37 @@ namespace osu.Game.Overlays
             base.PopIn();
         }
 
+        // Reprise: the rankings' page (50 a page), back to the first on another tab, ruleset or country.
+        private int page = 1;
+
+        private Drawable withPager(Drawable table, int shownPage, int pages) => new FillFlowContainer
+        {
+            RelativeSizeAxes = Axes.X,
+            AutoSizeAxes = Axes.Y,
+            Direction = FillDirection.Vertical,
+            Spacing = new Vector2(0, 10),
+            Children = new[]
+            {
+                table,
+                new RankingsPager(shownPage, pages, goToPage)
+                {
+                    Anchor = Anchor.TopCentre,
+                    Origin = Anchor.TopCentre,
+                    Margin = new MarginPadding { Bottom = 20 },
+                },
+            },
+        };
+
+        private void goToPage(int newPage)
+        {
+            page = newPage;
+            Scheduler.AddOnce(triggerTabChanged);
+        }
+
         protected override void OnTabChanged(RankingsScope tab)
         {
+            page = 1;
+
             // country filtering is only valid for performance scope.
             if (Header.Current.Value != RankingsScope.Performance)
                 Country.SetDefault();
@@ -128,16 +164,13 @@ namespace osu.Game.Overlays
             switch (Header.Current.Value)
             {
                 case RankingsScope.Performance:
-                    return new GetUserRankingsRequest(ruleset.Value, countryCode: Country.Value);
-
-                case RankingsScope.Bancho:
-                    return new GetUserRankingsRequest(ruleset.Value, bancho: true);
+                    return new GetUserRankingsRequest(ruleset.Value, page: page, countryCode: Country.Value);
 
                 case RankingsScope.Country:
                     return new GetCountryRankingsRequest(ruleset.Value);
 
                 case RankingsScope.Score:
-                    return new GetUserRankingsRequest(ruleset.Value, UserRankingsType.Score);
+                    return new GetUserRankingsRequest(ruleset.Value, UserRankingsType.Score, page);
 
                 case RankingsScope.Kudosu:
                     return new GetKudosuRankingsRequest();
@@ -154,13 +187,16 @@ namespace osu.Game.Overlays
                     if (userRequest.Response == null)
                         return null;
 
+                    int shownPage = userRequest.Response.Page ?? page;
+                    int pages = Math.Max(1, (int)Math.Ceiling(userRequest.Response.Total / 50.0));
+
                     switch (userRequest.Type)
                     {
                         case UserRankingsType.Performance:
-                            return new PerformanceTable(userRequest.Response.Page ?? 1, userRequest.Response.Users);
+                            return withPager(new PerformanceTable(shownPage, userRequest.Response.Users), shownPage, pages);
 
                         case UserRankingsType.Score:
-                            return new ScoresTable(1, userRequest.Response.Users);
+                            return withPager(new ScoresTable(shownPage, userRequest.Response.Users), shownPage, pages);
                     }
 
                     return null;

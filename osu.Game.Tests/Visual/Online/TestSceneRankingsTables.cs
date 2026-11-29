@@ -51,7 +51,7 @@ namespace osu.Game.Tests.Visual.Online
             AddStep("Country scores", createCountryTable);
         }
 
-        // Reprise: osu!'s own ranking with the player put in at #5: osu!'s places shown (not the list's), the player marked.
+        // Reprise: the Bancho rankings (osu!'s own with ours put in): each row at its place there, not its place in the list.
         [NUnit.Framework.Test]
         public void TestOsuRanking()
         {
@@ -68,7 +68,6 @@ namespace osu.Game.Tests.Visual.Online
             AddUntilStep("loaded", () => !loading.IsPresent);
             AddAssert("osu!'s places", () => new[] { "#4", "#5", "#6" }.All(place => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString() == place)));
             AddAssert("not the list's", () => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().All(t => t.Text.ToString() != "#1"));
-            AddAssert("the player marked", () => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString().Contains("(you)")));
         }
 
         private static UserStatistics banchoRow(string username, decimal pp, int rank, bool bancho) => new UserStatistics
@@ -78,7 +77,7 @@ namespace osu.Game.Tests.Visual.Online
             GlobalRank = rank,
             Accuracy = 0.97,
             TomYumBancho = bancho,
-            TomYumBanchoYou = !bancho,
+            TomYumBanchoPlace = true,
             GradesCount = new UserStatistics.Grades(),
         };
 

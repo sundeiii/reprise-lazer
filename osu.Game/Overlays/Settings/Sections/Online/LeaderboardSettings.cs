@@ -1,12 +1,13 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Localisation;
-using osu.Game.Configuration;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Online;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osu.Game.Online.Leaderboards;
@@ -14,8 +15,8 @@ using osu.Game.Online.Leaderboards;
 namespace osu.Game.Overlays.Settings.Sections.Online
 {
     /// <summary>
-    /// Reprise: osu!'s own (bancho's) top scores on the leaderboards. The account's setting (the website's and BanchoBot's !bancho too):
-    /// read when online, saved there when changed.
+    /// Reprise: the account's leaderboard settings (the website's too): osu!'s own (bancho's) top scores on the leaderboards (also
+    /// BanchoBot's !bancho), and the Bancho rankings. Read when online, saved there when changed.
     /// </summary>
     public partial class LeaderboardSettings : SettingsSubsection
     {
@@ -27,35 +28,36 @@ namespace osu.Game.Overlays.Settings.Sections.Online
         [Resolved]
         private LeaderboardManager? leaderboardManager { get; set; }
 
-        private readonly Bindable<bool> banchoScores = new Bindable<bool>(false);
+        [Resolved]
+        private LocalUserStatisticsProvider? statisticsProvider { get; set; }
+
+        private readonly AccountSetting banchoScores = new AccountSetting(enabled => new BanchoScoresSettingRequest(enabled), r => ((APIRequest<BanchoScoresSettingRequest.Response>)r).Response!.Enabled);
+        private readonly AccountSetting banchoRankings = new AccountSetting(enabled => new BanchoRankingsSettingRequest(enabled), r => ((APIRequest<BanchoRankingsSettingRequest.Response>)r).Response!.Enabled);
+
         private readonly IBindable<APIState> apiState = new Bindable<APIState>();
 
-        private FormCheckBox checkBox = null!;
-        private bool settingFromServer;
-
         [BackgroundDependencyLoader]
-        private void load(OsuConfigManager config)
+        private void load()
         {
             Children = new Drawable[]
             {
-                // Reprise: imagining yourself on osu!'s own ranking.
                 new SettingsItemV2(new FormCheckBox
                 {
-                    Caption = "Rank on osu!",
-                    HintText = "Your global rank shown as where your pp would place on osu!'s own ranking (osu.ppy.sh's), wherever the game shows it: "
-                               + "song select's player card, the toolbar and the results after a play, with a notification when a play takes you past someone. "
-                               + "Below osu!'s top 10,000 it's an estimate.",
-                    Current = config.GetBindable<bool>(OsuSetting.BanchoRank),
+                    Caption = "Bancho rankings",
+                    HintText = "Every global rank shown as the place on osu!'s own ranking (osu.ppy.sh's), with Reprise's players put in by their pp: "
+                               + "song select, profiles, the rankings (osu!'s whole ranking, with us in it) and your rank after a play. Only what you see changes. "
+                               + "Off by default; saved to your account: the same as the website's (user menu, account settings).",
+                    Current = banchoRankings.Current,
                 })
                 {
-                    Keywords = new[] { "bancho", "osu!", "ppy", "rank", "ranking", "imagine", "global" },
+                    Keywords = new[] { "bancho", "osu!", "ppy", "rank", "ranking", "rankings", "global", "imagine" },
                 },
-                new SettingsItemV2(checkBox = new FormCheckBox
+                new SettingsItemV2(new FormCheckBox
                 {
                     Caption = "Show osu!'s own (bancho) scores",
                     HintText = "osu.ppy.sh's top scores mixed into the global leaderboards (and the normal plays on the Relax and Autopilot ones), "
                                + "with your place among them. Off by default; saved to your account: the same as the website's setting and BanchoBot's !bancho.",
-                    Current = banchoScores,
+                    Current = banchoScores.Current,
                 })
                 {
                     Keywords = new[] { "bancho", "osu!", "ppy", "leaderboard", "scores", "global" },
@@ -70,39 +72,24 @@ namespace osu.Game.Overlays.Settings.Sections.Online
             apiState.BindTo(api.State);
             apiState.BindValueChanged(state =>
             {
-                checkBox.Current.Disabled = state.NewValue != APIState.Online;
+                foreach (var setting in new[] { banchoScores, banchoRankings })
+                {
+                    setting.Current.Disabled = state.NewValue != APIState.Online;
 
-                if (state.NewValue == APIState.Online)
-                    fetch();
+                    if (state.NewValue == APIState.Online)
+                        setting.Fetch(api, this);
+                }
             }, true);
 
-            banchoScores.BindValueChanged(enabled =>
-            {
-                if (settingFromServer)
-                    return;
+            // The shown leaderboard again, with or without them.
+            banchoScores.Saved = refreshLeaderboard;
+            // Every rank again, from the other ranking.
+            banchoRankings.Saved = () => statisticsProvider?.RefetchAll();
 
-                var request = new BanchoScoresSettingRequest(enabled.NewValue);
-                request.Success += _ => Schedule(refreshLeaderboard);
-                api.Queue(request);
-            });
+            banchoScores.Watch(api, this);
+            banchoRankings.Watch(api, this);
         }
 
-        private void fetch()
-        {
-            var request = new BanchoScoresSettingRequest();
-            request.Success += response => Schedule(() =>
-            {
-                settingFromServer = true;
-                bool wasDisabled = banchoScores.Disabled;
-                banchoScores.Disabled = false;
-                banchoScores.Value = response.Enabled;
-                banchoScores.Disabled = wasDisabled;
-                settingFromServer = false;
-            });
-            api.Queue(request);
-        }
-
-        // The shown leaderboard again, with or without them.
         private void refreshLeaderboard()
         {
             if (leaderboardManager?.CurrentCriteria is { } criteria)
@@ -110,5 +97,52 @@ namespace osu.Game.Overlays.Settings.Sections.Online
         }
 
         public override bool AcceptsFocus => false;
+
+        /// <summary>
+        /// An on/off setting kept on the player's account: read from it, saved to it when changed here.
+        /// </summary>
+        private class AccountSetting
+        {
+            public readonly Bindable<bool> Current = new Bindable<bool>(false);
+            public Action? Saved;
+
+            private readonly Func<bool?, APIRequest> createRequest;
+            private readonly Func<APIRequest, bool> enabledOf;
+            private bool settingFromServer;
+
+            public AccountSetting(Func<bool?, APIRequest> createRequest, Func<APIRequest, bool> enabledOf)
+            {
+                this.createRequest = createRequest;
+                this.enabledOf = enabledOf;
+            }
+
+            public void Fetch(IAPIProvider api, LeaderboardSettings owner)
+            {
+                var request = createRequest(null);
+                request.Success += () => owner.Schedule(() =>
+                {
+                    settingFromServer = true;
+                    bool wasDisabled = Current.Disabled;
+                    Current.Disabled = false;
+                    Current.Value = enabledOf(request);
+                    Current.Disabled = wasDisabled;
+                    settingFromServer = false;
+                });
+                api.Queue(request);
+            }
+
+            public void Watch(IAPIProvider api, LeaderboardSettings owner)
+            {
+                Current.BindValueChanged(enabled =>
+                {
+                    if (settingFromServer)
+                        return;
+
+                    var request = createRequest(enabled.NewValue);
+                    request.Success += () => owner.Schedule(() => Saved?.Invoke());
+                    api.Queue(request);
+                });
+            }
+        }
     }
 }

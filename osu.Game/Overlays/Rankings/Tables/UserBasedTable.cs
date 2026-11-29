@@ -63,7 +63,10 @@ namespace osu.Game.Overlays.Rankings.Tables
 
         protected sealed override CountryCode GetCountryCode(UserStatistics item) => item.User.CountryCode;
 
-        protected override int? PlaceOf(UserStatistics item) => item.TomYumBancho || item.TomYumBanchoYou ? item.GlobalRank : null;
+        protected override int? PlaceOf(UserStatistics item) => item.TomYumBanchoPlace ? item.GlobalRank : null;
+
+        [osu.Framework.Allocation.Resolved(canBeNull: true)]
+        private osu.Game.Online.API.IAPIProvider? api { get; set; }
 
         protected sealed override Drawable[] CreateFlagContent(UserStatistics item)
         {
@@ -73,14 +76,14 @@ namespace osu.Game.Overlays.Rankings.Tables
                 RelativeSizeAxes = Axes.Y,
                 TextAnchor = Anchor.CentreLeft
             };
-            // Reprise: on osu!'s own ranking, its players are osu.ppy.sh's (their profile there), and the player is marked.
+            // Reprise: in the Bancho rankings, osu!'s players are osu.ppy.sh's (their profile there), and the player is marked.
             if (item.TomYumBancho)
                 username.AddLink(item.User.Username, $@"https://osu.ppy.sh/users/{item.User.Id}");
             else
             {
                 username.AddUserLink(item.User);
 
-                if (item.TomYumBanchoYou)
+                if (item.TomYumBanchoPlace && item.User.Id == api?.LocalUser.Value.Id)
                     username.AddText(@" (you)");
             }
 
