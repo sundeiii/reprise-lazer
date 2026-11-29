@@ -97,6 +97,15 @@ namespace osu.Game.Skinning.Select
         [Resolved]
         private OsuGame? game { get; set; }
 
+        // Reprise: stable's own pictures (when the skin has none), and updating an outdated map from its "update" picture.
+        [Resolved]
+        private TextureStore textures { get; set; } = null!;
+
+        [Resolved]
+        private BeatmapModelDownloader? beatmapDownloader { get; set; }
+
+        private Bindable<bool> preferNoVideo = null!;
+
         private readonly IBindable<LeaderboardScores?> scores = new Bindable<LeaderboardScores?>();
 
         private Bindable<BeatmapDetailTab> configTab = null!;
@@ -136,6 +145,8 @@ namespace osu.Game.Skinning.Select
         [BackgroundDependencyLoader]
         private void load(OsuConfigManager config, ISkinSource skin)
         {
+            preferNoVideo = config.GetBindable<bool>(OsuSetting.PreferNoVideo);
+
             // Stable 2015's has a blue border and size 14.
             Controls.Add(new LegacySelectBox<LegacyRankingType>(RankingType, ranking_choices, 190 * 1.6f)
             {
@@ -333,6 +344,27 @@ namespace osu.Game.Skinning.Select
 
             clear();
 
+            // Stable's: a map with a newer version on the server shows only its "update" picture (clicked, the map's updated).
+            var set = beatmap.Value.BeatmapSetInfo;
+
+            if (set != null && set.OnlineID > 0 && !set.AllBeatmapsUpToDate && beatmapDownloader != null)
+            {
+                showPicture(@"selection-update", () => beatmapDownloader.DownloadAsUpdate(set, preferNoVideo.Value));
+                return;
+            }
+
+            if (result.FailState is LeaderboardFailState.BeatmapUnavailable)
+            {
+                // Stable's: the map's status instead of scores ("Latest pending version" for pending, WIP and graveyarded maps).
+                showPicture(beatmap.Value.BeatmapInfo.Status switch
+                {
+                    BeatmapOnlineStatus.Pending or BeatmapOnlineStatus.WIP or BeatmapOnlineStatus.Graveyard => @"selection-notranked",
+                    BeatmapOnlineStatus.None or BeatmapOnlineStatus.LocallyModified => @"selection-notsubmitted",
+                    _ => @"selection-unknown",
+                });
+                return;
+            }
+
             if (result.FailState != null)
             {
                 showMessage(result.FailState.Value);
@@ -409,6 +441,69 @@ namespace osu.Game.Skinning.Select
 
             personalBest.Add(row);
             row.AnimateIn(400);
+        }
+
+        // One of stable's status pictures in the leaderboard (SongSelection.ShowStatusIcon): at (118, 170), coming in and down a little; the
+        // update one clickable, glowing green on hover, a copy of it growing and fading behind it over and over.
+        private void showPicture(string name, Action? click = null)
+        {
+            var texture = LegacySongSelectTop.StablePicture(skin, textures, name, out var size);
+
+            if (texture == null)
+                return;
+
+            var position = new Vector2(118, 170) * 1.6f;
+
+            if (click != null)
+            {
+                var pulse = new Sprite
+                {
+                    Texture = texture,
+                    Size = size,
+                    Origin = Anchor.Centre,
+                    Position = position + new Vector2(0, 30 * 1.6f),
+                    Alpha = 0,
+                };
+                message.Add(pulse);
+
+                using (pulse.BeginDelayedSequence(400))
+                    pulse.ScaleTo(1).FadeTo(1).Then().ScaleTo(2, 1000, Easing.Out).FadeOut(1000, Easing.Out).Loop();
+            }
+
+            Drawable picture = click != null
+                ? new UpdatePicture(texture, size, click)
+                : new Sprite { Texture = texture, Size = size };
+
+            picture.Origin = Anchor.Centre;
+            picture.Position = position;
+            message.Add(picture);
+
+            picture.FadeOut().FadeIn(400).MoveToOffset(new Vector2(0, 30 * 1.6f), 400, Easing.Out);
+        }
+
+        /// <summary>Stable's "update" picture: clicked, the map's updated; lime green while hovered.</summary>
+        private partial class UpdatePicture : ClickableContainer
+        {
+            private readonly Sprite sprite;
+
+            public UpdatePicture(Texture texture, Vector2 size, Action click)
+            {
+                Size = size;
+                Action = click;
+                Child = sprite = new Sprite { RelativeSizeAxes = Axes.Both, Texture = texture };
+            }
+
+            protected override bool OnHover(HoverEvent e)
+            {
+                sprite.FadeColour(Color4.LimeGreen, 200);
+                return base.OnHover(e);
+            }
+
+            protected override void OnHoverLost(HoverLostEvent e)
+            {
+                sprite.FadeColour(Color4.White, 200);
+                base.OnHoverLost(e);
+            }
         }
 
         private void showNoRecords()

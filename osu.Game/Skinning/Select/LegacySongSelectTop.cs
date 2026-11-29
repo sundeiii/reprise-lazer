@@ -109,7 +109,10 @@ namespace osu.Game.Skinning.Select
         private Bindable<GroupMode> group = null!;
         private Bindable<SortMode> sort = null!;
 
-        private SpriteIcon statusIcon = null!;
+        private Sprite statusIcon = null!;
+        private ISkinSource statusSkin = null!;
+        private TextureStore statusTextures = null!;
+        private string? shownStatusTexture;
         private TruncatingSpriteText title = null!;
         private OsuSpriteText mapper = null!;
         private OsuSpriteText lengthLine = null!;
@@ -188,6 +191,9 @@ namespace osu.Game.Skinning.Select
         [BackgroundDependencyLoader]
         private void load(ISkinSource skin, OsuConfigManager config, TextureStore textures, GameHost host)
         {
+            statusSkin = skin;
+            statusTextures = textures;
+
             group = config.GetBindable<GroupMode>(OsuSetting.SongSelectGroupMode);
             sort = config.GetBindable<SortMode>(OsuSetting.SongSelectSortingMode);
             stable2015 = config.Is2015(skin);
@@ -216,11 +222,11 @@ namespace osu.Game.Skinning.Select
                 createBackground(skin, stable2015 ? textures.Get(@"Stable/songselect-top@2x") : null),
                 // The selected beatmap.
                 // Where stable's is: centred at (12, 12) in its 640x480, as large as its 28 pixel image.
-                statusIcon = new SpriteIcon
+                statusIcon = new Sprite
                 {
                     Origin = Anchor.Centre,
                     Position = new Vector2(12, 12) * 1.6f,
-                    Size = new Vector2(28),
+                    Alpha = 0,
                 },
                 // Up to the group box (see Update), as far as stable's goes.
                 title = new TruncatingSpriteText
@@ -391,7 +397,8 @@ namespace osu.Game.Skinning.Select
 
             if (working is DummyWorkingBeatmap)
             {
-                statusIcon.Hide();
+                shownStatusTexture = null;
+                statusIcon.FadeOut();
                 title.Text = mapper.Text = lengthLine.Text = countsLine.Text = difficultyLine.Text = string.Empty;
                 starBeatmap = null;
                 return;
@@ -502,26 +509,75 @@ namespace osu.Game.Skinning.Select
             countsLine.Text = statistics.Counts;
         }
 
-        // Stable's status icon before the title (only for statuses it marks).
+        // Stable's status icon before the title (SongSelection.ShowStatusIcon): ranked (and qualified) popping in, approved and loved
+        // turning in, a "?" for the rest (pending, WIP, graveyard), none for a map that isn't submitted. The skin's, else stable's own.
         private void showStatus(BeatmapOnlineStatus status)
         {
-            (IconUsage Icon, Color4 Colour)? look = status switch
+            string? name = status switch
             {
-                BeatmapOnlineStatus.Ranked or BeatmapOnlineStatus.Approved => (FontAwesome.Solid.AngleDoubleUp, new Color4(100, 200, 255, 255)),
-                BeatmapOnlineStatus.Qualified => (FontAwesome.Solid.Check, new Color4(140, 220, 60, 255)),
-                BeatmapOnlineStatus.Loved => (FontAwesome.Solid.Heart, new Color4(255, 100, 180, 255)),
-                _ => null,
+                BeatmapOnlineStatus.Ranked or BeatmapOnlineStatus.Qualified => @"selection-ranked",
+                BeatmapOnlineStatus.Approved => @"selection-approved",
+                BeatmapOnlineStatus.Loved => @"selection-loved",
+                BeatmapOnlineStatus.None or BeatmapOnlineStatus.LocallyModified => null,
+                _ => @"selection-question",
             };
 
-            if (look == null)
+            statusIcon.ClearTransforms();
+
+            if (name == null)
             {
-                statusIcon.Hide();
+                shownStatusTexture = null;
+                statusIcon.ScaleTo(0.8f, 500, Easing.Out);
+                statusIcon.FadeOut(500);
                 return;
             }
 
-            statusIcon.Icon = look.Value.Icon;
-            statusIcon.Colour = look.Value.Colour;
-            statusIcon.Show();
+            if (name != shownStatusTexture)
+            {
+                shownStatusTexture = name;
+                statusIcon.Texture = StablePicture(statusSkin, statusTextures, name, out var size);
+                statusIcon.Size = size;
+                statusIcon.FadeInFromZero(400);
+            }
+            else
+                statusIcon.FadeIn(400);
+
+            switch (status)
+            {
+                case BeatmapOnlineStatus.Ranked:
+                case BeatmapOnlineStatus.Qualified:
+                    statusIcon.ScaleTo(0.92f).ScaleTo(1.4f, 200, Easing.In).Then().ScaleTo(1, 200, Easing.In);
+                    break;
+
+                case BeatmapOnlineStatus.Approved:
+                case BeatmapOnlineStatus.Loved:
+                    statusIcon.RotateTo(-0.4f * 180 / MathF.PI).RotateTo(0, 400, Easing.Out);
+                    statusIcon.ScaleTo(1.4f).ScaleTo(1, 400, Easing.Out);
+                    break;
+
+                default:
+                    statusIcon.ScaleTo(1);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Reprise: one of stable's song select pictures: the skin's (sized as skins are), else stable's own (its @2x, at half its size in
+        /// the 1024×768 layout), with its size.
+        /// </summary>
+        public static Texture? StablePicture(ISkinSource skin, TextureStore textures, string name, out Vector2 size)
+        {
+            var texture = skin.GetTexture(name);
+
+            if (texture != null)
+            {
+                size = new Vector2(texture.DisplayWidth, texture.DisplayHeight);
+                return texture;
+            }
+
+            texture = textures.Get($@"Stable/{name}@2x");
+            size = texture == null ? Vector2.Zero : new Vector2(texture.Width, texture.Height) / 2;
+            return texture;
         }
 
         /// <summary>

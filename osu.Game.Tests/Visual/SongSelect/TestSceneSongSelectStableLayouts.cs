@@ -87,6 +87,39 @@ namespace osu.Game.Tests.Visual.SongSelect
         {
         }
 
+        // Reprise: a pending map, as stable shows it: the "?" before its title, "Latest pending version" where its scores would be (stable's
+        // pictures, known by their sizes: 30×52 and 686×96 at @2x, half that on screen).
+        [Test]
+        public void TestStablePendingMap()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(set =>
+            {
+                set.OnlineID = 12345;
+                set.Status = BeatmapOnlineStatus.Pending;
+
+                foreach (var b in set.Beatmaps)
+                {
+                    b.OnlineID = 12345 + b.ID.GetHashCode() % 1000;
+                    b.Status = BeatmapOnlineStatus.Pending;
+                }
+            }, 1, 0);
+
+            AddUntilStep("\"?\" before the title", () => SongSelect.ChildrenOfType<LegacySongSelectTop>().SingleOrDefault()?
+                                                            .ChildrenOfType<Sprite>().Any(sp => sp.Texture != null && sp.Size == new osuTK.Vector2(15, 26) && sp.Alpha > 0) == true);
+            AddUntilStep("\"Latest pending version\"", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().SingleOrDefault()?
+                                                                   .ChildrenOfType<Sprite>().Any(sp => sp.Texture != null && sp.Size == new osuTK.Vector2(343, 48)) == true);
+
+            AddStep("reset", () =>
+            {
+                Config.SetValue(OsuSetting.StableSongSelect, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
         [Test]
         public void TestStableFooter()
         {
