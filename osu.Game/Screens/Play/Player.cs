@@ -315,7 +315,7 @@ namespace osu.Game.Screens.Play
             // Reprise: osu!stable's map start: its epilepsy warning (not on a retry) and its retry count.
             if (config.Get<bool>(OsuSetting.StableMapStart) && game.Dependencies.Get<SkinManager>().CurrentSkin.Value is LegacySkin)
                 AddInternal(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, RestartCount,
-                    LegacyMapStart.DisplayTitle(mapStartArtist(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>()), mapStartTitle(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>())), () => GameplayClockContainer.CurrentTime));
+                    LegacyMapStart.DisplayTitle(mapStartArtist(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>()), mapStartTitle(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>())), GameplayClockContainer));
 
             Score = CreateScore(playableBeatmap);
 

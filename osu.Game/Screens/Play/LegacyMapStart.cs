@@ -9,6 +9,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
+using osu.Framework.Timing;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Skinning;
 using osuTK;
@@ -31,7 +32,8 @@ namespace osu.Game.Screens.Play
         private readonly bool epilepsyWarning;
         private readonly int retries;
         private readonly string[] titleLines;
-        private readonly Func<double> songTime;
+        private readonly IFrameBasedClock? songClock;
+        private Container titleLayer = null!;
         private readonly List<(OsuSpriteText Text, bool Background, bool Right, double FadeIn, double FadeOut)> title = new List<(OsuSpriteText, bool, bool, double, double)>();
         private readonly Container layout;
         private Sprite? warning;
@@ -39,12 +41,13 @@ namespace osu.Game.Screens.Play
 
         /// <param name="displayTitle">The server's display title for the map (stable's format: lines split by "|", each maybe starting with
         /// "[size:..,bold:..,colour:r.g.b,wait:..,time:..,hold:..]"); none when empty.</param>
-        /// <param name="songTime">Where the song is (ms): the title's timed to it.</param>
-        public LegacyMapStart(bool epilepsyWarning, int retries, string displayTitle, Func<double> songTime)
+        /// <param name="songClock">The song's clock: the title's timed to it (as stable's, on its audio clock), so seeking back (a replay)
+        /// shows it again.</param>
+        public LegacyMapStart(bool epilepsyWarning, int retries, string displayTitle, IFrameBasedClock? songClock)
         {
             this.epilepsyWarning = epilepsyWarning;
             this.retries = retries;
-            this.songTime = songTime;
+            this.songClock = songClock;
             titleLines = string.IsNullOrEmpty(displayTitle) ? Array.Empty<string>() : displayTitle.Split('|');
 
             RelativeSizeAxes = Axes.Both;
@@ -132,7 +135,7 @@ namespace osu.Game.Screens.Play
 
                 foreach (bool background in new[] { false, true })
                 {
-                    lines.Add(new OsuSpriteText
+                    lines.Add(new TitleText
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
@@ -155,13 +158,21 @@ namespace osu.Game.Screens.Play
                 // Lines in turn to the right and to the left; all moved up by half their height (and 50).
                 lines[i].Y -= (50 + y / 2) * u;
                 title.Add((lines[i], i % 2 == 1, i / 2 % 2 == 0, timing[i].fadeIn, timing[i].fadeOut));
-                layout.Add(lines[i]);
+                titleLayer.Add(lines[i]);
             }
         }
 
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
+            layout.Add(titleLayer = new Container
+            {
+                RelativeSizeAxes = Axes.Both,
+            });
+
+            if (songClock != null)
+                titleLayer.Clock = songClock;
+
             createTitle();
 
             if (epilepsyWarning)
@@ -200,24 +211,21 @@ namespace osu.Game.Screens.Play
         {
             base.LoadComplete();
 
-            // The title's in the song's time: how far ahead each part is from where the song is now.
-            double now = songTime();
-
+            // The title at its times in the song, kept (not expired) so seeking back plays it again.
             foreach (var (text, background, right, fadeIn, fadeOut) in title)
             {
                 float alpha = background ? 0.1f : 1;
                 // Its sideways drift, from its first fade to its last: 50 either way, or (the large copy) half its width.
                 float drift = background ? text.DrawWidth / 2 : 50 * u;
                 float direction = right ? 1 : -1;
-                double start = fadeIn - now;
                 double length = fadeOut + 500 - fadeIn;
 
                 text.X = -direction * drift;
 
-                using (text.BeginDelayedSequence(start))
+                using (text.BeginAbsoluteSequence(fadeIn))
                 {
-                    text.MoveToX(direction * drift, length);
-                    text.FadeTo(alpha, 500).Then().Delay(fadeOut - fadeIn - 500).FadeOut(500).Expire();
+                    text.MoveToX(-direction * drift).MoveToX(direction * drift, length);
+                    text.FadeOut().FadeTo(alpha, 500).Then().Delay(fadeOut - fadeIn - 500).FadeOut(500);
                 }
             }
 
@@ -240,6 +248,12 @@ namespace osu.Game.Screens.Play
             float unit = DrawHeight / layout_height;
             layout.Scale = new Vector2(unit);
             layout.Width = DrawWidth / unit;
+        }
+
+        /// <summary>A line of the title: its fades and drift kept once done, to be played again when the song's sought back.</summary>
+        private partial class TitleText : OsuSpriteText
+        {
+            public override bool RemoveCompletedTransforms => false;
         }
     }
 
