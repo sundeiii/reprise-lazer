@@ -240,6 +240,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableNotifications, false);
             SetDefault(OsuSetting.StableMapStart, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
+            SetDefault(OsuSetting.BtmcCounterSkin, osu.Game.Screens.Play.HUD.Counters.BtmcPerformancePointsCounter.BtmcSkin.Default);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
             SetDefault(OsuSetting.Disclaimer2023, true);
@@ -766,6 +767,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,
+
+        /// <summary>Reprise: the BTMC pp counter's look (its Default box or FREEDOM DiVE REiMAGINED), for every skin.</summary>
+        BtmcCounterSkin,
 
         /// <summary>Reprise: Relax hits with that player's timing too (their accuracy and UR), not only their keys and holds.</summary>
         RelaxCopyTiming,

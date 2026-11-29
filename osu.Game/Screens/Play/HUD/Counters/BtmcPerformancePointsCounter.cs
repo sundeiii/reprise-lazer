@@ -53,7 +53,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             FreedomDive,
         }
 
-        [SettingSource("Skin", "The overlay's look: its Default box, or FREEDOM DiVE REiMAGINED.")]
+        /// <summary>The overlay's look: the game's setting (Gameplay → HUD), the same on every skin.</summary>
         public Bindable<BtmcSkin> Skin { get; } = new Bindable<BtmcSkin>();
 
         public bool UsesFixedAnchor { get; set; }
@@ -157,9 +157,10 @@ namespace osu.Game.Screens.Play.HUD.Counters
         };
 
         [BackgroundDependencyLoader]
-        private void load(TextureStore textures)
+        private void load(TextureStore textures, OsuConfigManager? config)
         {
             this.textures = textures;
+            config?.BindWith(OsuSetting.BtmcCounterSkin, Skin);
         }
 
         // The layout for the skin picked (made again when it's changed in the skin editor).

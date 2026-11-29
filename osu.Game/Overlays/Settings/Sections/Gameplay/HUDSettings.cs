@@ -25,6 +25,16 @@ namespace osu.Game.Overlays.Settings.Sections.Gameplay
                     Caption = GameplaySettingsStrings.HUDVisibilityMode,
                     Current = config.GetBindable<HUDVisibilityMode>(OsuSetting.HUDVisibilityMode)
                 }),
+                // Reprise: the BTMC pp counter's look, on every skin.
+                new SettingsItemV2(new FormEnumDropdown<osu.Game.Screens.Play.HUD.Counters.BtmcPerformancePointsCounter.BtmcSkin>
+                {
+                    Caption = "BTMC pp counter skin",
+                    HintText = "The BTMC pp counter's look on every skin: its Default box, or FREEDOM DiVE REiMAGINED.",
+                    Current = config.GetBindable<osu.Game.Screens.Play.HUD.Counters.BtmcPerformancePointsCounter.BtmcSkin>(OsuSetting.BtmcCounterSkin),
+                })
+                {
+                    Keywords = new[] { "btmc", "pp", "counter", "freedom", "dive", "tosu", "overlay" },
+                },
                 new SettingsItemV2(new FormCheckBox
                 {
                     Caption = GameplaySettingsStrings.ShowReplaySettingsOverlay,
