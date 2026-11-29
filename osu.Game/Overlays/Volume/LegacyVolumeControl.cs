@@ -28,7 +28,7 @@ namespace osu.Game.Overlays.Volume
     /// brighter and larger, each with a white ring around its level and its percentage, over a dark gradient; shown all together, bouncing in,
     /// and gone 0.8 seconds after the last change (1.6 with the cursor in the bottom third). In a layout 768 high (stable's 480 units times 1.6).
     /// </summary>
-    public partial class LegacyVolumeControl : CompositeDrawable
+    public partial class LegacyVolumeControl : CompositeDrawable, IStableVolumeControl
     {
         private const float layout_height = 768;
         private const float u = 1.6f;
@@ -207,13 +207,19 @@ namespace osu.Game.Overlays.Volume
             bool low = mouse != null && ToLocalSpace(mouse.Value).Y > DrawHeight / 3 * 2;
 
             if (Time.Current - lastTouched > (low ? 1600 : 800))
-            {
-                foreach (var meter in meters)
-                    meter.Hide();
+                HideNow();
+        }
 
-                gradient.FadeOut(300);
-                Hidden?.Invoke();
-            }
+        public void HideNow()
+        {
+            if (!IsShown)
+                return;
+
+            foreach (var meter in meters)
+                meter.Hide();
+
+            gradient.FadeOut(300);
+            Hidden?.Invoke();
         }
 
         protected override void Dispose(bool isDisposing)

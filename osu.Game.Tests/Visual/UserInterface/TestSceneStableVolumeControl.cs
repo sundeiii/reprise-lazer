@@ -32,7 +32,16 @@ namespace osu.Game.Tests.Visual.UserInterface
 
         private VolumeOverlay volume = null!;
 
-        private LegacyVolumeControl control => volume.ChildrenOfType<LegacyVolumeControl>().Single();
+        // The one in use (shown, or of the style picked).
+        private CompositeDrawable control => style == StableVolumeStyle.Stable2015
+            ? volume.ChildrenOfType<LegacyVolumeControl>().Single()
+            : volume.ChildrenOfType<StableVolumeControl>().Single();
+
+        private bool shown => ((IStableVolumeControl)control).IsShown;
+
+        private StableVolumeStyle style;
+
+        private void useStyle(StableVolumeStyle s) => AddStep($"{s} style", () => config.SetValue(OsuSetting.StableVolumeStyle, style = s));
 
         [SetUpSteps]
         public void SetUpSteps()
@@ -52,11 +61,13 @@ namespace osu.Game.Tests.Visual.UserInterface
             });
         }
 
-        [Test]
-        public void TestFirstPressShowsThenChangesMaster()
+        [TestCase(StableVolumeStyle.Current)]
+        [TestCase(StableVolumeStyle.Stable2015)]
+        public void TestFirstPressShowsThenChangesMaster(StableVolumeStyle s)
         {
+            useStyle(s);
             AddStep("volume up", () => volume.Adjust(GlobalAction.IncreaseVolume));
-            AddUntilStep("shown", () => control.IsShown);
+            AddUntilStep("shown", () => shown);
             AddAssert("master as it was (the first press only shows it)", () => audio.Volume.Value, () => Is.EqualTo(0.5).Within(0.001));
 
             AddStep("volume up again", () => volume.Adjust(GlobalAction.IncreaseVolume));
@@ -67,15 +78,17 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddAssert("music down 5%", () => audio.VolumeTrack.Value, () => Is.EqualTo(0.45).Within(0.001));
             AddAssert("master as it was", () => audio.Volume.Value, () => Is.EqualTo(0.55).Within(0.001));
 
-            AddUntilStep("gone a moment after", () => !control.IsShown);
+            AddUntilStep("gone a moment after", () => !shown);
             AddUntilStep("overlay hidden", () => volume.State.Value == Visibility.Hidden);
         }
 
-        [Test]
-        public void TestHoverPicksAndScrollChanges()
+        [TestCase(StableVolumeStyle.Current)]
+        [TestCase(StableVolumeStyle.Stable2015)]
+        public void TestHoverPicksAndScrollChanges(StableVolumeStyle s)
         {
+            useStyle(s);
             AddStep("show", () => volume.Adjust(GlobalAction.IncreaseVolume));
-            AddUntilStep("shown", () => control.IsShown);
+            AddUntilStep("shown", () => shown);
             AddStep("hover the effects circle (on the left)", () => InputManager.MoveMouseTo(control.ChildrenOfType<CompositeDrawable>().First(d => d.GetType().Name == "Meter")));
             AddAssert("effects circle hovered", () => control.ChildrenOfType<CompositeDrawable>().First(d => d.GetType().Name == "Meter").IsHovered);
             AddStep("scroll up", () => InputManager.ScrollVerticalBy(1));
@@ -88,7 +101,7 @@ namespace osu.Game.Tests.Visual.UserInterface
         {
             AddStep("stop using stable volume control", () => config.SetValue(OsuSetting.StableVolumeControl, false));
             AddStep("volume up", () => volume.Adjust(GlobalAction.IncreaseVolume));
-            AddAssert("stable's not shown", () => !control.IsShown);
+            AddAssert("stable's not shown", () => !shown);
             AddAssert("game's shown", () => volume.State.Value == Visibility.Visible);
         }
 
@@ -98,6 +111,7 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddStep("reset", () =>
             {
                 config.SetValue(OsuSetting.StableVolumeControl, false);
+                config.SetValue(OsuSetting.StableVolumeStyle, StableVolumeStyle.Current);
                 skins.CurrentSkinInfo.SetDefault();
             });
         }

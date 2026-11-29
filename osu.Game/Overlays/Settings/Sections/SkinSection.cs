@@ -88,7 +88,13 @@ namespace osu.Game.Overlays.Settings.Sections
                 stablePart(config, OsuSetting.StableSettings, "osu!stable settings", "With a legacy skin, the settings look like osu!stable's options panel."),
                 stablePart(config, OsuSetting.StablePauseMenu, "osu!stable pause and fail menus", "With a legacy skin, the pause and fail menus look like osu!stable's."),
                 stablePart(config, OsuSetting.StableVolumeControl, "osu!stable volume control",
-                    "With a legacy skin, the volume control is osu!stable's: its three circles (effects, master, music) at the bottom of the screen."),
+                    "With a legacy skin, the volume control is osu!stable's: its three circles (effects, master, music)."),
+                new SettingsItemV2(new FormEnumDropdown<osu.Game.Overlays.Volume.StableVolumeStyle>
+                {
+                    Caption = "osu!stable volume control style",
+                    HintText = "Today's osu!stable (its circles in the bottom right, with glowing rings) or 2015's (its purple circles in a row at the bottom).",
+                    Current = config.GetBindable<osu.Game.Overlays.Volume.StableVolumeStyle>(OsuSetting.StableVolumeStyle),
+                }),
                 stablePart(config, OsuSetting.StableGameplayLeaderboard, "osu!stable in-game leaderboard", "With a legacy skin, the leaderboard during gameplay looks like osu!stable's."),
                 stablePart(config, OsuSetting.StableGameplayMods, "osu!stable in-game mod icons", "With a legacy skin, the mods during gameplay show as osu!stable's icons."),
                 new SettingsItemV2(new FormCheckBox

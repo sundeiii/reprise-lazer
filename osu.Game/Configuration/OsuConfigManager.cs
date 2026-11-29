@@ -236,6 +236,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableFonts, false);
             SetDefault(OsuSetting.StableSettings, false);
             SetDefault(OsuSetting.StableVolumeControl, false);
+            SetDefault(OsuSetting.StableVolumeStyle, Overlays.Volume.StableVolumeStyle.Current);
             SetDefault(OsuSetting.StableNotifications, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
@@ -752,6 +753,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's volume control (its three circles at the bottom), with a legacy skin.</summary>
         StableVolumeControl,
+
+        /// <summary>Reprise: which osu!stable's volume control (<see cref="Overlays.Volume.StableVolumeStyle"/>).</summary>
+        StableVolumeStyle,
 
         /// <summary>Reprise: osu!stable's notifications (its bubbles in the top right), with a legacy skin.</summary>
         StableNotifications,

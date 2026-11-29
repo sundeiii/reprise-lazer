@@ -44,8 +44,13 @@ namespace osu.Game.Overlays
 
         // Reprise: osu!stable's volume control instead of these meters (OsuSetting.StableVolumeControl, with a legacy skin).
         private Container lazerContent = null!;
-        private LegacyVolumeControl stableControl = null!;
+        private LegacyVolumeControl stable2015Control = null!;
+        private StableVolumeControl stableCurrentControl = null!;
         private Bindable<bool> stableVolumeControl = null!;
+        private Bindable<StableVolumeStyle> stableVolumeStyle = null!;
+
+        // The one in use (its style's).
+        private IStableVolumeControl stableControl => stableVolumeStyle.Value == StableVolumeStyle.Stable2015 ? stable2015Control : stableCurrentControl;
 
         [Resolved]
         private SkinManager skinManager { get; set; } = null!;
@@ -58,6 +63,7 @@ namespace osu.Game.Overlays
             // Reprise: the whole screen (stable's control is at the bottom in the middle); only the meters themselves take the mouse.
             RelativeSizeAxes = Axes.Both;
             stableVolumeControl = config.GetBindable<bool>(OsuSetting.StableVolumeControl);
+            stableVolumeStyle = config.GetBindable<StableVolumeStyle>(OsuSetting.StableVolumeStyle);
 
             Add(lazerContent = new Container
             {
@@ -107,12 +113,24 @@ namespace osu.Game.Overlays
             volumeMeterMusic.Bindable.BindTo(audio.VolumeTrack);
             volumeMeterHitsound.Bindable.BindTo(volumeGameplay = config.GetBindable<double>(OsuSetting.HitsoundVolume));
 
-            Add(stableControl = new LegacyVolumeControl(volumeMeterEffect.Bindable, volumeMeterMaster.Bindable, volumeMeterMusic.Bindable));
-            stableControl.Hidden += () =>
+            Add(stable2015Control = new LegacyVolumeControl(volumeMeterEffect.Bindable, volumeMeterMaster.Bindable, volumeMeterMusic.Bindable));
+            Add(stableCurrentControl = new StableVolumeControl(volumeMeterEffect.Bindable, volumeMeterMaster.Bindable, volumeMeterMusic.Bindable));
+
+            foreach (var control in new IStableVolumeControl[] { stable2015Control, stableCurrentControl })
             {
-                if (stable)
-                    Hide();
-            };
+                control.Hidden += () =>
+                {
+                    if (stable && control == stableControl)
+                        Hide();
+                };
+            }
+
+            // Another style picked: the other one goes.
+            stableVolumeStyle.BindValueChanged(_ =>
+            {
+                stable2015Control.HideNow();
+                stableCurrentControl.HideNow();
+            });
         }
 
         public override bool ReceivePositionalInputAt(osuTK.Vector2 screenSpacePos) =>
