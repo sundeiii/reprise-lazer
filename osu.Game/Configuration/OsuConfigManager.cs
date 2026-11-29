@@ -757,7 +757,7 @@ namespace osu.Game.Configuration
         /// <summary>Reprise: which osu!stable's volume control (<see cref="Overlays.Volume.StableVolumeStyle"/>).</summary>
         StableVolumeStyle,
 
-        /// <summary>Reprise: osu!stable's notifications (its bubbles in the top right), with a legacy skin.</summary>
+        /// <summary>Reprise: osu!stable's notifications (its bubbles in the bottom right), with a legacy skin.</summary>
         StableNotifications,
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>

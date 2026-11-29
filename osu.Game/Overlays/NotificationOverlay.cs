@@ -70,12 +70,24 @@ namespace osu.Game.Overlays
             if (toastTray.IsDisplayingToasts)
                 return toastTray.ReceivePositionalInputAt(screenSpacePos);
 
+            if (stableTray.IsDisplaying)
+                return stableTray.ReceivePositionalInputAt(screenSpacePos);
+
             return false;
         }
 
-        public override bool PropagatePositionalInputSubTree => base.PropagatePositionalInputSubTree || toastTray.IsDisplayingToasts;
+        public override bool PropagatePositionalInputSubTree => base.PropagatePositionalInputSubTree || toastTray.IsDisplayingToasts || stableTray.IsDisplaying;
 
         private NotificationOverlayToastTray toastTray = null!;
+
+        // Reprise: osu!stable's bubbles instead of the toasts (OsuSetting.StableNotifications, with a legacy skin).
+        private LegacyNotificationTray stableTray = null!;
+        private Bindable<bool> stableNotifications = null!;
+
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
+        private bool stable => stableNotifications.Value && skinManager.CurrentSkin.Value is LegacySkin;
 
         private Container mainContent = null!;
 
@@ -95,6 +107,7 @@ namespace osu.Game.Overlays
             );
 
             colourProvider.ColoursChanged += updateColours;
+            stableNotifications = config.GetBindable<bool>(OsuSetting.StableNotifications);
             X = WIDTH;
             Width = WIDTH;
             RelativeSizeAxes = Axes.Y;
@@ -105,6 +118,14 @@ namespace osu.Game.Overlays
                 {
                     ForwardNotificationToPermanentStore = addPermanently,
                     Origin = Anchor.TopRight,
+                },
+                // The screen's height, to the left of the (hidden) panel: the screen's right edge.
+                new Container
+                {
+                    Origin = Anchor.TopRight,
+                    RelativeSizeAxes = Axes.Y,
+                    Width = 600,
+                    Child = stableTray = new LegacyNotificationTray(),
                 },
                 mainContent = new Container
                 {
@@ -188,7 +209,7 @@ namespace osu.Game.Overlays
 
         public override bool IsPresent =>
             // Delegate presence as we need to consider the toast tray in addition to the main overlay.
-            State.Value == Visibility.Visible || mainContent.IsPresent || toastTray.IsPresent || postScheduler.HasPendingTasks || criticalPostScheduler.HasPendingTasks;
+            State.Value == Visibility.Visible || mainContent.IsPresent || toastTray.IsPresent || stableTray.IsDisplaying || postScheduler.HasPendingTasks || criticalPostScheduler.HasPendingTasks;
 
         private bool processingPosts = true;
 
@@ -213,7 +234,13 @@ namespace osu.Game.Overlays
                 notification.Closed += () => game?.Window?.CancelFlash();
             }
 
-            if (State.Value == Visibility.Hidden)
+            if (State.Value == Visibility.Hidden && stable)
+            {
+                // Stable's: a bubble for it, and it's kept in the list (unread) rather than as a toast.
+                addPermanently(notification);
+                stableTray.Show(notification);
+            }
+            else if (State.Value == Visibility.Hidden)
             {
                 notification.IsInToastTray = true;
                 toastTray.Post(notification);

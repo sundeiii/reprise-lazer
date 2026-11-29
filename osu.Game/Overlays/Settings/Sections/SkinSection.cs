@@ -89,6 +89,8 @@ namespace osu.Game.Overlays.Settings.Sections
                 stablePart(config, OsuSetting.StablePauseMenu, "osu!stable pause and fail menus", "With a legacy skin, the pause and fail menus look like osu!stable's."),
                 stablePart(config, OsuSetting.StableVolumeControl, "osu!stable volume control",
                     "With a legacy skin, the volume control is osu!stable's: its three circles (effects, master, music)."),
+                stablePart(config, OsuSetting.StableNotifications, "osu!stable notifications",
+                    "With a legacy skin, notifications show as osu!stable's bubbles in the bottom right (they're kept in the notifications list too)."),
                 new SettingsItemV2(new FormEnumDropdown<osu.Game.Overlays.Volume.StableVolumeStyle>
                 {
                     Caption = "osu!stable volume control style",
