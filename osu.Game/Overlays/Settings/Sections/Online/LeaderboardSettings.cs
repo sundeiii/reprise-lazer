@@ -33,6 +33,7 @@ namespace osu.Game.Overlays.Settings.Sections.Online
 
         private readonly AccountSetting banchoScores = new AccountSetting(enabled => new BanchoScoresSettingRequest(enabled), r => ((APIRequest<BanchoScoresSettingRequest.Response>)r).Response!.Enabled);
         private readonly AccountSetting banchoRankings = new AccountSetting(enabled => new BanchoRankingsSettingRequest(enabled), r => ((APIRequest<BanchoRankingsSettingRequest.Response>)r).Response!.Enabled);
+        private readonly AccountSetting banchoRankingsSolo = new AccountSetting(solo => new BanchoRankingsSettingRequest(solo: solo), r => ((APIRequest<BanchoRankingsSettingRequest.Response>)r).Response!.Solo);
 
         private readonly IBindable<APIState> apiState = new Bindable<APIState>();
 
@@ -54,6 +55,16 @@ namespace osu.Game.Overlays.Settings.Sections.Online
                 },
                 new SettingsItemV2(new FormCheckBox
                 {
+                    Caption = "Bancho rankings: only me",
+                    HintText = "Leave the other Reprise players out: just you among osu!'s players (and anyone's rank as theirs alone among osu!'s). "
+                               + "Saved to your account, as the website's.",
+                    Current = banchoRankingsSolo.Current,
+                })
+                {
+                    Keywords = new[] { "bancho", "osu!", "rankings", "only", "me", "solo", "filter", "players" },
+                },
+                new SettingsItemV2(new FormCheckBox
+                {
                     Caption = "Show osu!'s own (bancho) scores",
                     HintText = "osu.ppy.sh's top scores mixed into the global leaderboards (and the normal plays on the Relax and Autopilot ones), "
                                + "with your place among them. Off by default; saved to your account: the same as the website's setting and BanchoBot's !bancho.",
@@ -72,7 +83,7 @@ namespace osu.Game.Overlays.Settings.Sections.Online
             apiState.BindTo(api.State);
             apiState.BindValueChanged(state =>
             {
-                foreach (var setting in new[] { banchoScores, banchoRankings })
+                foreach (var setting in new[] { banchoScores, banchoRankings, banchoRankingsSolo })
                 {
                     setting.Current.Disabled = state.NewValue != APIState.Online;
 
@@ -85,9 +96,11 @@ namespace osu.Game.Overlays.Settings.Sections.Online
             banchoScores.Saved = refreshLeaderboard;
             // Every rank again, from the other ranking.
             banchoRankings.Saved = () => statisticsProvider?.RefetchAll();
+            banchoRankingsSolo.Saved = () => statisticsProvider?.RefetchAll();
 
             banchoScores.Watch(api, this);
             banchoRankings.Watch(api, this);
+            banchoRankingsSolo.Watch(api, this);
         }
 
         private void refreshLeaderboard()
