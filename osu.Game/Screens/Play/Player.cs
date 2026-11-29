@@ -250,6 +250,15 @@ namespace osu.Game.Screens.Play
             DrawableRuleset.SetRecordTarget(Score);
         }
 
+        // Reprise: stable's map start text in the original language when that's preferred (the romanised as a fallback).
+        private string mapStartArtist(OsuConfigManager config) => config.Get<bool>(OsuSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.ArtistUnicode)
+            ? Beatmap.Value.Metadata.ArtistUnicode
+            : Beatmap.Value.Metadata.Artist;
+
+        private string mapStartTitle(OsuConfigManager config) => config.Get<bool>(OsuSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.TitleUnicode)
+            ? Beatmap.Value.Metadata.TitleUnicode
+            : Beatmap.Value.Metadata.Title;
+
         [BackgroundDependencyLoader(true)]
         private void load(OsuConfigManager config, OsuGameBase game, CancellationToken cancellationToken)
         {
@@ -306,7 +315,7 @@ namespace osu.Game.Screens.Play
             // Reprise: osu!stable's map start: its epilepsy warning (not on a retry) and its retry count.
             if (config.Get<bool>(OsuSetting.StableMapStart) && game.Dependencies.Get<SkinManager>().CurrentSkin.Value is LegacySkin)
                 AddInternal(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, RestartCount,
-                    LegacyMapStart.DisplayTitle(Beatmap.Value.Metadata.Artist, Beatmap.Value.Metadata.Title), () => GameplayClockContainer.CurrentTime));
+                    LegacyMapStart.DisplayTitle(mapStartArtist(config), mapStartTitle(config)), () => GameplayClockContainer.CurrentTime));
 
             Score = CreateScore(playableBeatmap);
 
