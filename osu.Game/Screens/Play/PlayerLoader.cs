@@ -136,7 +136,7 @@ namespace osu.Game.Screens.Play
         protected virtual bool ReadyForGameplay =>
             (!WindowShouldBeActiveForGameplayStart || host.IsActive.Value) &&
             // not ready if the user is hovering one of the panes (logo is excluded), unless they are idle.
-            (IsHovered || osuLogo?.IsHovered == true || idleTracker.IsIdle.Value)
+            (IsHovered || osuLogo?.IsHovered == true || idleTracker.IsIdle.Value || StableMapStart)
             // not ready if the user is dragging a slider or otherwise.
             && (inputManager.DraggedDrawable == null || inputManager.DraggedDrawable is OsuLogo)
             // not ready if a focused overlay is visible, like settings.
@@ -171,6 +171,16 @@ namespace osu.Game.Screens.Play
 
         private PlayerLoaderDisclaimer? epilepsyWarning;
 
+        // Reprise: osu!stable's map start (OsuSetting.StableMapStart, with a legacy skin): nothing of this screen shown, the player loaded at
+        // once and pushed as soon as it's ready, the song fading out meanwhile, and stable's spinner if it takes over a second.
+        private Bindable<bool> stableMapStartSetting = null!;
+        private LegacyLoadingSpinner stableSpinner = null!;
+
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
+        protected bool StableMapStart => stableMapStartSetting.Value && skinManager.CurrentSkin.Value is LegacySkin;
+
         protected bool QuickRestart { get; private set; }
 
         private IDisposable? highPerformanceSession;
@@ -204,11 +214,13 @@ namespace osu.Game.Screens.Play
             muteWarningShownOnce = sessionStatics.GetBindable<bool>(Static.MutedAudioNotificationShownOnce);
             batteryWarningShownOnce = sessionStatics.GetBindable<bool>(Static.LowBatteryNotificationShownOnce);
             showStoryboards = config.GetBindable<bool>(OsuSetting.ShowStoryboard);
+            stableMapStartSetting = config.GetBindable<bool>(OsuSetting.StableMapStart);
 
             const float padding = 25;
 
             InternalChildren = new Drawable[]
             {
+                stableSpinner = new LegacyLoadingSpinner(),
                 new ScrollAdjustsVolume(),
                 (content = new LogoTrackingContainer
                 {
@@ -377,6 +389,16 @@ namespace osu.Game.Screens.Play
 
             content.ScaleTo(0.7f);
 
+            if (StableMapStart)
+            {
+                stableIn();
+                // Checked from the start: in as soon as it's loaded.
+                Scheduler.Add(new ScheduledDelegate(pushWhenLoaded, Clock.CurrentTime, 0));
+                showMuteWarningIfNeeded();
+                showBatteryWarningIfNeeded();
+                return;
+            }
+
             const double metadata_delay = 500;
 
             MetadataInfo.Delay(metadata_delay).FadeIn(500, Easing.OutQuint);
@@ -457,6 +479,13 @@ namespace osu.Game.Screens.Play
 
             const double duration = 300;
 
+            // Reprise: stable's map start has no logo.
+            if (StableMapStart)
+            {
+                logo.FadeOut(100);
+                return;
+            }
+
             if (!resuming) logo.MoveTo(new Vector2(0.5f), duration, Easing.OutQuint);
 
             logo.ScaleTo(new Vector2(0.15f), duration, Easing.OutQuint);
@@ -513,7 +542,7 @@ namespace osu.Game.Screens.Play
 
             // We need to perform this check here rather than in OnHover as any number of children of VisualSettings
             // may also be handling the hover events.
-            if (inputManager.HoveredDrawables.Contains(VisualSettings) || QuickRestart)
+            if (inputManager.HoveredDrawables.Contains(VisualSettings) || QuickRestart || StableMapStart)
             {
                 // Preview user-defined background dim and blur when hovered on the visual settings panel.
                 ApplyToBackground(b =>
@@ -559,6 +588,8 @@ namespace osu.Game.Screens.Play
             LoadTask = LoadComponentAsync(CurrentPlayer, _ =>
             {
                 MetadataInfo.Loading = false;
+                if (StableMapStart)
+                    stableSpinner.Hide();
                 OnPlayerLoaded();
             });
         }
@@ -579,8 +610,30 @@ namespace osu.Game.Screens.Play
             refetchLeaderboard(force: !quickRestartRequested);
         }
 
+        /// <summary>
+        /// Reprise: osu!stable's map start: none of this screen, the player loading at once, the song turning down to 40% meanwhile (stable's
+        /// preview track, by 2% a frame), and its spinner if it's still loading after a second.
+        /// </summary>
+        private void stableIn()
+        {
+            content.Alpha = 0;
+            MetadataInfo.Alpha = 0;
+            sideContent.Alpha = 0;
+            disclaimers.Alpha = 0;
+
+            this.TransformBindableTo(volumeAdjustment, 0.4, 500);
+            stableSpinner.ShowAfterDelay();
+            prepareNewPlayer();
+        }
+
         private void contentIn(double delayBeforeSideDisplays = 0)
         {
+            if (StableMapStart)
+            {
+                stableIn();
+                return;
+            }
+
             MetadataInfo.Loading = true;
 
             if (QuickRestart)
@@ -644,6 +697,12 @@ namespace osu.Game.Screens.Play
 
         protected virtual void ContentOut()
         {
+            if (StableMapStart)
+            {
+                stableSpinner.Hide();
+                return;
+            }
+
             // Ensure the logo is no longer tracking before we scale the content
             logoTracking?.Dispose();
             logoTracking = null;
@@ -732,7 +791,8 @@ namespace osu.Game.Screens.Play
                 },
                 // When a quick restart is activated, the metadata content will display some time later if it's taking too long.
                 // To avoid it appearing too briefly, if it begins to fade in let's induce a standard delay.
-                QuickRestart && content.Alpha == 0 ? 0 : 500);
+                // Reprise: stable's: once the song's down (from 40%, 2% a frame) and its spinner gone.
+                StableMapStart ? (stableSpinner.Alpha > 0 ? 500 : 0) : QuickRestart && content.Alpha == 0 ? 0 : 500);
         }
 
         private void cancelLoad()

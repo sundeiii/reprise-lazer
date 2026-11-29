@@ -34,6 +34,7 @@ using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Menu;
 using osu.Game.Screens.Play;
+using osu.Game.Skinning;
 using osu.Game.Screens.Play.PlayerSettings;
 using osu.Game.Utils;
 using osuTK;
@@ -57,6 +58,9 @@ namespace osu.Game.Tests.Visual.Gameplay
 
         [Resolved]
         private OsuConfigManager config { get; set; }
+
+        [Resolved]
+        private SkinManager skins { get; set; }
 
         [Cached(typeof(INotificationOverlay))]
         private readonly NotificationOverlay notificationOverlay;
@@ -199,6 +203,35 @@ namespace osu.Game.Tests.Visual.Gameplay
         /// to complete before running disposal on player. This previously caused an issue where mod
         /// speed adjustments were undone too late, causing cross-screen pollution.
         /// </summary>
+        [Test]
+        public void TestStableMapStart()
+        {
+            double enteredAt = 0;
+
+            AddStep("legacy skin, stable map start", () =>
+            {
+                skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo;
+                config.SetValue(OsuSetting.StableMapStart, true);
+            });
+            AddStep("load a map with an epilepsy warning", () =>
+            {
+                epilepsyWarning = true;
+                resetPlayer(false);
+            });
+            AddUntilStep("wait for current", () => loader.IsCurrentScreen());
+            AddAssert("nothing of the loading screen", () => loader.ChildrenOfType<BeatmapMetadataDisplay>().All(d => d.Alpha == 0));
+            AddUntilStep("player loaded", () => player?.LoadState >= LoadState.Ready);
+            AddStep("note when", () => enteredAt = Time.Current);
+            AddUntilStep("player in", () => player?.IsCurrentScreen() == true);
+            AddAssert("in as soon as it's loaded and its spinner's gone (no loading screen's wait)", () => Time.Current - enteredAt, () => Is.LessThan(1000));
+            AddAssert("stable's epilepsy warning in gameplay", () => player.ChildrenOfType<LegacyMapStart>().Any());
+            AddStep("back to normal", () =>
+            {
+                config.SetValue(OsuSetting.StableMapStart, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
         [Test]
         public void TestEarlyExitAfterPlayerConstruction()
         {

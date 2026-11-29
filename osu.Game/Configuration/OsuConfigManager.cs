@@ -238,6 +238,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableVolumeControl, false);
             SetDefault(OsuSetting.StableVolumeStyle, Overlays.Volume.StableVolumeStyle.Current);
             SetDefault(OsuSetting.StableNotifications, false);
+            SetDefault(OsuSetting.StableMapStart, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
@@ -759,6 +760,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's notifications (its bubbles in the bottom right), with a legacy skin.</summary>
         StableNotifications,
+
+        /// <summary>Reprise: starting a map as osu!stable does (no loading screen), with a legacy skin.</summary>
+        StableMapStart,
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,
