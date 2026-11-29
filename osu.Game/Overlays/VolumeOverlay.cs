@@ -19,6 +19,7 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Input.Bindings;
 using osu.Game.Localisation;
 using osu.Game.Overlays.Volume;
+using osu.Game.Skinning;
 using osuTK;
 using osuTK.Graphics;
 
@@ -41,13 +42,30 @@ namespace osu.Game.Overlays
 
         private SelectionCycleFillFlowContainer<VolumeMeter> volumeMeters = null!;
 
+        // Reprise: osu!stable's volume control instead of these meters (OsuSetting.StableVolumeControl, with a legacy skin).
+        private Container lazerContent = null!;
+        private LegacyVolumeControl stableControl = null!;
+        private Bindable<bool> stableVolumeControl = null!;
+
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
+        private bool stable => stableVolumeControl.Value && skinManager.CurrentSkin.Value is LegacySkin;
+
         [BackgroundDependencyLoader]
         private void load(AudioManager audio, OsuColour colours, OsuConfigManager config)
         {
-            AutoSizeAxes = Axes.X;
-            RelativeSizeAxes = Axes.Y;
+            // Reprise: the whole screen (stable's control is at the bottom in the middle); only the meters themselves take the mouse.
+            RelativeSizeAxes = Axes.Both;
+            stableVolumeControl = config.GetBindable<bool>(OsuSetting.StableVolumeControl);
 
-            AddRange(new Drawable[]
+            Add(lazerContent = new Container
+            {
+                AutoSizeAxes = Axes.X,
+                RelativeSizeAxes = Axes.Y,
+            });
+
+            lazerContent.AddRange(new Drawable[]
             {
                 new Box
                 {
@@ -88,19 +106,47 @@ namespace osu.Game.Overlays
             volumeMeterEffect.Bindable.BindTo(audio.VolumeSample);
             volumeMeterMusic.Bindable.BindTo(audio.VolumeTrack);
             volumeMeterHitsound.Bindable.BindTo(volumeGameplay = config.GetBindable<double>(OsuSetting.HitsoundVolume));
+
+            Add(stableControl = new LegacyVolumeControl(volumeMeterEffect.Bindable, volumeMeterMaster.Bindable, volumeMeterMusic.Bindable));
+            stableControl.Hidden += () =>
+            {
+                if (stable)
+                    Hide();
+            };
         }
+
+        public override bool ReceivePositionalInputAt(osuTK.Vector2 screenSpacePos) =>
+            stable ? stableControl.ReceivePositionalInputAt(screenSpacePos) : lazerContent.ReceivePositionalInputAt(screenSpacePos);
 
         protected override void LoadComplete()
         {
             base.LoadComplete();
 
             foreach (var volumeMeter in volumeMeters)
-                volumeMeter.Bindable.ValueChanged += _ => Show();
+            {
+                volumeMeter.Bindable.ValueChanged += _ =>
+                {
+                    // Stable's comes up from its own keys and scrolling only (not as settings' sliders move).
+                    if (!stable)
+                        Show();
+                };
+            }
         }
 
         public bool Adjust(GlobalAction action, float amount = 1, bool isPrecise = false)
         {
             if (!IsLoaded) return false;
+
+            if (stable && action != GlobalAction.ToggleMute)
+            {
+                if (action is GlobalAction.NextVolumeMeter or GlobalAction.PreviousVolumeMeter && State.Value != Visibility.Visible)
+                    return false;
+
+                // Its own first (the first press only brings it up), then the overlay it's in.
+                bool handled = stableControl.Adjust(action, amount, isPrecise);
+                base.Show();
+                return handled;
+            }
 
             switch (action)
             {
@@ -163,6 +209,17 @@ namespace osu.Game.Overlays
         protected override void PopIn()
         {
             ClearTransforms();
+
+            lazerContent.Alpha = stable ? 0 : 1;
+
+            if (stable)
+            {
+                // Stable's comes and goes on its own.
+                Alpha = 1;
+                stableControl.Touch();
+                return;
+            }
+
             this.FadeIn(100);
 
             schedulePopOut();
@@ -175,6 +232,9 @@ namespace osu.Game.Overlays
 
         protected override bool OnMouseMove(MouseMoveEvent e)
         {
+            if (stable)
+                return base.OnMouseMove(e);
+
             // keep the scheduled event correctly timed as long as we have movement.
             schedulePopOut();
             return base.OnMouseMove(e);
@@ -182,13 +242,17 @@ namespace osu.Game.Overlays
 
         protected override bool OnHover(HoverEvent e)
         {
+            if (stable)
+                return base.OnHover(e);
+
             schedulePopOut();
             return true;
         }
 
         protected override void OnHoverLost(HoverLostEvent e)
         {
-            schedulePopOut();
+            if (!stable)
+                schedulePopOut();
             base.OnHoverLost(e);
         }
 

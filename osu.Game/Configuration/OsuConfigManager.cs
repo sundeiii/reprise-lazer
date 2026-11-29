@@ -235,6 +235,8 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableSkipButton, false);
             SetDefault(OsuSetting.StableFonts, false);
             SetDefault(OsuSetting.StableSettings, false);
+            SetDefault(OsuSetting.StableVolumeControl, false);
+            SetDefault(OsuSetting.StableNotifications, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
@@ -747,6 +749,12 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's options panel (its sidebar and look) for the settings, with a legacy skin.</summary>
         StableSettings,
+
+        /// <summary>Reprise: osu!stable's volume control (its three circles at the bottom), with a legacy skin.</summary>
+        StableVolumeControl,
+
+        /// <summary>Reprise: osu!stable's notifications (its bubbles in the top right), with a legacy skin.</summary>
+        StableNotifications,
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,
