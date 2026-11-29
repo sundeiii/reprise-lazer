@@ -245,7 +245,18 @@ namespace osu.Game.Beatmaps.SongSwap
                     return;
 
                 // A whole-beat offset aligns the pulse, including when the anchors sit between beats.
-                anchors.Add((anchor, Math.Round(target.BeatAt(mapTime.Value) - factor * source.BeatAt(Math.Clamp(songTime.Value, 0, songLength)))));
+                double songBeat = source.BeatAt(Math.Clamp(songTime.Value, 0, songLength));
+                double o = Math.Round(target.BeatAt(mapTime.Value) - factor * songBeat);
+
+                // And its bars on the map's: the song's downbeat nearest its anchor on one of the map's, moved by the fewest beats. Anchors
+                // (preview points especially) often sit mid-bar, and lining up their beats alone left a song's every bar a beat or two off the
+                // map's (its choruses landing on the map's 4th beat: on the beat, yet off).
+                double songPhase = barPhase(song, source, songBeat, out double songBar);
+                double songDownbeat = songBeat - songPhase + (songPhase > songBar / 2 ? songBar : 0);
+                double mapPhase = barPhase(map, target, factor * songDownbeat + o, out double mapBar);
+                o += mapPhase <= mapBar / 2 ? -mapPhase : mapBar - mapPhase;
+
+                anchors.Add((anchor, o));
             }
 
             bool fits(double o) => o >= earliest - 1e-7 && o <= latest + 1e-7;
@@ -343,6 +354,20 @@ namespace osu.Game.Beatmaps.SongSwap
         /// A continuous musical beat clock. Red timing points establish a fresh beat grid, not just a new BPM.
         /// A reset slightly off the previous grid adjusts the last beat's duration instead of carrying its phase error forward.
         /// </summary>
+        /// <summary>
+        /// How far (beats) <paramref name="beat"/> is into its bar: bars start at each of the timing points (as osu! counts them), each its meter
+        /// long; <paramref name="bar"/> is that meter.
+        /// </summary>
+        private static double barPhase(IBeatmap beatmap, BeatTimeline timeline, double beat, out double bar)
+        {
+            var point = beatmap.ControlPointInfo.TimingPointAt(timeline.TimeAt(beat));
+            bar = Math.Max(1, point.TimeSignature.Numerator);
+            double into = beat - Math.Round(timeline.BeatAt(point.Time));
+            double phase = (into % bar + bar) % bar;
+            // Within a hair of the next bar is on it.
+            return phase > bar - 1e-6 ? 0 : phase;
+        }
+
         private sealed class BeatTimeline
         {
             public record Point(double Time, double Beat);

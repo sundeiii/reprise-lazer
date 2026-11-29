@@ -86,12 +86,43 @@ namespace osu.Game.Tests.NonVisual
             // The song's chorus on the map's would start the song after the map's first note, so it'd have to be moved anyway; its first
             // note on the map's fits as it is, so that's used.
             var target = withKiai(map(0, 500, 2000, 90000), 60000, 75000);
-            var song = withKiai(map(0, 500, 1000, 170000), 10000, 30000);
+            var song = withKiai(map(0, 500, 4000, 170000), 10000, 30000);
 
             var plan = SongSwapTiming.Create(target, song, 180000);
 
             Assert.That(plan.By, Is.EqualTo(SongSwapTiming.Anchor.FirstNotes));
-            Assert.That(placedAt(plan, 1000), Is.EqualTo(2000).Within(0.01));
+            Assert.That(placedAt(plan, 4000), Is.EqualTo(2000).Within(0.01));
+        }
+
+        [TestCase(40750, 60250, 40000)]   // both a beat and a half into a bar: the song's bar from 60000 on the map's from 40000
+        [TestCase(40250, 61750, 40000)]   // the song's preview 3.5 beats in (its next bar, 62000, nearer), the map's 0.5: still bar on bar
+        [TestCase(41750, 60250, 42000)]   // the map's 3.5 beats in: the song's bar on the map's next
+        public void TestPreviewPointsMidBarKeepBarsOnBars(int mapPreview, int songPreview, double songBarOnMap)
+        {
+            // 120 BPM, 4/4 from 0 in both: bars every 2000ms. Mid-bar preview points lined up by the beat alone left the song's bars a beat off
+            // the map's (on the beat, yet off).
+            var target = map(0, 500, 2000, 90000);
+            target.Metadata.PreviewTime = mapPreview;
+            var song = map(0, 500, 1000, 170000);
+            song.Metadata.PreviewTime = songPreview;
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+            double songBar = Math.Round(songPreview / 2000.0) * 2000;
+
+            Assert.That(plan.By, Is.EqualTo(SongSwapTiming.Anchor.Preview));
+            Assert.That(placedAt(plan, songBar), Is.EqualTo(songBarOnMap).Within(0.01));
+        }
+
+        [Test]
+        public void TestFirstNotesOffBarsKeepBarsOnBars()
+        {
+            // The song's first note a pickup (beat 3 of its bar), the map's on a downbeat: the song's bars go on the map's, not its first note.
+            var target = map(0, 500, 2000, 170000);
+            var song = map(0, 500, 1000, 175000);
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+
+            Assert.That((placedAt(plan, 2000) % 2000 + 2000) % 2000, Is.EqualTo(0).Within(0.01));
         }
 
         [Test]
