@@ -13,5 +13,9 @@ namespace osu.Game.Online.API.Requests
     {
         [JsonProperty("ranking")]
         public List<UserStatistics> Users;
+
+        /// <summary>Reprise: the page given (osu!'s ranking opens on the player's own page).</summary>
+        [JsonProperty("tomyum_page")]
+        public int? Page;
     }
 }

@@ -63,6 +63,8 @@ namespace osu.Game.Overlays.Rankings.Tables
 
         protected sealed override CountryCode GetCountryCode(UserStatistics item) => item.User.CountryCode;
 
+        protected override int? PlaceOf(UserStatistics item) => item.TomYumBancho || item.TomYumBanchoYou ? item.GlobalRank : null;
+
         protected sealed override Drawable[] CreateFlagContent(UserStatistics item)
         {
             var username = new LinkFlowContainer(t => t.Font = OsuFont.GetFont(size: TEXT_SIZE, italics: true))
@@ -71,7 +73,17 @@ namespace osu.Game.Overlays.Rankings.Tables
                 RelativeSizeAxes = Axes.Y,
                 TextAnchor = Anchor.CentreLeft
             };
-            username.AddUserLink(item.User);
+            // Reprise: on osu!'s own ranking, its players are osu.ppy.sh's (their profile there), and the player is marked.
+            if (item.TomYumBancho)
+                username.AddLink(item.User.Username, $@"https://osu.ppy.sh/users/{item.User.Id}");
+            else
+            {
+                username.AddUserLink(item.User);
+
+                if (item.TomYumBanchoYou)
+                    username.AddText(@" (you)");
+            }
+
             return [new UpdateableTeamFlag(item.User.Team) { Size = new Vector2(40, 20) }, username];
         }
 

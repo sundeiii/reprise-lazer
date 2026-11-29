@@ -237,6 +237,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableSettings, false);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
+            SetDefault(OsuSetting.BanchoRank, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
             SetDefault(OsuSetting.Disclaimer2023, true);
             SetDefault(OsuSetting.Interface2023, false);
@@ -750,6 +751,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,
+
+        /// <summary>Reprise: the player's global rank shown as where their pp would place on osu!'s own ranking (imagined).</summary>
+        BanchoRank,
 
         /// <summary>Reprise: Relax hits with that player's timing too (their accuracy and UR), not only their keys and holds.</summary>
         RelaxCopyTiming,

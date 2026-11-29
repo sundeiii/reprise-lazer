@@ -13,11 +13,18 @@ namespace osu.Game.Online.API.Requests
 
         private readonly CountryCode countryCode;
 
-        public GetUserRankingsRequest(RulesetInfo ruleset, UserRankingsType type = UserRankingsType.Performance, int page = 1, CountryCode countryCode = CountryCode.Unknown)
+        /// <summary>
+        /// Reprise: osu!'s own performance ranking (osu.ppy.sh's) with the player where their pp would place them, on their page.
+        /// </summary>
+        public readonly bool Bancho;
+
+        public GetUserRankingsRequest(RulesetInfo ruleset, UserRankingsType type = UserRankingsType.Performance, int page = 1, CountryCode countryCode = CountryCode.Unknown,
+                                      bool bancho = false)
             : base(ruleset, page)
         {
             Type = type;
             this.countryCode = countryCode;
+            Bancho = bancho;
         }
 
         protected override WebRequest CreateWebRequest()
@@ -26,6 +33,12 @@ namespace osu.Game.Online.API.Requests
 
             if (countryCode != CountryCode.Unknown)
                 req.AddParameter("country", countryCode.ToString());
+
+            if (Bancho)
+            {
+                req.AddParameter("bancho", "1");
+                req.AddParameter("around_me", "1");
+            }
 
             return req;
         }

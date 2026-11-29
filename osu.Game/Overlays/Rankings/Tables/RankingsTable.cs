@@ -63,7 +63,12 @@ namespace osu.Game.Overlays.Rankings.Tables
 
         protected virtual Drawable CreateRowBackground(TModel item) => new TableRowBackground { Height = row_height };
 
-        protected virtual Drawable[] CreateRowContent(int index, TModel item) => new Drawable[] { createIndexDrawable(index), createMainContent(item) }.Concat(CreateAdditionalContent(item)).ToArray();
+        protected virtual Drawable[] CreateRowContent(int index, TModel item) => new Drawable[] { createIndexDrawable(PlaceOf(item) - 1 ?? index), createMainContent(item) }.Concat(CreateAdditionalContent(item)).ToArray();
+
+        /// <summary>
+        /// Reprise: the place an item shows, when it isn't its position in the list (osu!'s ranking, with the player put in).
+        /// </summary>
+        protected virtual int? PlaceOf(TModel item) => null;
 
         private static RankingsTableColumn[] mainHeaders => new[]
         {

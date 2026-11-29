@@ -130,6 +130,9 @@ namespace osu.Game.Overlays
                 case RankingsScope.Performance:
                     return new GetUserRankingsRequest(ruleset.Value, countryCode: Country.Value);
 
+                case RankingsScope.Bancho:
+                    return new GetUserRankingsRequest(ruleset.Value, bancho: true);
+
                 case RankingsScope.Country:
                     return new GetCountryRankingsRequest(ruleset.Value);
 
@@ -154,7 +157,7 @@ namespace osu.Game.Overlays
                     switch (userRequest.Type)
                     {
                         case UserRankingsType.Performance:
-                            return new PerformanceTable(1, userRequest.Response.Users);
+                            return new PerformanceTable(userRequest.Response.Page ?? 1, userRequest.Response.Users);
 
                         case UserRankingsType.Score:
                             return new ScoresTable(1, userRequest.Response.Users);

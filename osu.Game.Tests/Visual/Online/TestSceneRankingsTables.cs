@@ -4,6 +4,8 @@
 #nullable disable
 
 using System.Collections.Generic;
+using System.Linq;
+using osu.Framework.Testing;
 using osu.Framework.Graphics.Containers;
 using osu.Game.Overlays.Rankings.Tables;
 using osu.Framework.Graphics;
@@ -48,6 +50,37 @@ namespace osu.Game.Tests.Visual.Online
             AddStep("User scores", createScoreTable);
             AddStep("Country scores", createCountryTable);
         }
+
+        // Reprise: osu!'s own ranking with the player put in at #5: osu!'s places shown (not the list's), the player marked.
+        [NUnit.Framework.Test]
+        public void TestOsuRanking()
+        {
+            AddStep("osu!'s page", () =>
+            {
+                onLoadStarted();
+                loadTable(new PerformanceTable(1, new List<UserStatistics>
+                {
+                    banchoRow("Akolibed", 28_109, 4, bancho: true),
+                    banchoRow("FlyingTuna", 27_889, 5, bancho: false),
+                    banchoRow("NINERIK", 27_135, 6, bancho: true),
+                }));
+            });
+            AddUntilStep("loaded", () => !loading.IsPresent);
+            AddAssert("osu!'s places", () => new[] { "#4", "#5", "#6" }.All(place => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString() == place)));
+            AddAssert("not the list's", () => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().All(t => t.Text.ToString() != "#1"));
+            AddAssert("the player marked", () => this.ChildrenOfType<osu.Game.Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString().Contains("(you)")));
+        }
+
+        private static UserStatistics banchoRow(string username, decimal pp, int rank, bool bancho) => new UserStatistics
+        {
+            User = new APIUser { Id = rank, Username = username, CountryCode = CountryCode.GB, Active = true },
+            PP = pp,
+            GlobalRank = rank,
+            Accuracy = 0.97,
+            TomYumBancho = bancho,
+            TomYumBanchoYou = !bancho,
+            GradesCount = new UserStatistics.Grades(),
+        };
 
         private void createCountryTable()
         {

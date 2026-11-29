@@ -52,6 +52,7 @@ namespace osu.Game.Overlays.Rankings
                 switch (scope)
                 {
                     case RankingsScope.Performance:
+                    case RankingsScope.Bancho:
                     case RankingsScope.Score:
                     case RankingsScope.Country:
                     case RankingsScope.Playlists:
