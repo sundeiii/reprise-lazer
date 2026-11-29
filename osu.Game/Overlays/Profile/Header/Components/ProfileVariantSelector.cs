@@ -130,7 +130,7 @@ namespace osu.Game.Overlays.Profile.Header.Components
                 profileOverlay?.ShowUser(User.Value.User, target);
         }
 
-        private partial class Pill : OsuClickableContainer
+        public partial class Pill : OsuClickableContainer
         {
             private readonly string text;
 

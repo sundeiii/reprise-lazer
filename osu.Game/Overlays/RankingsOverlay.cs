@@ -33,6 +33,15 @@ namespace osu.Game.Overlays
         [Cached]
         private readonly Bindable<RulesetInfo> ruleset = new Bindable<RulesetInfo>();
 
+        // Reprise: Relax and Autopilot (the toolbar's mode, or the account's default mode).
+        [Resolved]
+        private RulesetStore rulesets { get; set; }
+
+        [Resolved]
+        private Bindable<System.Collections.Generic.IReadOnlyList<osu.Game.Rulesets.Mods.Mod>> selectedMods { get; set; }
+
+        private Bindable<osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant> variant => Header.Variant;
+
         public RankingsOverlay()
             : base(OverlayColourScheme.Green)
         {
@@ -55,6 +64,21 @@ namespace osu.Game.Overlays
                 Scheduler.AddOnce(triggerTabChanged);
             });
 
+            // Reprise: another mode (the pills, or the toolbar's RX / AP).
+            variant.BindValueChanged(_ =>
+            {
+                page = 1;
+
+                if (Header.Current.Value is RankingsScope.Performance or RankingsScope.Score)
+                    Scheduler.AddOnce(triggerTabChanged);
+            });
+
+            selectedMods.BindValueChanged(mods =>
+            {
+                if (variantOfMods(mods.OldValue) != variantOfMods(mods.NewValue))
+                    variant.Value = variantOfMods(mods.NewValue);
+            });
+
             ruleset.BindValueChanged(_ =>
             {
                 page = 1;
@@ -73,6 +97,7 @@ namespace osu.Game.Overlays
             if (requiresRulesetUpdate)
             {
                 ruleset.Value = parentRuleset.Value;
+                variant.Value = initialVariant();
                 requiresRulesetUpdate = false;
             }
 
@@ -119,6 +144,45 @@ namespace osu.Game.Overlays
 
         private void triggerTabChanged() => base.OnTabChanged(Header.Current.Value);
 
+        /// <summary>
+        /// Reprise: the mode the rankings open in: the toolbar's (Relax or Autopilot picked), else the account's default mode (Relax as
+        /// the default: the Relax rankings, as on the website), else vanilla.
+        /// </summary>
+        private osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant initialVariant()
+        {
+            var fromMods = variantOfMods(selectedMods.Value);
+            if (fromMods != osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Vanilla)
+                return fromMods;
+
+            if (api.LocalUser.Value is { } user && UserProfileOverlay.DefaultVariant(rulesets, user) is { } defaultVariant)
+            {
+                var (baseName, defaultMode) = osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Split(defaultVariant.ShortName);
+                if (baseName == ruleset.Value?.ShortName)
+                    return defaultMode;
+            }
+
+            return osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Vanilla;
+        }
+
+        private static osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant variantOfMods(System.Collections.Generic.IReadOnlyList<osu.Game.Rulesets.Mods.Mod> mods)
+        {
+            if (mods == null)
+                return osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Vanilla;
+
+            foreach (var mod in mods)
+            {
+                if (mod.Acronym == "RX")
+                    return osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Relax;
+                if (mod.Acronym == "AP")
+                    return osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Autopilot;
+            }
+
+            return osu.Game.Overlays.Profile.Header.Components.ProfileVariantSelector.Variant.Vanilla;
+        }
+
+        // The ruleset the performance and score rankings ask for (osurx for Relax, ...).
+        private RulesetInfo requestRuleset => RankingsVariantSelector.RulesetFor(rulesets, ruleset.Value, variant.Value);
+
         protected override RankingsOverlayHeader CreateHeader() => new RankingsOverlayHeader();
 
         public void ShowCountry(CountryCode requested)
@@ -164,13 +228,13 @@ namespace osu.Game.Overlays
             switch (Header.Current.Value)
             {
                 case RankingsScope.Performance:
-                    return new GetUserRankingsRequest(ruleset.Value, page: page, countryCode: Country.Value);
+                    return new GetUserRankingsRequest(requestRuleset, page: page, countryCode: Country.Value);
 
                 case RankingsScope.Country:
                     return new GetCountryRankingsRequest(ruleset.Value);
 
                 case RankingsScope.Score:
-                    return new GetUserRankingsRequest(ruleset.Value, UserRankingsType.Score, page);
+                    return new GetUserRankingsRequest(requestRuleset, UserRankingsType.Score, page);
 
                 case RankingsScope.Kudosu:
                     return new GetKudosuRankingsRequest();

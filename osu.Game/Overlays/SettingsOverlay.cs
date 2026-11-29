@@ -215,6 +215,24 @@ namespace osu.Game.Overlays
 
         private void subPanelStateChanged(SettingsSubPanel panel, ValueChangedEvent<Visibility> state)
         {
+            // Reprise: with osu!stable's panel, a sub-panel (key configuration) takes its place while it's open, instead of showing
+            // through it with the game's panel half out; back on it, stable's comes back.
+            if (stableShown)
+            {
+                if (state.NewValue == Visibility.Visible)
+                {
+                    lastOpenedSubPanel = panel;
+                    stablePanel?.Close();
+                }
+                else
+                {
+                    stablePanel?.Open();
+                    Schedule(() => stablePanel?.TakeSearchFocus());
+                }
+
+                return;
+            }
+
             switch (state.NewValue)
             {
                 case Visibility.Visible:
