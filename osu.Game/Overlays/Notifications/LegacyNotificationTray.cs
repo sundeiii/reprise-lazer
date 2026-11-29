@@ -143,8 +143,8 @@ namespace osu.Game.Overlays.Notifications
 
             // Room round the text inside its border.
             private const float side_padding = 16;
-            private const float top_padding = 11;
-            private const float bottom_padding = 10;
+            private const float top_padding = 15;
+            private const float bottom_padding = 9;
 
             public readonly string Text;
             public Action? Activated;
