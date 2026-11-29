@@ -119,12 +119,14 @@ namespace osu.Game.Overlays.Settings.Sections.General
             }
         }
 
+        // Reprise: the check under way, shared by clicks made while it runs (a new check would cancel it).
+        private Task<bool>? runningCheck;
+
+        // Reprise: as stable's, every click shows its own "checking" and its own answer (the button isn't turned off while one runs).
         private async Task checkForUpdates()
         {
             if (updateManager == null || game == null)
                 return;
-
-            checkForUpdatesButton.Enabled.Value = false;
 
             var checkingNotification = new ProgressNotification
             {
@@ -134,7 +136,18 @@ namespace osu.Game.Overlays.Settings.Sections.General
 
             try
             {
-                bool foundUpdate = await updateManager.CheckForUpdateAsync(checkingNotification.CancellationToken).ConfigureAwait(true);
+                var check = runningCheck ??= updateManager.CheckForUpdateAsync();
+                bool foundUpdate;
+
+                try
+                {
+                    foundUpdate = await check.ConfigureAwait(true);
+                }
+                finally
+                {
+                    if (runningCheck == check)
+                        runningCheck = null;
+                }
 
                 if (!foundUpdate)
                 {
@@ -151,7 +164,6 @@ namespace osu.Game.Overlays.Settings.Sections.General
             finally
             {
                 checkingNotification.CompleteSilently();
-                checkForUpdatesButton.Enabled.Value = true;
             }
         }
     }
