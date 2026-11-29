@@ -104,6 +104,11 @@ namespace osu.Game.Overlays
 
             foreach (var s in subPanels)
                 ContentContainer.Add(s);
+
+            // Reprise: stable's panel made here, with the overlay (which the game loads in the background), when it's wanted from the start;
+            // made on opening, it held the game up for a few seconds. (A hidden overlay doesn't update, so it can't be made later until it's shown.)
+            if (wantsStable)
+                AddInternal(stablePanel = new LegacySettingsPanel(createSections(), Hide));
         }
 
         private List<SettingsSection> createSections()
@@ -165,16 +170,59 @@ namespace osu.Game.Overlays
 
             stableShown = true;
 
-            if (stablePanel == null)
-                AddInternal(stablePanel = new LegacySettingsPanel(createSections(), Hide));
-
             // The game's panel stays away.
             ContentContainer.MoveToX(-WIDTH);
             Sidebar?.MoveToX(-SettingsSidebar.EXPANDED_WIDTH);
+            this.FadeIn();
+
+            // Made ahead of time (prepareStablePanel); if it isn't ready yet, it opens once it is.
+            if (stablePanel == null)
+            {
+                prepareStablePanel();
+                return;
+            }
+
+            openStablePanel();
+        }
+
+        private void openStablePanel()
+        {
+            if (stablePanel == null)
+                return;
 
             stablePanel.Open();
-            this.FadeIn();
             Schedule(() => stablePanel.TakeSearchFocus());
+        }
+
+        private bool preparingStablePanel;
+
+        /// <summary>
+        /// Reprise: makes stable's panel in the background (all of the settings, hundreds of controls) when it's wanted after the overlay's
+        /// loaded (stable settings or a legacy skin turned on later), opening it once it's ready if it's been asked for meanwhile.
+        /// </summary>
+        private void prepareStablePanel()
+        {
+            if (stablePanel != null || preparingStablePanel || !wantsStable)
+                return;
+
+            preparingStablePanel = true;
+
+            LoadComponentAsync(new LegacySettingsPanel(createSections(), Hide), panel =>
+            {
+                preparingStablePanel = false;
+                AddInternal(stablePanel = panel);
+
+                if (stableShown && State.Value == Visibility.Visible)
+                    openStablePanel();
+            });
+        }
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            stableSettings.BindValueChanged(_ => prepareStablePanel());
+            skinManager.CurrentSkin.BindValueChanged(_ => Schedule(prepareStablePanel), true);
         }
 
         protected override void PopOut()

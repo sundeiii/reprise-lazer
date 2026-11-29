@@ -4,7 +4,9 @@
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Shapes;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
 using osu.Game.Overlays;
@@ -57,6 +59,34 @@ namespace osu.Game.Tests.Visual.Settings
 
             AddStep("close", () => settings.Hide());
             AddUntilStep("closed", () => panel.Alpha == 0);
+        }
+
+        [Test]
+        public void TestClosingFadesItsBackingToo()
+        {
+            // Its dark backing (behind the tab bar too) fades as it shuts, with the tab bar: it stayed fully dark, a strip left standing until
+            // the panel was shut, then gone at once.
+            Box backing = null!;
+
+            AddUntilStep("opened all the way", () => panel.DrawWidth > 300);
+            AddStep("find its backing", () => backing = panel.ChildrenOfType<Box>().First(b => b.Colour == StableOptionsMetrics.PANEL_BACKGROUND));
+            AddStep("close", () => settings.Hide());
+            AddUntilStep("backing fading while it's still shutting", () => backing.Alpha < 0.9f && panel.Alpha > 0);
+            AddUntilStep("closed", () => panel.Alpha == 0);
+        }
+
+        [Test]
+        public void TestMadeBeforeItsOpened()
+        {
+            // Made in the background as soon as it's wanted: made on opening, it held the game up for a few seconds.
+            AddStep("new settings, not shown", () =>
+            {
+                settings.Expire();
+                Add(settings = new SettingsOverlay());
+            });
+            AddUntilStep("stable's panel ready", () => settings.ChildrenOfType<LegacySettingsPanel>().SingleOrDefault() is { LoadState: >= LoadState.Ready, IsOpen: false });
+            AddStep("open", () => settings.Show());
+            AddAssert("open at once", () => panel.IsOpen);
         }
 
         [Test]

@@ -47,6 +47,7 @@ namespace osu.Game.Skinning.Settings
         private Container layout = null!;
         private Container tooltips = null!;
         private Container contentClip = null!;
+        private Box background = null!;
         private Container tabs = null!;
         private OsuScrollContainer scroll = null!;
         private Container scrollContent = null!;
@@ -93,7 +94,7 @@ namespace osu.Game.Skinning.Settings
                                 Masking = true,
                                 Children = new Drawable[]
                                 {
-                                    new Box
+                                    background = new Box
                                     {
                                         RelativeSizeAxes = Axes.Y,
                                         Width = M.SIDEBAR_WIDTH + content_width,
@@ -237,7 +238,8 @@ namespace osu.Game.Skinning.Settings
             tooltips.Width = System.Math.Max(M.SIDEBAR_WIDTH + content_width, layout.ToLocalSpace(root.ScreenSpaceDrawQuad.TopRight).X);
             Width = (M.SIDEBAR_WIDTH + openWidth * M.U) * unit;
 
-            // Stable's: open and closed by a tenth of the way each 60th of a second; the tab bar and back button fading in four times as fast.
+            // Stable's: open and closed by a tenth of the way each 60th of a second; the options fading with it, and the tab bar, the back button and
+            // the dark backing behind them four times as fast (all of it, so nothing's left standing once it's shut: the backing stayed dark).
             const float full = 275;
             float target = IsOpen ? full : 0;
             double frames = Time.Elapsed / (1000 / 60.0);
@@ -246,11 +248,13 @@ namespace osu.Game.Skinning.Settings
             if (Math.Abs(openWidth - target) < 0.5f)
                 openWidth = target;
 
-            float shown = Math.Min(1, openWidth / full * 4);
+            float open = openWidth / full;
+            float shown = Math.Min(1, open * 4);
             contentClip.Width = M.SIDEBAR_WIDTH + openWidth * M.U;
             tabs.Alpha = shown;
             backButton.Alpha = shown;
-            scroll.Alpha = shown;
+            background.Alpha = shown;
+            scroll.Alpha = open;
 
             if (!IsOpen && openWidth == 0)
                 Alpha = 0;
