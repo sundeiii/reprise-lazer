@@ -8,6 +8,7 @@ using osu.Framework.Extensions;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics;
+using osu.Framework.Screens;
 using osu.Framework.Testing;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
@@ -47,6 +48,43 @@ namespace osu.Game.Tests.Visual.SongSelect
         {
             base.LoadComplete();
             Add(userStatisticsProvider);
+        }
+
+        // Reprise: a search typed before a play can still be changed after it (backspacing it out did nothing: keys stopped reaching the search).
+        [Test]
+        public void TestStableSearchAfterAnotherScreen()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(0);
+            WaitForFiltering();
+
+            AddStep("search focused as in the game", () => InputManager.ChangeFocus(SongSelect.ChildrenOfType<SearchTextBox>().First()));
+            AddStep("type a search", () => SongSelect.ChildrenOfType<SearchTextBox>().First().Text = "a");
+            AddUntilStep("searching", () => SongSelect.ChildrenOfType<FilterControl>().First().SearchText.Value, () => Is.EqualTo("a"));
+
+            AddStep("play (another screen)", () => Stack.Push(new AnotherScreen()));
+            WaitForSuspension();
+            AddStep("change mods while away (as a replay does)", () => SelectedMods.Value = new Mod[] { new OsuModHidden() });
+            AddStep("back to song select", () => Stack.CurrentScreen.Exit());
+            AddUntilStep("song select current", () => SongSelect.IsCurrentScreen());
+            AddWaitStep("settle", 5);
+
+            AddStep("backspace", () => InputManager.Key(Key.BackSpace));
+            AddUntilStep("search cleared", () => SongSelect.ChildrenOfType<FilterControl>().First().SearchText.Value, () => Is.Empty);
+
+            AddStep("reset", () =>
+            {
+                SelectedMods.Value = System.Array.Empty<Mod>();
+                Config.SetValue(OsuSetting.StableSongSelect, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
+        private partial class AnotherScreen : osu.Game.Screens.OsuScreen
+        {
         }
 
         [Test]

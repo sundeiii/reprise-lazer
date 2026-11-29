@@ -312,10 +312,15 @@ namespace osu.Game.Screens.Play
 
             AddInternal(screenSuspension = new ScreenSuspensionHandler(GameplayClockContainer));
 
-            // Reprise: osu!stable's map start: its epilepsy warning (not on a retry) and its retry count.
+            // Reprise: osu!stable's map start. As stable draws it: the map's title and the epilepsy warning (not on a retry) behind the
+            // hit objects and the HUD (its metadata layer, over the storyboard), the retry count over everything (its interface layer).
             if (config.Get<bool>(OsuSetting.StableMapStart) && game.Dependencies.Get<SkinManager>().CurrentSkin.Value is LegacySkin)
-                AddInternal(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, RestartCount,
-                    LegacyMapStart.DisplayTitle(mapStartArtist(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>()), mapStartTitle(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>())), GameplayClockContainer));
+            {
+                var frameworkConfig = game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>();
+                GameplayClockContainer.Add(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, 0,
+                    LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer));
+                AddInternal(new LegacyMapStart(false, RestartCount, string.Empty, null));
+            }
 
             Score = CreateScore(playableBeatmap);
 
