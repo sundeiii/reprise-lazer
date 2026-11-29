@@ -8,6 +8,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Testing;
 using osu.Game.Graphics.Containers;
@@ -79,78 +80,83 @@ namespace osu.Game.Skinning.Settings
                 {
                     RelativeSizeAxes = Axes.Y,
                     Width = M.SIDEBAR_WIDTH + content_width,
-                    Children = new Drawable[]
+                    // Reprise: popovers (renaming a skin) open over the screen; without a container for them, opening one crashed the game.
+                    Child = new PopoverContainer
                     {
-                        // The panel: its dark backing (behind the tab bar too) and the scrolling options, both shown as far as it's open.
-                        contentClip = new Container
+                        RelativeSizeAxes = Axes.Both,
+                        Children = new Drawable[]
                         {
-                            RelativeSizeAxes = Axes.Y,
-                            Masking = true,
-                            Children = new Drawable[]
+                            // The panel: its dark backing (behind the tab bar too) and the scrolling options, both shown as far as it's open.
+                            contentClip = new Container
                             {
-                                new Box
+                                RelativeSizeAxes = Axes.Y,
+                                Masking = true,
+                                Children = new Drawable[]
                                 {
-                                    RelativeSizeAxes = Axes.Y,
-                                    Width = M.SIDEBAR_WIDTH + content_width,
-                                    Colour = M.PANEL_BACKGROUND,
-                                },
-                                scroll = new OsuScrollContainer
-                                {
-                                    X = M.SIDEBAR_WIDTH,
-                                    RelativeSizeAxes = Axes.Y,
-                                    Width = content_width,
-                                    Child = scrollContent = new Container
+                                    new Box
                                     {
+                                        RelativeSizeAxes = Axes.Y,
+                                        Width = M.SIDEBAR_WIDTH + content_width,
+                                        Colour = M.PANEL_BACKGROUND,
+                                    },
+                                    scroll = new OsuScrollContainer
+                                    {
+                                        X = M.SIDEBAR_WIDTH,
+                                        RelativeSizeAxes = Axes.Y,
+                                        Width = content_width,
+                                        Child = scrollContent = new Container
+                                        {
+                                            RelativeSizeAxes = Axes.X,
+                                            AutoSizeAxes = Axes.Y,
+                                            Children = new Drawable[]
+                                            {
+                                                new FillFlowContainer
+                                                {
+                                                    RelativeSizeAxes = Axes.X,
+                                                    AutoSizeAxes = Axes.Y,
+                                                    Direction = FillDirection.Vertical,
+                                                    Children = new Drawable[]
+                                                    {
+                                                        new StablePanelHeader("Options", "Change the way osu! behaves"),
+                                                        new StableSearchBar(search = new SettingsSearchTextBox { RelativeSizeAxes = Axes.X }),
+                                                        sectionsFlow = new SearchContainer<SettingsSection>
+                                                        {
+                                                            RelativeSizeAxes = Axes.X,
+                                                            AutoSizeAxes = Axes.Y,
+                                                            Direction = FillDirection.Vertical,
+                                                            Children = sections,
+                                                        },
+                                                        // Room after the last, clear of the back button.
+                                                        new Container { RelativeSizeAxes = Axes.X, Height = 100 * M.U },
+                                                    }
+                                                },
+                                                // An open dropdown's list, in front of the options below it.
+                                                flyoutLayer,
+                                            }
+                                        },
+                                    },
+                                }
+                            },
+                            // The tab bar: opaque, the section tabs in the middle of the screen's height.
+                            tabs = new Container
+                            {
+                                RelativeSizeAxes = Axes.Y,
+                                Width = M.SIDEBAR_WIDTH,
+                                Children = new Drawable[]
+                                {
+                                    new Box { RelativeSizeAxes = Axes.Both, Colour = M.SIDEBAR_BACKGROUND },
+                                    tabButtons = new FillFlowContainer
+                                    {
+                                        Anchor = Anchor.CentreLeft,
+                                        Origin = Anchor.CentreLeft,
                                         RelativeSizeAxes = Axes.X,
                                         AutoSizeAxes = Axes.Y,
-                                        Children = new Drawable[]
-                                        {
-                                            new FillFlowContainer
-                                            {
-                                                RelativeSizeAxes = Axes.X,
-                                                AutoSizeAxes = Axes.Y,
-                                                Direction = FillDirection.Vertical,
-                                                Children = new Drawable[]
-                                                {
-                                                    new StablePanelHeader("Options", "Change the way osu! behaves"),
-                                                    new StableSearchBar(search = new SettingsSearchTextBox { RelativeSizeAxes = Axes.X }),
-                                                    sectionsFlow = new SearchContainer<SettingsSection>
-                                                    {
-                                                        RelativeSizeAxes = Axes.X,
-                                                        AutoSizeAxes = Axes.Y,
-                                                        Direction = FillDirection.Vertical,
-                                                        Children = sections,
-                                                    },
-                                                    // Room after the last, clear of the back button.
-                                                    new Container { RelativeSizeAxes = Axes.X, Height = 100 * M.U },
-                                                }
-                                            },
-                                            // An open dropdown's list, in front of the options below it.
-                                            flyoutLayer,
-                                        }
+                                        Direction = FillDirection.Vertical,
                                     },
-                                },
-                            }
-                        },
-                        // The tab bar: opaque, the section tabs in the middle of the screen's height.
-                        tabs = new Container
-                        {
-                            RelativeSizeAxes = Axes.Y,
-                            Width = M.SIDEBAR_WIDTH,
-                            Children = new Drawable[]
-                            {
-                                new Box { RelativeSizeAxes = Axes.Both, Colour = M.SIDEBAR_BACKGROUND },
-                                tabButtons = new FillFlowContainer
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                    RelativeSizeAxes = Axes.X,
-                                    AutoSizeAxes = Axes.Y,
-                                    Direction = FillDirection.Vertical,
-                                },
-                            }
-                        },
-                        backButton = new StableBackButton { Action = () => close() },
+                                }
+                            },
+                            backButton = new StableBackButton { Action = () => close() },
+                        }
                     }
                 }
             };

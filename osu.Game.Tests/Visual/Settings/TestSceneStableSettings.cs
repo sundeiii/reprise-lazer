@@ -79,6 +79,23 @@ namespace osu.Game.Tests.Visual.Settings
         }
 
         [Test]
+        public void TestRenameOpensItsPopover()
+        {
+            SkinSection.RenameSkinButton button = null!;
+
+            AddUntilStep("rename button loaded", () => (button = panel.ChildrenOfType<SkinSection.RenameSkinButton>().FirstOrDefault(b => b.IsLoaded)!) != null);
+            AddStep("let it be clicked", () => button.Enabled.Value = true);
+            AddStep("scroll to it", () => panel.ScrollTo(button));
+            AddWaitStep("let it scroll", 5);
+            AddStep("click stable's button", () =>
+            {
+                InputManager.MoveMouseTo(button.ChildrenOfType<StableButton.ButtonBody>().Single());
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddUntilStep("its popover open", () => panel.ChildrenOfType<osu.Framework.Graphics.UserInterface.Popover>().Any(p => p.State.Value == Visibility.Visible));
+        }
+
+        [Test]
         public void TestCheckboxChangesSetting()
         {
             AddStep("turn off stable fonts", () => config.SetValue(OsuSetting.StableFonts, false));
