@@ -28,5 +28,11 @@ namespace osu.Game.Screens.Play.HUD.Counters
         public const float BALOO_BOLD_LINE_HEIGHT = 1.61f;
 
         public const float BALOO_MEDIUM_LINE_HEIGHT = 1.58f;
+
+        /// <summary>BTMC's FREEDOM DiVE REiMAGINED skin's FOT-Yuruka Std UB (the overlay's own copy).</summary>
+        public static FontUsage Yuruka(float size) => new FontUsage(@"Yuruka", size, @"Regular");
+
+        /// <summary>Yuruka's line height, in ems (as baked).</summary>
+        public const float YURUKA_LINE_HEIGHT = 1f;
     }
 }

@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -19,6 +20,7 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Rulesets.Mods;
@@ -30,13 +32,30 @@ using osuTK.Graphics;
 namespace osu.Game.Screens.Play.HUD.Counters
 {
     /// <summary>
-    /// Reprise: Happy_24's BTMC tosu pp counter (its Default skin and settings), in the game: a box outlined in yellow with the map's background,
-    /// title, difficulty, star rating and BPM/CS/AR/OD/HP on the left, its 100s, 50s and misses and pp / full combo pp on the right, a mods tab
-    /// behind it when the play has mods (other than Relax), and the map's difficulty graph hanging under it, filled as far into the song as the
-    /// play is, with a mark for each 100, 50 and miss. Laid out as the overlay's page is (710×160, in its CSS pixels).
+    /// Reprise: Happy_24's BTMC tosu pp counter (its settings, and both its skins), in the game: the map's background, title, difficulty, star
+    /// rating and BPM/CS/AR/OD/HP on the left, its 100s, 50s and misses and pp / full combo pp on the right, a mods tab behind it when the play
+    /// has mods (other than Relax), and the map's difficulty graph hanging under it, filled as far into the song as the play is, with a mark for
+    /// each 100, 50 and miss. Laid out as the overlay's page is (710×160, in its CSS pixels).
+    /// <list type="bullet">
+    /// <item>Default: a box outlined in yellow, in Baloo 2, its top edge cut off.</item>
+    /// <item>FREEDOM DiVE REiMAGINED: the box drawn as a picture frame (its "cut off at the top" picture), in FOT-Yuruka; its positions measured
+    /// off the overlay's own page at tosu's size.</item>
+    /// </list>
+    /// The star rating's colours are osu!'s own (its badge's background and text colours).
     /// </summary>
     public partial class BtmcPerformancePointsCounter : CompositeDrawable, ISerialisableDrawable
     {
+        public enum BtmcSkin
+        {
+            Default,
+
+            [System.ComponentModel.Description(@"FREEDOM DiVE REiMAGINED")]
+            FreedomDive,
+        }
+
+        [SettingSource("Skin", "The overlay's look: its Default box, or FREEDOM DiVE REiMAGINED.")]
+        public Bindable<BtmcSkin> Skin { get; } = new Bindable<BtmcSkin>();
+
         public bool UsesFixedAnchor { get; set; }
 
         private static readonly Color4 gradient1 = Color4Extensions.FromHex("1D3860");
@@ -47,12 +66,12 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private static readonly Color4 fifty = Color4Extensions.FromHex("F0E263");
         private static readonly Color4 miss = Color4Extensions.FromHex("F06363");
         private static readonly Color4 graphColour = Color4Extensions.FromHex("2A8270");
+        private static readonly Color4 bpmColour = Color4Extensions.FromHex("FEFFB8");
 
         private const float box_x = 100;
         private const float box_width = 570;
         private const float box_height = 92;
         private const float border = 4.8f;
-        private const float graph_x = 107;
         private const float graph_width = 549;
         private const float graph_height = 64;
 
@@ -60,6 +79,10 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private const float left_x = 104 - box_x;
         private const float left_width = 337.2f;
         private const float left_height = 88;
+
+        // FREEDOM DiVE's left side (its .left, from the overlay's page).
+        private const float fd_left_x = 111;
+        private const float fd_left_width = 340.2f;
 
         private readonly LivePlayStats stats = new LivePlayStats();
 
@@ -78,17 +101,22 @@ namespace osu.Game.Screens.Play.HUD.Counters
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
+        private TextureStore textures = null!;
+
         private readonly CancellationTokenSource cancellation = new CancellationTokenSource();
 
         private Container modsTab = null!;
         private Marquee modsText = null!;
         private Container background = null!;
+        private float backgroundWidth;
+        private float backgroundTop;
         private Marquee title = null!;
         private Marquee difficulty = null!;
         private Container starBox = null!;
         private Box starBoxColour = null!;
         private OsuSpriteText starText = null!;
-        private SpriteIcon starIcon = null!;
+        private Drawable starIcon = null!;
+        private float starPadding;
         private OdometerText bpm = null!;
         private OsuSpriteText cs = null!;
         private OsuSpriteText ar = null!;
@@ -106,6 +134,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
 
         private double rate = 1;
         private int lastSliderBreaks;
+        private double? stars;
+        private double[]? graphValues;
 
         public BtmcPerformancePointsCounter()
         {
@@ -121,37 +151,39 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Font = medium ? TosuFonts.BalooMedium(size) : TosuFonts.BalooBold(size),
         };
 
+        private static OsuSpriteText yuruka(float size) => new OsuSpriteText
+        {
+            Font = TosuFonts.Yuruka(size),
+        };
+
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
-            InternalChildren = new Drawable[]
+            this.textures = textures;
+        }
+
+        // The layout for the skin picked (made again when it's changed in the skin editor).
+        private void build()
+        {
+            ClearInternal(false);
+            AddInternal(stats);
+
+            if (Skin.Value == BtmcSkin.FreedomDive)
+                buildFreedomDive();
+            else
+                buildDefault();
+        }
+
+        private void buildDefault()
+        {
+            backgroundWidth = left_width;
+            backgroundTop = 4.8f;
+            starPadding = 4.8f;
+
+            AddRangeInternal(new Drawable[]
             {
-                stats,
                 // The mods tab, behind the box: slid out to the left while the play has mods (not just Relax), else tucked under it.
-                modsTab = new Container
-                {
-                    Size = new Vector2(103, 104),
-                    X = 20 + 103,
-                    Children = new Drawable[]
-                    {
-                        new Sprite
-                        {
-                            Position = new Vector2(-10, 14),
-                            Size = new Vector2(103 * 1.1f, 103 * 1.1f * 236 / 407),
-                            Texture = textures.Get(@"Btmc/mods"),
-                        },
-                        new Container
-                        {
-                            Position = new Vector2(21, 25 - 0),
-                            AutoSizeAxes = Axes.Both,
-                            Child = place(text(16).With(t => t.Text = @"Mods"), 0, 16, 16, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
-                        },
-                        modsText = new Marquee(TosuFonts.BalooBold(11.2f), TosuFonts.BALOO_BOLD_LINE_HEIGHT, 70)
-                        {
-                            Position = new Vector2(13, lineTop(50, 11.2f, 11.2f, TosuFonts.BALOO_BOLD_LINE_HEIGHT)),
-                        },
-                    },
-                },
+                modsTab = createModsTab(@"Btmc/mods", TosuFonts.BalooBold(16), TosuFonts.BalooBold(11.2f), TosuFonts.BALOO_BOLD_LINE_HEIGHT),
                 // The box: its top edge cut off (the overlay's "Cut off position: Top"), outlined on the other three, rounded at the bottom.
                 new Container
                 {
@@ -208,7 +240,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                         starIcon = new SpriteIcon { Icon = FontAwesome.Solid.Star, Size = new Vector2(16), Y = 4.8f + 0.8f },
                                     },
                                 },
-                                statistic(0, @"BPM", bpm = new OdometerText(TosuFonts.BalooBold(14.4f), TosuFonts.BALOO_BOLD_LINE_HEIGHT), Color4Extensions.FromHex("FEFFB8")),
+                                statistic(0, @"BPM", bpm = new OdometerText(TosuFonts.BalooBold(14.4f), TosuFonts.BALOO_BOLD_LINE_HEIGHT), bpmColour),
                                 statistic(1, @"CS", cs = text(14.4f), Color4.White),
                                 statistic(2, @"AR", ar = text(14.4f), Color4.White),
                                 statistic(3, @"OD", od = text(14.4f), Color4.White),
@@ -219,7 +251,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                 hit(0, oks = count(), hundred),
                                 hit(1, mehs = count(), fifty),
                                 hit(2, misses = count(), miss),
-                                ppText(499.65f - box_x, pp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT)),
+                                ppText(499.65f - box_x, 60, pp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT), TosuFonts.BalooBold(16),
+                                    TosuFonts.BALOO_BOLD_LINE_HEIGHT),
                                 place(text(16).With(t =>
                                 {
                                     t.Text = @"/";
@@ -227,40 +260,168 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                     t.Origin = Anchor.TopCentre;
                                     t.X = 555.1f - box_x;
                                 }), 60.1f, 16, 16, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
-                                ppText(610.55f - box_x, fullComboPp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT)),
+                                ppText(610.55f - box_x, 60, fullComboPp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT), TosuFonts.BalooBold(16),
+                                    TosuFonts.BALOO_BOLD_LINE_HEIGHT),
                             },
                         },
                     },
                 },
-                // The difficulty graph under the box: all of it faint, as far into the song as the play is brighter and outlined.
+                // The difficulty graph under the box.
+                createGraph(new Vector2(107, box_height)),
+            });
+        }
+
+        // FREEDOM DiVE REiMAGINED, as the overlay's page lays it out at 710×160 (the CSS boxes measured off it).
+        private void buildFreedomDive()
+        {
+            const float lh = TosuFonts.YURUKA_LINE_HEIGHT;
+
+            backgroundWidth = fd_left_width;
+            backgroundTop = 0;
+            starPadding = 4.8f;
+
+            AddRangeInternal(new Drawable[]
+            {
+                // Behind everything: the mods tab, then the graph, then the map's background; the frame over them, then the text.
+                modsTab = createModsTab(@"Btmc/FreedomDive/fd-mods", TosuFonts.Yuruka(16), TosuFonts.Yuruka(11.2f), lh),
+                createGraph(new Vector2(120, 88)),
                 new Container
                 {
-                    Position = new Vector2(graph_x, box_height),
-                    Size = new Vector2(graph_width, graph_height),
+                    // The page's top edge cuts off the background's top (it's drawn from above the page).
+                    Size = new Vector2(710, 160),
+                    Masking = true,
                     Children = new Drawable[]
                     {
-                        darker = new StrainChart { RelativeSizeAxes = Axes.Both, FillColour = graphColour.Opacity(0.5f) },
-                        progress = new Container
+                        new Container
                         {
-                            RelativeSizeAxes = Axes.Y,
-                            Width = 0,
+                            Position = new Vector2(fd_left_x, -1.6f),
+                            Size = new Vector2(fd_left_width, 91.6f),
                             Masking = true,
-                            Child = lighter = new StrainChart
-                            {
-                                Size = new Vector2(graph_width, graph_height),
-                                FillColour = graphColour.Opacity(0.5f),
-                                LineColour = graphColour,
-                            },
+                            CornerRadius = 10,
+                            Child = new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientVertical(gradient1, gradient2) },
                         },
-                        judgements = new Container
+                        background = new Container
                         {
-                            Y = 4,
-                            Size = new Vector2(graph_width, 32),
+                            Position = new Vector2(fd_left_x, -27.4f),
+                            Size = new Vector2(fd_left_width, 116),
+                            Masking = true,
+                            CornerRadius = 8,
                         },
                     },
                 },
-            };
+                // The frame ("cut off at the top"): its window darkens the background; the space on the right is part of it.
+                new Sprite
+                {
+                    Position = new Vector2(85 + (630 - 665) / 2f, 0),
+                    Size = new Vector2(665, 665f * 130 / 681),
+                    Texture = textures.Get(@"Btmc/FreedomDive/fd-c-top"),
+                },
+                title = new Marquee(TosuFonts.Yuruka(15), lh, 324.2f)
+                {
+                    Position = new Vector2(119, lineTop(11, 15, 15, lh)),
+                },
+                difficulty = new Marquee(TosuFonts.Yuruka(11.2f), lh, 324.2f)
+                {
+                    Position = new Vector2(119, lineTop(31, 11.2f, 11.2f, lh)),
+                    Colour = Color4Extensions.FromHex("c2c2c2"),
+                },
+                starBox = new Container
+                {
+                    Position = new Vector2(119, 59),
+                    Size = new Vector2(79.4f, 24),
+                    Masking = true,
+                    CornerRadius = 15 - 9.6f,
+                    EdgeEffect = new EdgeEffectParameters { Type = EdgeEffectType.Shadow, Colour = Color4.Black.Opacity(0.7f), Radius = 6 },
+                    Children = new Drawable[]
+                    {
+                        starBoxColour = new Box { RelativeSizeAxes = Axes.Both },
+                        starText = place(yuruka(12.8f), 65.6f - 59, 12.8f, 12.8f, lh),
+                        starIcon = new Sprite
+                        {
+                            Size = new Vector2(16),
+                            Y = 63 - 59,
+                            Texture = textures.Get(@"Btmc/FreedomDive/fd-star"),
+                        },
+                    },
+                },
+                fdStatistic(0, @"BPM", bpm = new OdometerText(TosuFonts.Yuruka(11.2f), lh), bpmColour),
+                fdStatistic(1, @"CS", cs = yuruka(11.2f), Color4.White),
+                fdStatistic(2, @"AR", ar = yuruka(11.2f), Color4.White),
+                fdStatistic(3, @"OD", od = yuruka(11.2f), Color4.White),
+                fdStatistic(4, @"HP", hp = yuruka(11.2f), Color4.White),
+                // The right side: the hit counts over their crayon bars, the pp under them.
+                fdHit(484.8f, oks = fdCount()),
+                fdHit(556.8f, mehs = fdCount()),
+                fdHit(627.8f, misses = fdCount()),
+                new Sprite
+                {
+                    Position = new Vector2(457.8f, 33),
+                    Size = new Vector2(208 * 0.95f, 208 * 0.95f * 19 / 198),
+                    Texture = textures.Get(@"Btmc/FreedomDive/fd-hitcounters"),
+                },
+                ppText(496.15f, 61.6f, pp = new OdometerText(TosuFonts.Yuruka(12.8f), lh), TosuFonts.Yuruka(12.8f), lh),
+                place(yuruka(12.8f).With(t =>
+                {
+                    t.Text = @"/";
+                    t.Origin = Anchor.TopCentre;
+                    t.X = 558.5f;
+                }), 62.6f, 12.8f, 12.8f, lh),
+                ppText(620.9f, 61.6f, fullComboPp = new OdometerText(TosuFonts.Yuruka(12.8f), lh), TosuFonts.Yuruka(12.8f), lh),
+            });
         }
+
+        private Container createModsTab(string texture, FontUsage titleFont, FontUsage modsFont, float fontLineHeight) => new Container
+        {
+            Size = new Vector2(103, 104),
+            X = 20 + 103,
+            Children = new Drawable[]
+            {
+                new Sprite
+                {
+                    Position = new Vector2(-10, 14),
+                    Size = new Vector2(103 * 1.1f, 103 * 1.1f * 236 / 407),
+                    Texture = textures.Get(texture),
+                },
+                new Container
+                {
+                    Position = new Vector2(21, 25),
+                    AutoSizeAxes = Axes.Both,
+                    Child = place(new OsuSpriteText { Font = titleFont, Text = @"Mods" }, 0, 16, 16, fontLineHeight),
+                },
+                modsText = new Marquee(modsFont, fontLineHeight, 70)
+                {
+                    Position = new Vector2(13, lineTop(50, 11.2f, 11.2f, fontLineHeight)),
+                },
+            },
+        };
+
+        // The difficulty graph: all of it faint, as far into the song as the play is brighter and outlined, with the play's marks on it.
+        private Container createGraph(Vector2 position) => new Container
+        {
+            Position = position,
+            Size = new Vector2(graph_width, graph_height),
+            Children = new Drawable[]
+            {
+                darker = new StrainChart { RelativeSizeAxes = Axes.Both, FillColour = graphColour.Opacity(0.5f) },
+                progress = new Container
+                {
+                    RelativeSizeAxes = Axes.Y,
+                    Width = 0,
+                    Masking = true,
+                    Child = lighter = new StrainChart
+                    {
+                        Size = new Vector2(graph_width, graph_height),
+                        FillColour = graphColour.Opacity(0.5f),
+                        LineColour = graphColour,
+                    },
+                },
+                judgements = new Container
+                {
+                    Y = 4,
+                    Size = new Vector2(graph_width, 32),
+                },
+            },
+        };
 
         // Sets a text's top as CSS sets its line.
         private static T place<T>(T text, float cssTop, float cssLineHeight, float size, float fontLineHeight)
@@ -300,6 +461,39 @@ namespace osu.Game.Screens.Play.HUD.Counters
             };
         }
 
+        // FREEDOM DiVE's map statistic: its name over its value (3px apart), 24px wide, 48px apart from the first at x 220.7.
+        private static Drawable fdStatistic(int index, string name, Drawable value, Color4 colour)
+        {
+            const float size = 11.2f;
+            const float line = 10.08f;
+            const float top = 59.6f;
+
+            value.Anchor = Anchor.TopCentre;
+            value.Origin = Anchor.TopCentre;
+            value.Y = value is OdometerText
+                ? top + line + 3 + (line - size) / 2
+                : lineTop(top + line + 3, line, size, TosuFonts.YURUKA_LINE_HEIGHT);
+
+            return new Container
+            {
+                X = 220.7f + index * 48,
+                Width = 24,
+                Height = 160,
+                Colour = colour,
+                Children = new[]
+                {
+                    yuruka(size).With(t =>
+                    {
+                        t.Text = name;
+                        t.Anchor = Anchor.TopCentre;
+                        t.Origin = Anchor.TopCentre;
+                        t.Y = lineTop(top, line, size, TosuFonts.YURUKA_LINE_HEIGHT);
+                    }),
+                    value,
+                },
+            };
+        }
+
         private static CountingSpriteText count() => new CountingSpriteText
         {
             Anchor = Anchor.TopCentre,
@@ -307,6 +501,24 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Font = TosuFonts.BalooBold(22.4f),
             Y = lineTop(7.9f, 22.4f, 22.4f, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
         };
+
+        private static CountingSpriteText fdCount() => new CountingSpriteText
+        {
+            Origin = Anchor.TopCentre,
+            Font = TosuFonts.Yuruka(19.2f),
+            Y = lineTop(12, 19.2f, 19.2f, TosuFonts.YURUKA_LINE_HEIGHT),
+            // The overlay's soft dark glow behind the numbers.
+            Shadow = true,
+            ShadowColour = Color4Extensions.FromHex("0a1a31").Opacity(0.8f),
+            ShadowOffset = Vector2.Zero,
+        };
+
+        // A hit count centred on x (FREEDOM DiVE: its bars are one picture under the three).
+        private static Drawable fdHit(float x, CountingSpriteText number)
+        {
+            number.X = x;
+            return number;
+        }
 
         // A hit count over its coloured pill, the three spaced evenly over the right side.
         private static Drawable hit(int index, CountingSpriteText number, Color4 colour) => new Container
@@ -329,11 +541,11 @@ namespace osu.Game.Screens.Play.HUD.Counters
             },
         };
 
-        // A pp number and "pp", centred on x.
-        private static Drawable ppText(float x, OdometerText number) => new FillFlowContainer
+        // A pp number and "pp", centred on x, its line at the CSS top given.
+        private static Drawable ppText(float x, float cssTop, OdometerText number, FontUsage font, float fontLineHeight) => new FillFlowContainer
         {
             X = x,
-            Y = 60,
+            Y = cssTop,
             Origin = Anchor.TopCentre,
             AutoSizeAxes = Axes.Both,
             Direction = FillDirection.Horizontal,
@@ -344,8 +556,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 new Container
                 {
                     AutoSizeAxes = Axes.X,
-                    Height = 16,
-                    Child = place(text(16).With(t => t.Text = @"pp"), 0, 16, 16, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
+                    Height = font.Size,
+                    Child = place(new OsuSpriteText { Font = font, Text = @"pp" }, 0, font.Size, font.Size, fontLineHeight),
                 },
             },
         };
@@ -381,6 +593,38 @@ namespace osu.Game.Screens.Play.HUD.Counters
             var mods = gameplayState?.Mods ?? Array.Empty<Mod>();
             rate = ModUtils.CalculateRateWithMods(mods);
 
+            Skin.BindValueChanged(_ =>
+            {
+                build();
+                fill();
+            }, true);
+
+            if (beatmapInfo != null)
+            {
+                difficultyCache?.GetDifficultyAsync(beatmapInfo, gameplayState?.Ruleset.RulesetInfo, mods, cancellation.Token)
+                               .ContinueWith(t => Schedule(() =>
+                               {
+                                   if (t.GetResultSafely() is StarDifficulty difficultyStars)
+                                       showStars(difficultyStars.Stars);
+                               }), TaskContinuationOptions.OnlyOnRanToCompletion);
+            }
+
+            if (working?.Value != null)
+                calculateGraph(working.Value);
+
+            stats.PerformancePoints.BindValueChanged(v => pp.RollTo(v.NewValue));
+            stats.FullComboPerformancePoints.BindValueChanged(v => fullComboPp.RollTo(v.NewValue));
+            stats.Oks.BindValueChanged(v => onHit(v, oks, hundred, @"100"));
+            stats.Mehs.BindValueChanged(v => onHit(v, mehs, fifty, @"50"));
+            stats.Misses.BindValueChanged(v => onHit(v, misses, miss, @"x"));
+        }
+
+        // The map and the play so far, into the layout just made.
+        private void fill()
+        {
+            var beatmapInfo = gameplayState?.Beatmap.BeatmapInfo ?? working?.Value?.BeatmapInfo;
+            var mods = gameplayState?.Mods ?? Array.Empty<Mod>();
+
             if (beatmapInfo != null)
             {
                 var metadata = beatmapInfo.Metadata;
@@ -396,13 +640,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                     hp.Text = adjusted.DrainRate.ToString(@"0.##", CultureInfo.InvariantCulture);
                 }
 
-                showStars(beatmapInfo.StarRating);
-                difficultyCache?.GetDifficultyAsync(beatmapInfo, gameplayState?.Ruleset.RulesetInfo, mods, cancellation.Token)
-                               .ContinueWith(t => Schedule(() =>
-                               {
-                                   if (t.GetResultSafely() is StarDifficulty stars)
-                                       showStars(stars.Stars);
-                               }), TaskContinuationOptions.OnlyOnRanToCompletion);
+                showStars(stars ?? beatmapInfo.StarRating);
             }
 
             // The overlay's mods name: their acronyms run together (Classic left out: lazer adds it to stable's plays), spaced in twos.
@@ -411,39 +649,57 @@ namespace osu.Game.Screens.Play.HUD.Counters
             bool showMods = modNames.Length > 0 && modNames != @"RX";
             modsTab.X = showMods ? 20 : 20 + 103;
 
-            if (working?.Value != null)
-            {
-                var texture = working.Value.GetBackground();
+            var texture = working?.Value?.GetBackground();
 
-                if (texture != null)
+            if (texture != null)
+            {
+                if (Skin.Value == BtmcSkin.FreedomDive)
                 {
-                    float height = left_width * texture.Height / texture.Width;
+                    // object-fit: cover.
+                    float scale = Math.Max(backgroundWidth / texture.Width, 116f / texture.Height);
                     background.Add(new Sprite
                     {
                         Texture = texture,
-                        Size = new Vector2(left_width, height),
-                        Y = 4.8f - 0.15f * height,
+                        Anchor = Anchor.Centre,
+                        Origin = Anchor.Centre,
+                        Size = new Vector2(texture.Width * scale, texture.Height * scale),
                     });
                 }
-
-                calculateGraph(working.Value);
+                else
+                {
+                    float height = backgroundWidth * texture.Height / texture.Width;
+                    background.Add(new Sprite
+                    {
+                        Texture = texture,
+                        Size = new Vector2(backgroundWidth, height),
+                        Y = backgroundTop - 0.15f * height,
+                    });
+                }
             }
 
-            pp.RollTo(0, true);
-            fullComboPp.RollTo(0, true);
-            stats.PerformancePoints.BindValueChanged(v => pp.RollTo(v.NewValue), true);
-            stats.FullComboPerformancePoints.BindValueChanged(v => fullComboPp.RollTo(v.NewValue), true);
-            stats.Oks.BindValueChanged(v => onHit(v, oks, hundred, @"100"), true);
-            stats.Mehs.BindValueChanged(v => onHit(v, mehs, fifty, @"50"), true);
-            stats.Misses.BindValueChanged(v => onHit(v, misses, miss, @"x"), true);
+            if (graphValues != null)
+            {
+                darker.Values = graphValues;
+                lighter.Values = graphValues;
+            }
+
+            pp.RollTo((long)stats.PerformancePoints.Value, true);
+            fullComboPp.RollTo((long)stats.FullComboPerformancePoints.Value, true);
+            oks.CountTo(stats.Oks.Value, true);
+            mehs.CountTo(stats.Mehs.Value, true);
+            misses.CountTo(stats.Misses.Value, true);
+            lastSliderBreaks = stats.SliderBreaks.Value;
         }
 
-        private void showStars(double stars)
+        // osu!'s star rating badge colours: the background from its spectrum, the text and star black, amber, or its gradient for the hardest maps.
+        private void showStars(double value)
         {
-            Color4 textColour = stars >= 6.5 ? Color4Extensions.FromHex("ffdd55") : Color4.Black;
+            stars = value;
 
-            starBoxColour.Colour = stars < 0.1 ? Color4Extensions.FromHex("AAAAAA") : colours.ForStarDifficulty(stars);
-            starText.Text = stars.ToString(@"0.00", CultureInfo.InvariantCulture);
+            Color4 textColour = colours.ForStarDifficultyText(value);
+
+            starBoxColour.Colour = value < 0.1 ? Color4Extensions.FromHex("AAAAAA") : colours.ForStarDifficulty(value);
+            starText.Text = value.ToString(@"0.00", CultureInfo.InvariantCulture);
             starText.Colour = textColour;
             starIcon.Colour = textColour;
         }
@@ -461,8 +717,9 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Task.Run(() => StrainGraph.Calculate(ruleset, beatmap, playable, mods, songLength, cancellation.Token), cancellation.Token)
                 .ContinueWith(t => Schedule(() =>
                 {
-                    darker.Values = t.GetResultSafely();
-                    lighter.Values = darker.Values;
+                    graphValues = t.GetResultSafely();
+                    darker.Values = graphValues;
+                    lighter.Values = graphValues;
                 }), TaskContinuationOptions.OnlyOnRanToCompletion);
         }
 
@@ -520,8 +777,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
             }
 
             // The star rating's text and star, spaced evenly in its box.
-            float free = starBox.DrawWidth - 9.6f - starText.DrawWidth - starIcon.DrawWidth;
-            starText.X = 4.8f + free / 3;
+            float free = starBox.DrawWidth - starPadding * 2 - starText.DrawWidth - starIcon.DrawWidth;
+            starText.X = starPadding + free / 3;
             starIcon.X = starText.X + starText.DrawWidth + free / 3;
         }
 

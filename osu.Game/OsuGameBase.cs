@@ -565,6 +565,7 @@ namespace osu.Game
             AddFont(Resources, @"Fonts/Arimo/Arimo-Bold");
             AddFont(Resources, @"Fonts/Baloo2/Baloo2-Bold");
             AddFont(Resources, @"Fonts/Baloo2/Baloo2-Medium");
+            AddFont(Resources, @"Fonts/Yuruka/Yuruka-Regular");
             addInstalledArial();
 
             AddFont(Resources, @"Fonts/Torus/Torus-Regular");
