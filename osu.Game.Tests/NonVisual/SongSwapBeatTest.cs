@@ -81,6 +81,22 @@ namespace osu.Game.Tests.NonVisual
         }
 
         [Test]
+        public void TestSongsKiaiOnTheMapsPreviewWhenOnlyItHasOne()
+        {
+            // The map has no kiai, its preview point on its chorus; the song's preview point is 3 beats before its chorus (its kiai). The song's
+            // chorus goes on the map's preview point (lining up the preview points left it a bar off).
+            var target = map(0, 500, 2000, 90000);
+            target.Metadata.PreviewTime = 40000;
+            var song = withKiai(map(0, 500, 1000, 170000), 62000, 80000);
+            song.Metadata.PreviewTime = 60500;
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+
+            Assert.That(plan.By, Is.EqualTo(SongSwapTiming.Anchor.Preview));
+            Assert.That(placedAt(plan, 62000), Is.EqualTo(40000).Within(0.01));
+        }
+
+        [Test]
         public void TestExactFirstNotesBeatAMovedKiai()
         {
             // The song's chorus on the map's would start the song after the map's first note, so it'd have to be moved anyway; its first

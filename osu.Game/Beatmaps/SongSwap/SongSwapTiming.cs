@@ -163,7 +163,10 @@ namespace osu.Game.Beatmaps.SongSwap
 
             var anchors = new List<(Anchor by, double offset)>();
             addAnchor(Anchor.Kiai, KiaiTime(map), KiaiTime(song));
-            addAnchor(Anchor.Preview, PreviewTime(map), PreviewTime(song));
+            // Each one's best part: its kiai, else its preview point. A kiai starts exactly on its chorus, a preview point only roughly where
+            // its mapper liked (a bootleg's 3 beats before its chorus, the map's on its own), so where only one has a kiai, its kiai's start is
+            // lined up with the other's preview point rather than the two preview points (which left a song a bar off the map's).
+            addAnchor(Anchor.Preview, KiaiTime(map) ?? PreviewTime(map), KiaiTime(song) ?? PreviewTime(song));
             addAnchor(Anchor.FirstNotes, SyncTime(map), SyncTime(song));
 
             Anchor by;

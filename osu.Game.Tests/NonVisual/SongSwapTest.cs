@@ -165,7 +165,8 @@ namespace osu.Game.Tests.NonVisual
             Assert.That(plan.Sections[0].Stretch, Is.EqualTo(1));
             Assert.That(plan.Sections[0].SongEnd, Is.EqualTo(5000).Within(0.001));
             Assert.That(plan.Sections[1].Stretch, Is.EqualTo(0.8));
-            Assert.That(plan.Sections[1].MapStart, Is.EqualTo(-5000).Within(0.001));
+            // The song's bar from its tempo change (5000) on one of the map's (beat -12; its first note lined up alone put it at -10, mid-bar).
+            Assert.That(plan.Sections[1].MapStart, Is.EqualTo(-6000).Within(0.001));
             Assert.That(plan.End, Is.GreaterThan(20000));
         }
 
