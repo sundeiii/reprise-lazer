@@ -1,6 +1,9 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -14,9 +17,11 @@ using osuTK.Graphics;
 namespace osu.Game.Screens.Play
 {
     /// <summary>
-    /// Reprise: what osu!stable shows as a map starts (osu!'s stable source, Player.InitializeWarnings and InitializeMetadataDisplay): its
-    /// epilepsy warning in the middle for three seconds (on maps with one, not on a retry), and from the second retry on, how many retries
-    /// sliding in at the top left. In a layout 768 high (stable's 480 units times 1.6).
+    /// Reprise: what osu!stable shows as a map starts (osu!'s stable source, Player.InitializeWarnings and InitializeMetadataDisplay): the
+    /// map's artist and title large across the screen (the "display title" the server sends with its scores: the artist's line small, the
+    /// title's large and bold, each with a twice-as-large faint copy, drifting sideways in turn, in time with the song), its epilepsy warning
+    /// in the middle for three seconds (on maps with one, not on a retry), and from the second retry on, how many retries sliding in at the
+    /// top left. In a layout 768 high (stable's 480 units times 1.6).
     /// </summary>
     public partial class LegacyMapStart : CompositeDrawable
     {
@@ -25,14 +30,22 @@ namespace osu.Game.Screens.Play
 
         private readonly bool epilepsyWarning;
         private readonly int retries;
+        private readonly string[] titleLines;
+        private readonly Func<double> songTime;
+        private readonly List<(OsuSpriteText Text, bool Background, bool Right, double FadeIn, double FadeOut)> title = new List<(OsuSpriteText, bool, bool, double, double)>();
         private readonly Container layout;
         private Sprite? warning;
         private OsuSpriteText? retryText;
 
-        public LegacyMapStart(bool epilepsyWarning, int retries)
+        /// <param name="displayTitle">The server's display title for the map (stable's format: lines split by "|", each maybe starting with
+        /// "[size:..,bold:..,colour:r.g.b,wait:..,time:..,hold:..]"); none when empty.</param>
+        /// <param name="songTime">Where the song is (ms): the title's timed to it.</param>
+        public LegacyMapStart(bool epilepsyWarning, int retries, string displayTitle, Func<double> songTime)
         {
             this.epilepsyWarning = epilepsyWarning;
             this.retries = retries;
+            this.songTime = songTime;
+            titleLines = string.IsNullOrEmpty(displayTitle) ? Array.Empty<string>() : displayTitle.Split('|');
 
             RelativeSizeAxes = Axes.Both;
             InternalChild = layout = new Container
@@ -43,9 +56,114 @@ namespace osu.Game.Screens.Play
             };
         }
 
+        /// <summary>The display title the server sends with a map's scores (TomYum's, as Bancho's): its artist small, then its title.</summary>
+        public static string DisplayTitle(string artist, string title) => $@"[bold:0,size:20]{artist}|{title}";
+
+        // Stable's InitializeMetadataDisplay: each line twice (itself, and twice as large, faint and added), from 90 above the middle.
+        private void createTitle()
+        {
+            var lines = new List<OsuSpriteText>();
+            var timing = new List<(double fadeIn, double fadeOut)>();
+            float y = -90;
+            double t1 = 200;
+            double t2 = 3800 + titleLines.Length * 800;
+
+            foreach (string line in titleLines)
+            {
+                if (line.Length == 0)
+                    continue;
+
+                float size = 40;
+                bool bold = true;
+                var colour = Color4.White;
+                double wait = 500;
+                string text = line;
+                int end = line.IndexOf(']');
+
+                if (line[0] == '[' && end > 0)
+                {
+                    foreach (string format in line.Substring(1, end - 1).Split(','))
+                    {
+                        string[] keyValue = format.Split(':');
+                        if (keyValue.Length != 2)
+                            continue;
+
+                        switch (keyValue[0])
+                        {
+                            case @"size":
+                                float.TryParse(keyValue[1], NumberStyles.Float, CultureInfo.InvariantCulture, out size);
+                                break;
+
+                            case @"bold":
+                                bold = keyValue[1] == @"1";
+                                break;
+
+                            case @"colour":
+                                string[] rgb = keyValue[1].Split('.');
+                                if (rgb.Length == 3 && byte.TryParse(rgb[0], out byte r) && byte.TryParse(rgb[1], out byte g) && byte.TryParse(rgb[2], out byte b))
+                                    colour = new Color4(r, g, b, 255);
+                                break;
+
+                            case @"wait":
+                                double.TryParse(keyValue[1], NumberStyles.Float, CultureInfo.InvariantCulture, out wait);
+                                break;
+
+                            case @"time":
+                                if (double.TryParse(keyValue[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double time))
+                                {
+                                    t1 = time;
+                                    t2 = t1 + 4000 + titleLines.Length * 800;
+                                }
+
+                                break;
+
+                            case @"hold":
+                                if (double.TryParse(keyValue[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double hold))
+                                    t2 = t1 + hold;
+                                break;
+                        }
+                    }
+
+                    text = line.Substring(end + 1);
+                }
+
+                t1 += wait;
+                t2 += wait;
+
+                foreach (bool background in new[] { false, true })
+                {
+                    lines.Add(new OsuSpriteText
+                    {
+                        Anchor = Anchor.Centre,
+                        Origin = Anchor.Centre,
+                        Text = text,
+                        Font = StableFont.Get(background ? size * 2 : size, bold),
+                        Colour = colour,
+                        Shadow = true,
+                        Blending = background ? BlendingParameters.Additive : BlendingParameters.Inherit,
+                        Y = y * u,
+                        Alpha = 0,
+                    });
+                    timing.Add((t1, t2));
+                }
+
+                y += 60 * (size / 40);
+            }
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                // Lines in turn to the right and to the left; all moved up by half their height (and 50).
+                lines[i].Y -= (50 + y / 2) * u;
+                title.Add((lines[i], i % 2 == 1, i / 2 % 2 == 0, timing[i].fadeIn, timing[i].fadeOut));
+                layout.Add(lines[i]);
+            }
+        }
+
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
+            createTitle();
+
             if (epilepsyWarning)
             {
                 warning = new Sprite
@@ -81,6 +199,27 @@ namespace osu.Game.Screens.Play
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            // The title's in the song's time: how far ahead each part is from where the song is now.
+            double now = songTime();
+
+            foreach (var (text, background, right, fadeIn, fadeOut) in title)
+            {
+                float alpha = background ? 0.1f : 1;
+                // Its sideways drift, from its first fade to its last: 50 either way, or (the large copy) half its width.
+                float drift = background ? text.DrawWidth / 2 : 50 * u;
+                float direction = right ? 1 : -1;
+                double start = fadeIn - now;
+                double length = fadeOut + 500 - fadeIn;
+
+                text.X = -direction * drift;
+
+                using (text.BeginDelayedSequence(start))
+                {
+                    text.MoveToX(direction * drift, length);
+                    text.FadeTo(alpha, 500).Then().Delay(fadeOut - fadeIn - 500).FadeOut(500).Expire();
+                }
+            }
 
             warning?.FadeIn(200).Then().Delay(2800).FadeOut(400).Expire();
 

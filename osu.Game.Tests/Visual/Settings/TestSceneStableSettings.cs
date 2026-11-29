@@ -126,6 +126,62 @@ namespace osu.Game.Tests.Visual.Settings
         }
 
         [Test]
+        public void TestDropdownPicksAnItem()
+        {
+            osu.Framework.Graphics.UserInterface.Dropdown<osu.Game.Overlays.Volume.StableVolumeStyle>? dropdown = null;
+            osu.Game.Overlays.Volume.StableVolumeStyle? picked = null;
+
+            AddUntilStep("the volume style dropdown loaded", () => (dropdown = panel.ChildrenOfType<osu.Framework.Graphics.UserInterface.Dropdown<osu.Game.Overlays.Volume.StableVolumeStyle>>()
+                                                                             .FirstOrDefault(d => d.IsLoaded && d.Items.Count() > 1)) != null);
+            AddStep("scroll to it", () => panel.ScrollTo(dropdown!));
+            AddWaitStep("let it scroll", 5);
+            AddStep("open it", () =>
+            {
+                InputManager.MoveMouseTo(dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.DropdownHeader>().Single());
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddUntilStep("its list open", () => dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.Menu>().First().State == osu.Framework.Graphics.UserInterface.MenuState.Open);
+            AddWaitStep("let it open", 3);
+            AddStep("click another item", () =>
+            {
+                var item = dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.Menu.DrawableMenuItem>()
+                                    .First(i => i.Item is osu.Framework.Graphics.UserInterface.DropdownMenuItem<osu.Game.Overlays.Volume.StableVolumeStyle> d && d.Value != dropdown!.Current.Value);
+                picked = ((osu.Framework.Graphics.UserInterface.DropdownMenuItem<osu.Game.Overlays.Volume.StableVolumeStyle>)item.Item).Value;
+                InputManager.MoveMouseTo(item);
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddAssert("it's picked", () => dropdown!.Current.Value, () => Is.EqualTo(picked));
+        }
+
+        [Test]
+        public void TestSkinDropdownPicksASkin()
+        {
+            osu.Framework.Graphics.UserInterface.Dropdown<osu.Game.Database.Live<SkinInfo>>? dropdown = null;
+            osu.Game.Database.Live<SkinInfo>? picked = null;
+
+            AddUntilStep("the skin dropdown loaded", () => (dropdown = panel.ChildrenOfType<osu.Framework.Graphics.UserInterface.Dropdown<osu.Game.Database.Live<SkinInfo>>>()
+                                                                             .FirstOrDefault(d => d.IsLoaded && d.Items.Count() > 1)) != null);
+            AddStep("scroll to it", () => panel.ScrollTo(dropdown!));
+            AddWaitStep("let it scroll", 5);
+            AddStep("open it", () =>
+            {
+                InputManager.MoveMouseTo(dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.DropdownHeader>().Single());
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddUntilStep("its list open", () => dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.Menu>().First().State == osu.Framework.Graphics.UserInterface.MenuState.Open);
+            AddWaitStep("let it open", 3);
+            AddStep("click another item", () =>
+            {
+                var item = dropdown!.ChildrenOfType<osu.Framework.Graphics.UserInterface.Menu.DrawableMenuItem>()
+                                    .First(i => i.Item is osu.Framework.Graphics.UserInterface.DropdownMenuItem<osu.Game.Database.Live<SkinInfo>> d && !d.Value.ID.Equals(dropdown!.Current.Value.ID));
+                picked = ((osu.Framework.Graphics.UserInterface.DropdownMenuItem<osu.Game.Database.Live<SkinInfo>>)item.Item).Value;
+                InputManager.MoveMouseTo(item);
+                InputManager.Click(osuTK.Input.MouseButton.Left);
+            });
+            AddAssert("it's picked", () => dropdown!.Current.Value.ID, () => Is.EqualTo(picked!.ID));
+        }
+
+        [Test]
         public void TestCheckboxChangesSetting()
         {
             AddStep("turn off stable fonts", () => config.SetValue(OsuSetting.StableFonts, false));

@@ -120,7 +120,8 @@ namespace osu.Game.Overlays.Volume
                     if (!showAll())
                         return true;
 
-                    change(selected, (action == GlobalAction.IncreaseVolume ? 1 : -1) * (isPrecise ? 0.01 : 0.05) * Math.Abs(amount));
+                    // A scroll comes as "up" by its (signed) amount: down is negative.
+                    scroll(selected, (action == GlobalAction.IncreaseVolume ? 1 : -1) * amount, isPrecise);
                     return true;
 
                 case GlobalAction.NextVolumeMeter:
@@ -146,11 +147,40 @@ namespace osu.Game.Overlays.Volume
                 return false;
 
             select(over);
-            change(over, Math.Sign(e.ScrollDelta.Y) * (e.IsPrecise ? 0.01 : 0.05));
+            scroll(over, e.ScrollDelta.Y, e.IsPrecise);
             return true;
         }
 
         public override bool ReceivePositionalInputAt(Vector2 screenSpacePos) => IsShown && meters.Any(m => m.ReceivePositionalInputAt(screenSpacePos));
+
+        // A smooth scroll's (or touchpad's) fractions of a notch, kept until they add up to a percent.
+        private double scrollAccumulation;
+
+        /// <summary>Stable's 5% a notch (or press); a smooth scroll's small steps added up and applied a percent at a time.</summary>
+        private void scroll(Meter meter, double notches, bool isPrecise)
+        {
+            if (!isPrecise)
+            {
+                scrollAccumulation = 0;
+                change(meter, notches * 0.05);
+                return;
+            }
+
+            scrollAccumulation += notches * 0.05;
+
+            double whole = Math.Truncate(scrollAccumulation * 100) / 100;
+
+            if (whole == 0)
+            {
+                showAll();
+                return;
+            }
+
+            scrollAccumulation -= whole;
+            change(meter, whole);
+        }
+
+        private double lastSound;
 
         private void change(Meter meter, double delta)
         {
@@ -159,8 +189,10 @@ namespace osu.Game.Overlays.Volume
             meter.Volume.Value = Math.Clamp(Math.Round((before + delta) * 100) / 100, 0, 1);
 
             // Stable's slider sound, pitched by the level (lower when it's at an end and didn't move).
-            if (sliderSample?.GetChannel() is SampleChannel channel)
+            // At most every 30ms (a smooth scroll changes it many times a second).
+            if (Time.Current - lastSound > 30 && sliderSample?.GetChannel() is SampleChannel channel)
             {
+                lastSound = Time.Current;
                 channel.Frequency.Value = 1.1 - (0.5 - meter.Volume.Value) * 0.15 * (Math.Abs(meter.Volume.Value - before) > 0.001 ? 1 : 4);
                 channel.Play();
             }

@@ -96,6 +96,35 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddAssert("master as it was", () => audio.Volume.Value, () => Is.EqualTo(0.5).Within(0.001));
         }
 
+        [TestCase(StableVolumeStyle.Current)]
+        [TestCase(StableVolumeStyle.Stable2015)]
+        public void TestScrollingDownAndSmoothly(StableVolumeStyle s)
+        {
+            useStyle(s);
+            AddStep("mouse off the circles", () => InputManager.MoveMouseTo(Content.ScreenSpaceDrawQuad.TopLeft));
+
+            // Scrolling comes as "volume up" by the scroll's amount, negative going down.
+            AddStep("scroll (brings it up)", () => volume.Adjust(GlobalAction.IncreaseVolume, -1));
+            AddStep("scroll down a notch", () => volume.Adjust(GlobalAction.IncreaseVolume, -1));
+            AddAssert("master down 5%", () => audio.Volume.Value, () => Is.EqualTo(0.45).Within(0.001));
+            AddStep("scroll up a notch", () => volume.Adjust(GlobalAction.IncreaseVolume, 1));
+            AddAssert("master back up", () => audio.Volume.Value, () => Is.EqualTo(0.5).Within(0.001));
+
+            // A smooth scroll (a touchpad): its small steps add up, a percent at a time.
+            AddStep("smooth scroll up a notch in tenths", () =>
+            {
+                for (int i = 0; i < 10; i++)
+                    volume.Adjust(GlobalAction.IncreaseVolume, 0.1f, true);
+            });
+            AddAssert("master up 5%", () => audio.Volume.Value, () => Is.EqualTo(0.55).Within(0.011));
+            AddStep("smooth scroll down a notch in tenths", () =>
+            {
+                for (int i = 0; i < 10; i++)
+                    volume.Adjust(GlobalAction.IncreaseVolume, -0.1f, true);
+            });
+            AddAssert("master back", () => audio.Volume.Value, () => Is.EqualTo(0.5).Within(0.011));
+        }
+
         [Test]
         public void TestGameMetersWithoutTheSetting()
         {
