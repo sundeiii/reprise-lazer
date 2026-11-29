@@ -157,6 +157,35 @@ namespace osu.Game.Tests.NonVisual
         }
 
         [Test]
+        public void TestLongSongEndsWithItsOwnEnding()
+        {
+            // A full song (choruses 20-30s and 80-90s, its ending from 90s to its last note at 100s, its audio to 105s) on a 50s map (a TV size):
+            // after its first chorus it carries on by whole phrases (4 bars, 8s) to where its ending's final hit lands nearest the map's last
+            // note, and its ending's played from there (not faded out partway through its next verse).
+            var target = map(0, 500, 2000, 50000);
+            var song = withKiai(withKiai(map(0, 500, 2000, 100000), 20000, 30000), 80000, 90000);
+
+            var plan = SongSwapTiming.Create(target, song, 105000);
+            var seam = plan.Sections.Single(s => s.Seam);
+
+            Assert.That(seam.SongStart, Is.EqualTo(90000).Within(0.01));
+            Assert.That(seam.MapStart, Is.EqualTo(38000).Within(0.01));
+            Assert.That(plan.Sections.Where(s => s.MapStart < seam.MapStart).Max(s => s.SongEnd), Is.EqualTo(38000).Within(0.01));
+            Assert.That(placedAt(plan, 100000), Is.EqualTo(48000).Within(0.01));
+            Assert.That(plan.End, Is.GreaterThanOrEqualTo(50000));
+        }
+
+        [Test]
+        public void TestLongSongNearItsEndNotCut()
+        {
+            // The map's over during the song's last chorus anyway: played straight through.
+            var target = map(0, 500, 2000, 85000);
+            var song = withKiai(withKiai(map(0, 500, 2000, 100000), 20000, 30000), 80000, 90000);
+
+            Assert.That(SongSwapTiming.Create(target, song, 105000).Sections.Any(s => s.Seam), Is.False);
+        }
+
+        [Test]
         public void TestShortSongLoopedOnBars()
         {
             // A 40s song for a 90s map: looped on whole bars from its first note's bar, its last pass played out to its end.

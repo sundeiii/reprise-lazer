@@ -212,7 +212,19 @@ namespace osu.Game.Beatmaps.SongSwap
             int loops = 0;
 
             if (!looping)
-                pieces.Add((sourceFirst, sourceLast, factor * sourceFirst + offset, false));
+            {
+                // A song much longer than the map (a full song on a TV size): after the chorus heard last on the map, its own ending, so it
+                // finishes with the map rather than being faded out partway through its next verse.
+                var ending = endingJump(map, song, source, sourceLast, factor, offset, target, playStart, playEnd, bar);
+
+                if (ending is var (cut, outro))
+                {
+                    pieces.Add((sourceFirst, cut, factor * sourceFirst + offset, false));
+                    pieces.Add((outro, sourceLast, factor * cut + offset, true));
+                }
+                else
+                    pieces.Add((sourceFirst, sourceLast, factor * sourceFirst + offset, false));
+            }
             else
             {
                 var (loopStart, loopEnd) = loopRange(song, source, songLength);
@@ -357,6 +369,74 @@ namespace osu.Game.Beatmaps.SongSwap
         /// A continuous musical beat clock. Red timing points establish a fresh beat grid, not just a new BPM.
         /// A reset slightly off the previous grid adjusts the last beat's duration instead of carrying its phase error forward.
         /// </summary>
+        /// <summary>
+        /// Where a song placed on a much shorter map jumps to its own ending (song beats): from the end of the last of its choruses (kiai) heard on
+        /// the map, carried on by whole phrases (4 of the map's bars) when its ending would be over before the map is, to the end of its last
+        /// chorus, the ending played from there to the song's end. Null when it isn't needed (the map's over within its ending, or close to the
+        /// song's end anyway) or can't be done (no choruses to tell its ending by, or no jump that lasts it to the map's end).
+        /// </summary>
+        private static (double cut, double outro)? endingJump(IBeatmap map, IBeatmap song, BeatTimeline source, double sourceLast, double factor, double offset,
+                                                            BeatTimeline target, double playStart, double playEnd, double bar)
+        {
+            var ends = KiaiRanges(song).Select(k => source.BeatAt(k.end)).Where(double.IsFinite).ToList();
+            if (ends.Count < 2)
+                return null;
+
+            double outro = ends[^1];
+            // Its last note (its final hit, best near the map's last) and its audio's end (which must last the map out: no silence while it plays).
+            double lastNote = source.BeatAt(song.HitObjects.Count == 0 ? song.ControlPointInfo.TimingPoints[^1].Time : song.HitObjects.Max(h => h.StartTime));
+            double mapLastNote = target.BeatAt(map.HitObjects.Count == 0 ? playEnd : map.HitObjects.Max(h => h.StartTime));
+            double mapBeatOf(double songBeat) => factor * songBeat + offset;
+            double mapStartBeat = target.BeatAt(playStart);
+            double mapEndBeat = target.BeatAt(playEnd);
+
+            // Already in (or near) its ending by the map's end: nothing to cut.
+            if (mapBeatOf(outro) <= mapEndBeat + 4 * bar)
+                return null;
+
+            // The last chorus that ends while the map's still playing, then whole phrases on until its ending would last the map out.
+            double? from = ends.Take(ends.Count - 1).Where(e => mapBeatOf(e) > mapStartBeat && mapBeatOf(e) < mapEndBeat).Cast<double?>().LastOrDefault();
+            if (from == null)
+                return null;
+
+            double phrase = 4 * bar / factor;
+            (double cut, double outro)? best = null;
+            double bestDistance = double.PositiveInfinity;
+
+            for (double cut = from.Value; cut < outro && mapBeatOf(cut) < mapEndBeat; cut += phrase)
+            {
+                double at = mapBeatOf(cut);
+                if (at + factor * (sourceLast - outro) < mapEndBeat)
+                    continue;
+
+                double distance = Math.Abs(at + factor * (lastNote - outro) - mapLastNote);
+                if (distance < bestDistance)
+                    (best, bestDistance) = ((cut, outro), distance);
+            }
+
+            return best;
+        }
+
+        /// <summary>A map's kiai sections of at least 5 seconds (its choruses), in order.</summary>
+        public static IReadOnlyList<(double start, double end)> KiaiRanges(IBeatmap beatmap)
+        {
+            var effects = beatmap.ControlPointInfo.EffectPoints;
+            var ranges = new List<(double, double)>();
+
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (!effects[i].KiaiMode || (i > 0 && effects[i - 1].KiaiMode))
+                    continue;
+
+                double start = effects[i].Time;
+                double end = effects.Skip(i + 1).FirstOrDefault(e => !e.KiaiMode)?.Time ?? double.PositiveInfinity;
+                if (end - start >= 5000 && double.IsFinite(end))
+                    ranges.Add((start, end));
+            }
+
+            return ranges;
+        }
+
         /// <summary>
         /// How far (beats) <paramref name="beat"/> is into its bar: bars start at each of the timing points (as osu! counts them), each its meter
         /// long; <paramref name="bar"/> is that meter.
