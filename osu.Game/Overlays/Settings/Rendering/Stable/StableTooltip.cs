@@ -46,6 +46,15 @@ namespace osu.Game.Overlays.Settings.Rendering.Stable
 
         public void SetContent(LocalisableString content) => text.Text = content;
 
+        // Reprise: its sizes are in a layout 768 high (the stable panel's); shown by the game's tooltip container, scaled to the screen.
+        protected override void Update()
+        {
+            base.Update();
+
+            if (Parent != null)
+                Scale = new Vector2(Parent.DrawHeight / 768);
+        }
+
         // stable repositions the tooltip at the cursor every frame, without easing.
         public void Move(Vector2 pos) => Position = pos;
 

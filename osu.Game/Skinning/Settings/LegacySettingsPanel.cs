@@ -77,7 +77,9 @@ namespace osu.Game.Skinning.Settings
             {
                 Height = layout_height,
                 Width = M.SIDEBAR_WIDTH + content_width,
-                Child = tooltips = new OsuTooltipContainer(null)
+                // Not a tooltip container of its own: the game's shows its tooltips (StableTooltip, at stable's size). One of its own as
+                // well showed a dragged slider's value twice (every tooltip container shows a dragged drawable's).
+                Child = tooltips = new Container
                 {
                     RelativeSizeAxes = Axes.Y,
                     Width = M.SIDEBAR_WIDTH + content_width,
