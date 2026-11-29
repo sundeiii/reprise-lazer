@@ -141,6 +141,11 @@ namespace osu.Game.Overlays.Notifications
             private const float top_height = 13;
             private const float bottom_height = 30;
 
+            // Room round the text inside its border.
+            private const float side_padding = 16;
+            private const float top_padding = 11;
+            private const float bottom_padding = 10;
+
             public readonly string Text;
             public Action? Activated;
             public bool Closed { get; private set; }
@@ -175,9 +180,8 @@ namespace osu.Game.Overlays.Notifications
                 var middleTexture = texture.Crop(new RectangleF(0, h * 13 / 56, w, h * 13 / 56));
                 var bottomTexture = texture.Crop(new RectangleF(0, h * 26 / 56, w, h * 30 / 56));
 
-                // Stable's text: 90% of the bubble's width, inset evenly, bold, smaller on taller screens.
-                float inner = width * 0.9f;
-                float inset = (width - inner) / 2;
+                // Its text, bold (smaller on taller screens, as stable's), with room round it inside the border.
+                float inner = width - 2 * side_padding;
                 float size = 9 - (screenHeight - 1024) / 256;
 
                 InternalChildren = new Drawable[]
@@ -187,8 +191,8 @@ namespace osu.Game.Overlays.Notifications
                     bottom = new Sprite { Texture = bottomTexture, Width = width, Height = bottom_height, Colour = colour },
                     content = new OsuTextFlowContainer(t => t.Font = StableFont.Get(size, true, screenHeight))
                     {
-                        X = width - (3 * u + inset + inner),
-                        Y = inset,
+                        X = side_padding,
+                        Y = top_padding,
                         Width = inner,
                         AutoSizeAxes = Axes.Y,
                         Text = text,
@@ -206,7 +210,8 @@ namespace osu.Game.Overlays.Notifications
                 measured = true;
 
                 // The middle stretched to fit the text (none when it fits between the top and bottom).
-                float middleHeight = Math.Max(0, content.DrawHeight - (26.875f * u - (width - width * 0.9f)));
+                // (The texture's top and bottom hold the border and its shadow: 43 high, about 29 of it inside the border.)
+                float middleHeight = Math.Max(0, top_padding + content.DrawHeight + bottom_padding - (top_height + bottom_height - 8));
                 middle.Height = middleHeight;
                 middle.Alpha = middleHeight > 0 ? 1 : 0;
                 bottom.Y = top_height + middleHeight;
