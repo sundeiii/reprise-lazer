@@ -31,6 +31,24 @@ namespace osu.Game.Tests.Visual.Gameplay
             });
         }
 
+        // The retry count: from the first retry, shown a second in, gone a few seconds later.
+        [TestCase(1, "1 retry and counting...")]
+        [TestCase(3, "3 retries and counting...")]
+        public void TestRetryCount(int retries, string text)
+        {
+            AddStep("map start on a retry", () => Child = start = new LegacyMapStart(false, retries, string.Empty, null));
+            AddUntilStep("retry count shown", () => start.ChildrenOfType<OsuSpriteText>().FirstOrDefault(t => t.Text.ToString() == text)?.Alpha > 0.9f);
+            AddUntilStep("then gone", () => !start.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == text && t.Alpha > 0));
+        }
+
+        [Test]
+        public void TestNoRetryCountOnFirstPlay()
+        {
+            AddStep("map start on a first play", () => Child = start = new LegacyMapStart(false, 0, string.Empty, null));
+            AddWaitStep("wait", 10);
+            AddAssert("no retry count", () => !start.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString().Contains("counting")));
+        }
+
         [Test]
         public void TestShownAgainAfterSeekingBack()
         {

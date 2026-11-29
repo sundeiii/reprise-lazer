@@ -190,12 +190,12 @@ namespace osu.Game.Screens.Play
                 layout.Add(warning);
             }
 
-            // Stable's: from the second retry on.
-            if (retries > 1)
+            // Stable's from its second retry on; here from the first (the player's choice), in stable's words.
+            if (retries > 0)
             {
                 retryText = new OsuSpriteText
                 {
-                    Text = $@"{retries} retries and counting...",
+                    Text = retries == 1 ? @"1 retry and counting..." : $@"{retries} retries and counting...",
                     Font = StableFont.Get(14, true),
                     Colour = Color4.White,
                     Position = new Vector2(-20, 30) * u,

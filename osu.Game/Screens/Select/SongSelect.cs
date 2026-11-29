@@ -994,6 +994,10 @@ namespace osu.Game.Screens.Select
 
             // (Logged to find where a search stops reaching the list in osu!stable's layout.)
             Logger.Log($"Song select criteria changed (search \"{criteria.SearchText}\", present {IsPresent}, current {this.IsCurrentScreen()})");
+            // (And everything else it filters by: one of these staying set would hide maps after a search is cleared.)
+            Logger.Log($"Song select criteria: ruleset {criteria.Ruleset?.ShortName}, converts {criteria.AllowConvertedBeatmaps}, mods {string.Join(' ', criteria.Mods?.Select(m => m.Acronym) ?? [])}, "
+                       + $"set {criteria.SelectedBeatmapSet?.OnlineID}, set id {criteria.BeatmapSetId}, stars {criteria.StarDifficulty.Min}-{criteria.StarDifficulty.Max}, "
+                       + $"status {criteria.OnlineStatus.HasFilter}, group {criteria.Group}, sort {criteria.Sort}, terms {criteria.SearchTerms.Length}, collection {criteria.CollectionBeatmapMD5Hashes != null}");
 
             filterDebounce = Scheduler.AddDelayed(() =>
             {
@@ -1012,6 +1016,7 @@ namespace osu.Game.Screens.Select
             updateNoResultsPlaceholder();
 
             FilterControl.StatusText = SongSelectStrings.MatchesCount(carousel.MatchedBeatmapsCount);
+            Logger.Log($"Song select list shows {carousel.MatchedBeatmapsCount} beatmaps (search \"{carousel.Criteria?.SearchText}\")");
 
             // If there's already a selection update in progress, let's not interrupt it.
             // Interrupting could cause the debounce interval to be reduced.
