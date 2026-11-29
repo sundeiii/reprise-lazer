@@ -68,6 +68,25 @@ namespace osu.Game.Tests.Visual.UserInterface
         }
 
         [Test]
+        public void TestSeveralAtOnceDontOverlap()
+        {
+            // As at the game's start: several in the same frame, one wrapping onto three lines.
+            AddStep("post three at once", () =>
+            {
+                notifications.Post(new SimpleNotification { Text = "You are now running osu! v2026.1129.9-lazer. Click to see what's new!" });
+                notifications.Post(new SimpleNotification { Text = "Connected to reprise.pw" });
+                notifications.Post(new SimpleErrorNotification { Text = "This is not an official build of the game. Scores will not be submitted and other online systems may not work as intended." });
+            });
+            AddUntilStep("all shown", () => bubbles.Length == 3 && bubbles.All(b => b.Alpha > 0.9f));
+            AddWaitStep("let them settle", 10);
+            AddAssert("none overlap", () =>
+            {
+                var quads = bubbles.Select(b => b.ScreenSpaceDrawQuad).OrderBy(q => q.TopLeft.Y).ToArray();
+                return quads.Zip(quads.Skip(1)).All(p => p.First.BottomLeft.Y <= p.Second.TopLeft.Y + 1);
+            });
+        }
+
+        [Test]
         public void TestClickDoesItsAction()
         {
             bool activated = false;

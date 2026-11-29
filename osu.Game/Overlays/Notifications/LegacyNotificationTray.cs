@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
@@ -84,22 +85,55 @@ namespace osu.Game.Overlays.Notifications
             };
 
             bubbles.Add(bubble);
+        }
 
-            // Laid out once its text's measured: the others pushed up by its height, with a bounce.
-            bubble.Measured += () =>
+        // The bubbles shown so far, newest first, and the height each had when the ones above it were last moved.
+        private readonly List<(Bubble Bubble, float Height)> stack = new List<(Bubble, float)>();
+
+        /// <summary>
+        /// Stable's stacking: a new bubble (once its text's laid out) at the bottom, the others pushed up by its height with a bounce; one
+        /// whose text wraps onto another line later pushes the ones above it up by the difference. (Bubbles fading out stay where they are.)
+        /// </summary>
+        private void stackBubbles()
+        {
+            stack.RemoveAll(e => e.Bubble.Parent == null);
+
+            // Ones measured since: at the bottom, in the order they came, each pushing all above it up.
+            foreach (var bubble in bubbles.Where(b => b.IsMeasured && stack.All(e => e.Bubble != b)))
             {
-                bubble.Y = -bottom_margin;
+                bubble.TargetY = -bottom_margin;
+                bubble.Y = bubble.TargetY;
+                push(stack, bubble.Height);
+                stack.Insert(0, (bubble, bubble.Height));
+            }
 
-                foreach (var other in bubbles.Where(b => b != bubble))
+            // One that's grown (or shrunk) since: the ones above it moved by the difference.
+            for (int i = 0; i < stack.Count; i++)
+            {
+                var (bubble, height) = stack[i];
+
+                if (Math.Abs(bubble.Height - height) < 0.5f)
+                    continue;
+
+                push(stack.Skip(i + 1), bubble.Height - height);
+                stack[i] = (bubble, bubble.Height);
+            }
+
+            static void push(IEnumerable<(Bubble Bubble, float Height)> above, float by)
+            {
+                foreach (var (other, _) in above)
                 {
+                    other.TargetY -= by;
                     other.ClearTransforms(targetMember: nameof(Y));
-                    other.Y = other.TargetY;
-                    other.TargetY = other.Y - bubble.Height;
                     other.MoveToY(other.TargetY, 800, Easing.OutElasticQuarter);
                 }
+            }
+        }
 
-                bubble.TargetY = bubble.Y;
-            };
+        protected override void UpdateAfterChildren()
+        {
+            base.UpdateAfterChildren();
+            stackBubbles();
         }
 
         protected override void Update()
@@ -146,10 +180,8 @@ namespace osu.Game.Overlays.Notifications
             public bool Closed { get; private set; }
             public float TargetY;
 
-            /// <summary>Once its text's been laid out and it's taken its height.</summary>
-            public event Action? Measured;
-
-            private bool measured;
+            /// <summary>Whether its text's been laid out (it's shown from then).</summary>
+            public bool IsMeasured { get; private set; }
 
             private readonly Color4 colour;
             private readonly double duration;
@@ -200,12 +232,10 @@ namespace osu.Game.Overlays.Notifications
             {
                 base.UpdateAfterChildren();
 
-                if (measured || content.DrawHeight <= 0)
+                if (content.DrawHeight <= 0)
                     return;
 
-                measured = true;
-
-                // The middle stretched to fit the text (none when it fits between the top and bottom).
+                // The middle stretched to fit the text (none when it fits between the top and bottom), kept so as its text settles.
                 // Stable's: the text's height less what the top and bottom hold (26.875 of its units, less the inset above and below).
                 float middleHeight = Math.Max(0, content.DrawHeight - (26.875f * u - (width - width * 0.9f)));
                 middle.Height = middleHeight;
@@ -213,8 +243,11 @@ namespace osu.Game.Overlays.Notifications
                 bottom.Y = top_height + middleHeight;
                 Height = top_height + middleHeight + bottom_height;
 
+                if (IsMeasured)
+                    return;
+
+                IsMeasured = true;
                 scheduleFadeOut(duration, 200);
-                Measured?.Invoke();
             }
 
             // In (over fadeIn), then out over its last half second, 200 + after from now (stable's).
