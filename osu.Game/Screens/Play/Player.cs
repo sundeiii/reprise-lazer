@@ -251,11 +251,11 @@ namespace osu.Game.Screens.Play
         }
 
         // Reprise: stable's map start text in the original language when that's preferred (the romanised as a fallback).
-        private string mapStartArtist(OsuConfigManager config) => config.Get<bool>(OsuSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.ArtistUnicode)
+        private string mapStartArtist(osu.Framework.Configuration.FrameworkConfigManager config) => config.Get<bool>(osu.Framework.Configuration.FrameworkSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.ArtistUnicode)
             ? Beatmap.Value.Metadata.ArtistUnicode
             : Beatmap.Value.Metadata.Artist;
 
-        private string mapStartTitle(OsuConfigManager config) => config.Get<bool>(OsuSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.TitleUnicode)
+        private string mapStartTitle(osu.Framework.Configuration.FrameworkConfigManager config) => config.Get<bool>(osu.Framework.Configuration.FrameworkSetting.ShowUnicode) && !string.IsNullOrEmpty(Beatmap.Value.Metadata.TitleUnicode)
             ? Beatmap.Value.Metadata.TitleUnicode
             : Beatmap.Value.Metadata.Title;
 
@@ -315,7 +315,7 @@ namespace osu.Game.Screens.Play
             // Reprise: osu!stable's map start: its epilepsy warning (not on a retry) and its retry count.
             if (config.Get<bool>(OsuSetting.StableMapStart) && game.Dependencies.Get<SkinManager>().CurrentSkin.Value is LegacySkin)
                 AddInternal(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, RestartCount,
-                    LegacyMapStart.DisplayTitle(mapStartArtist(config), mapStartTitle(config)), () => GameplayClockContainer.CurrentTime));
+                    LegacyMapStart.DisplayTitle(mapStartArtist(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>()), mapStartTitle(game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>())), () => GameplayClockContainer.CurrentTime));
 
             Score = CreateScore(playableBeatmap);
 
