@@ -12,6 +12,7 @@ using Humanizer;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.LocalisationExtensions;
+using osu.Framework.Localisation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Platform;
@@ -107,6 +108,10 @@ namespace osu.Game.Online.Chat
             if (chatOverlay.IsPresent && channelManager.CurrentChannel.Value == channel && host.IsActive.Value)
                 return;
 
+            // Reprise: a conversation's unread messages arriving together (its history, loaded when it opens) give one notification, the
+            // newest's, not one each (twelve at once).
+            bool notifiedPM = false;
+
             foreach (var message in messages.OrderByDescending(m => m.Id))
             {
                 // ignore messages that already have been read
@@ -118,8 +123,12 @@ namespace osu.Game.Online.Chat
                     continue;
 
                 // check for private messages first to avoid both posting two notifications about the same message
-                if (checkForPMs(channel, message))
+                if (channel.Type == ChannelType.PM && notifyOnPrivateMessage.Value)
+                {
+                    if (!notifiedPM)
+                        notifiedPM = checkForPMs(channel, message);
                     continue;
+                }
 
                 checkForMentions(channel, message);
             }
@@ -180,6 +189,9 @@ namespace osu.Game.Online.Chat
                 this.channel = channel;
             }
 
+            // Reprise: osu!stable's bubble, as stable wrote one.
+            public override LocalisableString BubbleText => $"{message.Sender.Username}: {message.Content.Truncate(truncate_length)}";
+
             [BackgroundDependencyLoader]
             private void load(ChatOverlay chatOverlay, INotificationOverlay notificationOverlay, OverlayColourProvider colourProvider)
             {
@@ -219,6 +231,9 @@ namespace osu.Game.Online.Chat
                 this.channel = channel;
                 this.match = match;
             }
+
+            // Reprise: osu!stable's bubble.
+            public override LocalisableString BubbleText => $"{message.Sender.Username} ({channel.Name}): {message.Content.Truncate(truncate_length)}";
 
             [BackgroundDependencyLoader]
             private void load(ChatOverlay chatOverlay, INotificationOverlay notificationOverlay, OverlayColourProvider colourProvider)

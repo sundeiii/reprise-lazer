@@ -122,6 +122,24 @@ namespace osu.Game.Tests.Visual.Online
             AddAssert("public channel is selected", () => testContainer.ChannelManager.CurrentChannel.Value == publicChannel);
         }
 
+        // Reprise: a conversation's unread history arriving at once (as when it opens) is one notification, the newest message's, and its
+        // osu!stable bubble has the message's words (it was empty).
+        [Test]
+        public void TestPrivateMessageHistoryIsOneNotification()
+        {
+            AddStep("switch to public channel", () => testContainer.ChannelManager.CurrentChannel.Value = publicChannel);
+
+            AddStep("receive 12 PMs at once", () =>
+            {
+                var messages = Enumerable.Range(0, 11).Select(_ => createMessage(friend, privateMessageChannel, "fih")).ToList();
+                messages.Add(createMessage(friend, privateMessageChannel, "hi girlboss"));
+                privateMessageChannel.AddNewMessages(messages.ToArray());
+            });
+            AddAssert("1 notification fired", () => testContainer.NotificationOverlay.UnreadCount.Value == 1);
+            AddUntilStep("its bubble has the newest message", () => testContainer.NotificationOverlay.ChildrenOfType<MessageNotifier.PrivateMessageNotification>()
+                                                                                .FirstOrDefault()?.BubbleText.ToString(), () => Is.EqualTo($"{friend.Username}: hi girlboss"));
+        }
+
         [Test]
         public void TestPrivateMessageNotification()
         {

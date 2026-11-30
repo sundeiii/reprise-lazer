@@ -34,6 +34,12 @@ namespace osu.Game.Overlays.Notifications
         public abstract LocalisableString Text { get; set; }
 
         /// <summary>
+        /// Reprise: the words of osu!stable's bubble for it (<see cref="LegacyNotificationTray"/>): its <see cref="Text"/>, unless it writes its
+        /// own text another way (a private message's or a mention's, which left the bubble empty).
+        /// </summary>
+        public virtual LocalisableString BubbleText => Text;
+
+        /// <summary>
         /// Important notifications display for longer, and announce themselves at an OS level (ie flashing the taskbar).
         /// This defaults to <c>true</c>.
         /// </summary>

@@ -65,7 +65,7 @@ namespace osu.Game.Overlays.Notifications
             if (texture == null)
                 return;
 
-            LocalisableString text = notification.Text;
+            LocalisableString text = notification.BubbleText;
 
             // Stable's: the same message again while it's still up isn't shown twice.
             if (bubbles.Any(b => !b.Closed && b.Text == text.ToString()))
