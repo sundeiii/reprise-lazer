@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
+using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
@@ -24,7 +26,7 @@ using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.Online
 {
-    /// <summary>Reprise: osu!stable's chat in place of the game's (<see cref="OsuSetting.StableChat"/>) and its online users (Ctrl+F9).</summary>
+    /// <summary>Reprise: osu!stable's chat in place of the game's (<see cref="OsuSetting.StableChat"/>) and its online users (Ctrl+F8).</summary>
     public partial class TestSceneLegacyChat : OsuManualInputManagerTestScene
     {
         private ChatOverlay chatOverlay = null!;
@@ -40,6 +42,7 @@ namespace osu.Game.Tests.Visual.Online
 
         private readonly Channel osuChannel = new Channel { Id = 1, Name = "#osu", Type = ChannelType.Public };
         private readonly Channel lobbyChannel = new Channel { Id = 2, Name = "#lobby", Type = ChannelType.Public };
+        private readonly Channel englishChannel = new Channel { Id = 5, Name = "#english", Type = ChannelType.Public, Topic = "English-speaking chat.", ActiveUserCount = 7 };
 
         private LegacyChat legacy => chatOverlay.ChildrenOfType<LegacyChat>().Single();
 
@@ -52,6 +55,10 @@ namespace osu.Game.Tests.Visual.Online
                 {
                     case JoinChannelRequest join:
                         join.TriggerSuccess();
+                        return true;
+
+                    case ListChannelsRequest list:
+                        list.TriggerSuccess(new List<Channel> { osuChannel, lobbyChannel, englishChannel });
                         return true;
 
                     case GetMessagesRequest getMessages:
@@ -105,6 +112,9 @@ namespace osu.Game.Tests.Visual.Online
             AddStep("show", () => chatOverlay.Show());
             AddUntilStep("stable's chat", () => legacy.Alpha == 1 && legacy.IsPresent);
             AddUntilStep("its tabs", () => text("#osu") && text("#lobby"));
+            // (Their words each a piece of text, wrapping as a message does.)
+            AddUntilStep("stable's join lines", () => text("Connecting...") && text("Attempting") && text("osu!Bancho,")
+                                                      && text($"{API.LocalUser.Value.Username.Split(' ')[^1]}!") && text("Joined") && text("#osu!"));
             AddUntilStep("the message, with its time and sender", () => text($"{DateTimeOffset.Now.ToLocalTime():HH:mm} peppy:") && text("welcome"));
 
             AddStep("type and send", () =>
@@ -141,6 +151,52 @@ namespace osu.Game.Tests.Visual.Online
             AddUntilStep("#osu open", () => channelManager.CurrentChannel.Value == osuChannel);
         }
 
+        // Stable's channel list: its dialog over the screen, the channels with topic and users; one clicked is joined and open, the
+        // dialog gone.
+        [Test]
+        public void TestChannelPicker()
+        {
+            AddStep("show", () => chatOverlay.Show());
+            AddStep("the channels known", () => (channelManager.AvailableChannels as BindableList<Channel>)?.AddRange(new[] { osuChannel, lobbyChannel, englishChannel }));
+            AddStep("the + tab", () =>
+            {
+                InputManager.MoveMouseTo(legacy.ChildrenOfType<OsuClickableContainer>().Single(t => t.GetType().Name == "AddTab"));
+                InputManager.Click(MouseButton.Left);
+            });
+            AddUntilStep("stable's channel list", () => text("Select") && text("#english") && text("English-speaking chat. (7 users)"));
+            AddStep("click #english", () =>
+            {
+                InputManager.MoveMouseTo(legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<OsuSpriteText>().First(t => t.Text.ToString() == "#english"));
+                InputManager.Click(MouseButton.Left);
+            });
+            AddUntilStep("joined and open", () => channelManager.CurrentChannel.Value?.Name == "#english");
+            AddUntilStep("the list gone", () => !legacy.ChildrenOfType<LegacyButtonDialog>().Any());
+        }
+
+        // A tab dragged elsewhere goes there (the order kept).
+        [Test]
+        public void TestReorderTabs()
+        {
+            AddStep("no order yet", () => config.SetValue(OsuSetting.StableChatTabOrder, string.Empty));
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("#osu first", () => tabX("#osu") < tabX("#lobby"));
+            AddStep("drag #lobby before #osu", () =>
+            {
+                InputManager.MoveMouseTo(tab("#lobby"));
+                InputManager.PressButton(MouseButton.Left);
+                InputManager.MoveMouseTo(tab("#osu").ScreenSpaceDrawQuad.Centre - new osuTK.Vector2(tab("#osu").ScreenSpaceDrawQuad.Width / 3, 0));
+                InputManager.ReleaseButton(MouseButton.Left);
+            });
+            AddUntilStep("#lobby first", () => tabX("#lobby") < tabX("#osu"));
+            AddAssert("kept", () => config.Get<string>(OsuSetting.StableChatTabOrder).StartsWith("#lobby", StringComparison.Ordinal));
+            AddStep("no order", () => config.SetValue(OsuSetting.StableChatTabOrder, string.Empty));
+        }
+
+        private Drawable tab(string name) => legacy.ChildrenOfType<OsuClickableContainer>()
+                                                   .First(t => t.GetType().Name == "ChannelTab" && t.ChildrenOfType<OsuSpriteText>().Any(s => s.Text.ToString() == name));
+
+        private float tabX(string name) => tab(name).ScreenSpaceDrawQuad.Centre.X;
+
         // Stable's ticker: while the chat's hidden, a new message shows along the bottom for a few seconds (only when it's turned on).
         [Test]
         public void TestTicker()
@@ -173,7 +229,7 @@ namespace osu.Game.Tests.Visual.Online
         public void TestOnlineUsersWithTheGamesChat()
         {
             AddStep("the game's chat", () => config.SetValue(OsuSetting.StableChat, false));
-            AddStep("online users (Ctrl+F9)", () => chatOverlay.ToggleStableOnlineUsers());
+            AddStep("online users (Ctrl+F8)", () => chatOverlay.ToggleStableOnlineUsers());
             AddUntilStep("stable's chat with them", () => legacy.Alpha == 1 && legacy.ShowingUsers);
             AddStep("hide", () => chatOverlay.Hide());
             AddUntilStep("back to the game's", () => !chatOverlay.IsPresent && legacy.Alpha == 0);

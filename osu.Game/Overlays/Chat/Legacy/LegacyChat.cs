@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -14,6 +14,7 @@ using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
+using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
 using osu.Framework.Localisation;
 using osu.Game.Audio;
@@ -92,7 +93,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         private LegacyChatTextBox textBox = null!;
         private Container ticker = null!;
         private OsuSpriteText tickerText = null!;
-        private ChannelList channelList = null!;
+        private LegacyButtonDialog? channelPicker;
 
         private Container users = null!;
         private OsuSpriteText usersStatus = null!;
@@ -102,6 +103,7 @@ namespace osu.Game.Overlays.Chat.Legacy
 
         private Bindable<bool> showTicker = null!;
         private Bindable<bool> autoHide = null!;
+        private Bindable<string> tabOrder = null!;
 
         private readonly IBindableList<Channel> joinedChannels = new BindableList<Channel>();
         private readonly Bindable<Channel?> currentChannel = new Bindable<Channel?>();
@@ -153,6 +155,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         {
             showTicker = config.GetBindable<bool>(OsuSetting.StableChatTicker);
             autoHide = config.GetBindable<bool>(OsuSetting.StableChatAutoHide);
+            tabOrder = config.GetBindable<string>(OsuSetting.StableChatTabOrder);
 
             layout.AddRange(new Drawable[]
             {
@@ -253,10 +256,11 @@ namespace osu.Game.Overlays.Chat.Legacy
                         {
                             RelativeSizeAxes = Axes.Both,
                         },
-                        text(">", font_size, new Vector2(3, 465 - chat_top)),
+                        // Level with what's typed (its middle at the line's), the text a little after it.
+                        text(">", font_size, new Vector2(3, 466 - chat_top + 6.5f)).With(t => t.Origin = Anchor.CentreLeft),
                         textBox = new LegacyChatTextBox
                         {
-                            Position = new Vector2(10, 465 - chat_top + 1) * u,
+                            Position = new Vector2(9, 465 - chat_top + 1) * u,
                             RelativeSizeAxes = Axes.X,
                             Width = 0.6f,
                             Height = 13 * u,
@@ -264,7 +268,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                             HoldFocus = true,
                         },
                         button("overlay-hide", 30, "Hide the chat (F8)", () => RequestHide?.Invoke()),
-                        button("overlay-online", 90, "Online users (Ctrl+F9)", () => SetShowingUsers(!ShowingUsers)),
+                        button("overlay-online", 90, "Online users (Ctrl+F8)", () => SetShowingUsers(!ShowingUsers)),
                         toggle("overlay-hidemode2", "overlay-hidemode", 150, "Hide the chat while playing and bring it back after", autoHide),
                         toggle("overlay-ticker2", "overlay-ticker", 210, "Show new messages along the bottom while the chat is hidden", showTicker),
                     },
@@ -281,12 +285,6 @@ namespace osu.Game.Overlays.Chat.Legacy
                         new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black },
                         tickerText = new OsuSpriteText { Font = M.Font(M.Text(font_size)), X = 2 },
                     },
-                },
-                channelList = new ChannelList
-                {
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    Alpha = 0,
                 },
             });
 
@@ -338,6 +336,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             joinedChannels.BindTo(channelManager.JoinedChannels);
             joinedChannels.BindCollectionChanged((_, _) =>
             {
+                updateJoinLines();
                 updateTabs();
                 ensureChannelOpen();
             }, true);
@@ -389,6 +388,9 @@ namespace osu.Game.Overlays.Chat.Legacy
             layout.Scale = new Vector2(unit);
             layout.Width = DrawWidth / unit;
 
+            // Stable's messages sit at the bottom, just above the line being typed: a few start there, not under the tabs.
+            messages.Margin = new MarginPadding { Top = Math.Max(0, messageScroll.DrawHeight - messages.DrawHeight) };
+
             if (layout.Width != lastWidth)
             {
                 lastWidth = layout.Width;
@@ -401,7 +403,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         public bool TakesMouseAt(Vector2 screenSpacePosition) =>
             (ChatShown && (chat.ReceivePositionalInputAt(screenSpacePosition) || tabs.Children.Any(t => t.ReceivePositionalInputAt(screenSpacePosition))))
             || (ShowingUsers && users.ReceivePositionalInputAt(screenSpacePosition))
-            || (channelList.Alpha > 0 && channelList.ReceivePositionalInputAt(screenSpacePosition));
+            || channelPicker != null;
 
         // Stable's: up from 80 lower, fading in (FADE_DURATION 400); back down as it goes.
         public void ShowChat()
@@ -421,7 +423,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             ChatShown = false;
             chat.MoveToY((chat_top + 80) * u, 400, Easing.InSine);
             chat.FadeOut(300);
-            channelList.FadeOut(100);
+            channelPicker?.Close();
             SetShowingUsers(false);
             textBox.KillFocus();
         }
@@ -469,7 +471,41 @@ namespace osu.Game.Overlays.Chat.Legacy
 
         #region Channels
 
-        private IEnumerable<Channel> tabChannels => joinedChannels.Where(c => c.Type != ChannelType.Multiplayer && c.Type != ChannelType.Spectator && c.Type != ChannelType.Team);
+        // #osu first, as stable has it (the rest as they were joined).
+        // In the player's order (a tab dragged elsewhere), the rest after: #osu first, then as they were joined.
+        private IEnumerable<Channel> tabChannels
+        {
+            get
+            {
+                var order = savedTabOrder;
+
+                return joinedChannels.Where(c => c.Type != ChannelType.Multiplayer && c.Type != ChannelType.Spectator && c.Type != ChannelType.Team)
+                                     .OrderBy(c => order.IndexOf(c.Name) is int i && i >= 0 ? i : int.MaxValue)
+                                     .ThenBy(c => c.Name != @"#osu");
+            }
+        }
+
+        private List<string> savedTabOrder => tabOrder.Value.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList();
+
+        // A tab dropped somewhere: it goes where it was dropped (the nearest place along the rows), the order kept for next time.
+        private void dropTab(Channel channel, Vector2 position)
+        {
+            var channels = tabChannels.ToList();
+            int perRow = Math.Max(1, (int)((layout.Width / u - 46 - 30) / tab_width));
+            int column = Math.Clamp((int)Math.Round((position.X / u - 46) / tab_width), 0, perRow - 1);
+            int row = Math.Max(0, (int)Math.Round((6 - position.Y / u) / 13));
+            int index = Math.Clamp(row * perRow + column, 0, channels.Count - 1);
+
+            channels.Remove(channel);
+            channels.Insert(index, channel);
+
+            // Keeping the places of channels not joined now too (back where they were when joined again).
+            var names = channels.Select(c => c.Name).ToList();
+            names.AddRange(savedTabOrder.Where(n => !names.Contains(n)));
+            tabOrder.Value = string.Join('\n', names);
+
+            updateTabs();
+        }
 
         private void updateTabs()
         {
@@ -494,8 +530,8 @@ namespace osu.Game.Overlays.Chat.Legacy
                     tabs.Add(new AddTab(textures.Get(@"Stable/selection-tab-add@2x"))
                     {
                         // Just after the last tab, under its slanted edge.
-                        Position = position - new Vector2(tab_width * u, 0) + new Vector2(73 - 10, 0),
-                        Action = () => channelList.ToggleShown(channelManager),
+                        Position = position - new Vector2(tab_width * u, 0) + new Vector2(73 - 21, 0),
+                        Action = showChannelPicker,
                         Depth = i,
                     });
                     break;
@@ -506,6 +542,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                 tabs.Add(new ChannelTab(channel, textures.Get(@"Stable/selection-tab@2x"))
                 {
                     Position = position,
+                    Dropped = dropTab,
                     Selected = channel == currentChannel.Value,
                     Alerting = alerting.Contains(channel),
                     Action = () => channelManager.CurrentChannel.Value = channel,
@@ -558,6 +595,75 @@ namespace osu.Game.Overlays.Chat.Legacy
             ticker.FadeIn(100).Then().Delay(5000).FadeOut(500);
         }
 
+        private readonly Dictionary<Channel, (DateTimeOffset At, (string Text, Color4 Colour)[] Lines)> joinLines =
+            new Dictionary<Channel, (DateTimeOffset, (string, Color4)[])>();
+
+        private bool welcomed;
+
+        // Stable's lines as a channel's joined (Channel.Join, BanchoClient): "Attempting to join channel..." then "Joined #name!"; #osu,
+        // the first, also has "Connecting..." and the welcome before it's joined. A channel left and joined again has them again.
+        private void updateJoinLines()
+        {
+            var publicChannels = joinedChannels.Where(c => c.Type == ChannelType.Public).ToList();
+
+            foreach (var left in joinLines.Keys.Where(c => !publicChannels.Contains(c)).ToArray())
+                joinLines.Remove(left);
+
+            foreach (var channel in publicChannels.Where(c => !joinLines.ContainsKey(c)))
+            {
+                var lines = new List<(string, Color4)>();
+
+                if (channel.Name == @"#osu" && !welcomed)
+                {
+                    welcomed = true;
+                    lines.Add(("Connecting...", new Color4(255, 69, 0, 255)));
+                    lines.Add(("Attempting to join channel...", new Color4(240, 128, 128, 255)));
+                    lines.Add(($"Welcome to osu!Bancho, {api.LocalUser.Value.Username}!", Color4.White));
+                    lines.Add(("For command help, type !help for server-side commands, /help for client-side commands.", Color4.LightGray));
+                    lines.Add(("If you see any bad behaviour (spamming/insulting/abuse), use !report <username> <reason> to contact an admin.", Color4.LightGray));
+                }
+                else
+                    lines.Add(("Attempting to join channel...", new Color4(240, 128, 128, 255)));
+
+                lines.Add(($"Joined {channel.Name}!", Color4.YellowGreen));
+                joinLines[channel] = (DateTimeOffset.Now, lines.ToArray());
+            }
+        }
+
+        private void addJoinLines((DateTimeOffset At, (string Text, Color4 Colour)[] Lines) join)
+        {
+            foreach (var (text, colour) in join.Lines)
+                messages.Add(new ChatLine(text, colour));
+        }
+
+        // Stable's channel list: its button dialog over the whole screen, with the channels, and Close.
+        private void showChannelPicker()
+        {
+            if (channelPicker != null)
+                return;
+
+            LegacyButtonDialog dialog = null!;
+            var picker = new ChannelPicker(channelManager, () => dialog.Close());
+
+            AddInternal(dialog = new LegacyButtonDialog("Select any channel you wish to join!", new[]
+            {
+                new LegacyButtonDialog.DialogButton("Close", new Color4(236, 117, 140, 255), null),
+            })
+            {
+                Content = picker,
+                ButtonsTop = 400 * u,
+                Closed = () =>
+                {
+                    channelPicker = null;
+                    FocusTextBox();
+                },
+            });
+
+            channelPicker = dialog;
+            // Typing searches (its box takes the keys, as stable's).
+            Schedule(() => Schedule(() => picker.Search.TakeFocus()));
+        }
+
         private void showChannel(Channel? channel)
         {
             shownChannel = channel;
@@ -567,8 +673,22 @@ namespace osu.Game.Overlays.Chat.Legacy
             {
                 alerting.Remove(channel);
 
+                bool joinShown = !joinLines.TryGetValue(channel, out var join);
+
                 foreach (var m in channel.Messages.TakeLast(message_limit))
+                {
+                    // Its join lines where it was joined: after the backlog from before, before what's come since.
+                    if (!joinShown && m.Timestamp > join.At)
+                    {
+                        addJoinLines(join);
+                        joinShown = true;
+                    }
+
                     messages.Add(new ChatLine(m, api.LocalUser.Value, channel));
+                }
+
+                if (!joinShown)
+                    addJoinLines(join);
             }
 
             updateTabs();
@@ -862,13 +982,39 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        /// <summary>A channel's tab: its name (a private chat's is the other player's).</summary>
+        /// <summary>A channel's tab: its name (a private chat's is the other player's); dragged, it moves to where it's dropped.</summary>
         private partial class ChannelTab : Tab
         {
+            private readonly Channel channel;
+
+            public Action<Channel, Vector2>? Dropped { get; init; }
+
             public ChannelTab(Channel channel, Texture? texture)
                 : base(nameOf(channel), texture, tab_colour, tab_colour_alert)
             {
+                this.channel = channel;
             }
+
+            private Vector2 dragStart;
+
+            protected override bool OnDragStart(DragStartEvent e)
+            {
+                if (e.Button != osuTK.Input.MouseButton.Left || Dropped == null)
+                    return false;
+
+                dragStart = Position;
+                // Over the others while it's moved.
+                (Parent as Container)?.ChangeChildDepth(this, -10);
+                return true;
+            }
+
+            protected override void OnDrag(DragEvent e)
+            {
+                var parentSpace = Parent!;
+                Position = dragStart + parentSpace.ToLocalSpace(e.ScreenSpaceMousePosition) - parentSpace.ToLocalSpace(e.ScreenSpaceMouseDownPosition);
+            }
+
+            protected override void OnDragEnd(DragEndEvent e) => Dropped?.Invoke(channel, Position);
 
             // A private chat from the server knows its player by id only (no name): the channel's own name is theirs.
             private static string nameOf(Channel channel)
@@ -894,70 +1040,187 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        /// <summary>The channels there are to join (stable's channel list): click one to join it.</summary>
-        private partial class ChannelList : CompositeDrawable
+        /// <summary>
+        /// Stable's channel list (its ChannelListDialog), as the content of its button dialog: "Search:" and a box at the top left, the
+        /// channels down the middle as boxes 445 by 30 every 33 (#osu and #announce first, then by name), each a black box with a border
+        /// and its name in pink when joined, blue when not, and "topic (N users)" after it in white. Clicking one joins (or opens) it,
+        /// right-clicking a joined one leaves it; typing narrows them down.
+        /// </summary>
+        private partial class ChannelPicker : Container
         {
-            private readonly FillFlowContainer list;
+            /// <summary>Stable's colours (its theme's pink and blue).</summary>
+            private static readonly Color4 joined_colour = new Color4(236, 117, 140, 255);
 
-            public ChannelList()
+            private static readonly Color4 not_joined_colour = new Color4(34, 153, 187, 255);
+
+            private readonly FillFlowContainer<Row> rows;
+
+            public readonly LegacyChatTextBox Search;
+
+            public ChannelPicker(ChannelManager manager, Action close)
             {
-                Size = new Vector2(300, 220) * u;
-                Masking = true;
-                BorderThickness = 2;
-                BorderColour = new Color4(255, 255, 255, 140);
+                RelativeSizeAxes = Axes.Both;
 
-                InternalChildren = new Drawable[]
+                Children = new Drawable[]
                 {
-                    new InputBlockingBox { RelativeSizeAxes = Axes.Both, Colour = new Color4(0, 0, 0, 230) },
-                    new OsuSpriteText { Text = "Channels", Font = M.Font(M.Text(16)), Position = new Vector2(6, 3) * u, Shadow = true },
-                    new OsuScrollContainer
+                    // At the screen's left, as stable's title.
+                    new OsuSpriteText
                     {
-                        RelativeSizeAxes = Axes.Both,
-                        Padding = new MarginPadding { Top = 24 * u, Left = 6 * u, Right = 6 * u, Bottom = 4 * u },
-                        Child = list = new FillFlowContainer
+                        Text = "Search:",
+                        Font = M.Font(M.Text(15)),
+                        Position = new Vector2(95 * u - 4, 35 * u),
+                        Origin = Anchor.TopRight,
+                        Shadow = true,
+                    },
+                    new Container
+                    {
+                        Position = new Vector2(97, 36) * u,
+                        Size = new Vector2(100, 17) * u,
+                        Masking = true,
+                        BorderThickness = 2,
+                        BorderColour = Color4.White,
+                        Children = new Drawable[]
                         {
-                            RelativeSizeAxes = Axes.X,
-                            AutoSizeAxes = Axes.Y,
-                            Direction = FillDirection.Vertical,
+                            new Box { RelativeSizeAxes = Axes.Both, Colour = new Color4(40, 40, 40, 255) },
+                            Search = new LegacyChatTextBox { RelativeSizeAxes = Axes.Both },
+                        },
+                    },
+                    // The list down the middle (stable's 640 wide, centred on a wider screen).
+                    new Container
+                    {
+                        Anchor = Anchor.TopCentre,
+                        Origin = Anchor.TopCentre,
+                        Width = 640 * u,
+                        RelativeSizeAxes = Axes.Y,
+                        Child = new OsuScrollContainer
+                        {
+                            Position = new Vector2(95, 60) * u,
+                            Size = new Vector2(455, 321) * u,
+                            Child = rows = new FillFlowContainer<Row>
+                            {
+                                RelativeSizeAxes = Axes.X,
+                                AutoSizeAxes = Axes.Y,
+                                Direction = FillDirection.Vertical,
+                                Spacing = new Vector2(0, 3 * u),
+                            },
                         },
                     },
                 };
+
+                string[] first = { @"#osu", @"#announce" };
+
+                foreach (var channel in manager.AvailableChannels.Where(c => c.Type == ChannelType.Public)
+                                               .OrderBy(c => Array.IndexOf(first, c.Name) is int i && i >= 0 ? i : first.Length)
+                                               .ThenBy(c => c.Name, StringComparer.Ordinal))
+                    rows.Add(new Row(channel, manager, close));
+
+                // Typing narrows them down (the others take no room).
+                Search.Current.BindValueChanged(s =>
+                {
+                    foreach (var row in rows)
+                    {
+                        bool shown = string.IsNullOrEmpty(s.NewValue) || row.Channel.Name.Contains(s.NewValue, StringComparison.OrdinalIgnoreCase);
+                        row.Alpha = shown ? 1 : 0;
+                    }
+                });
             }
 
-            public void ToggleShown(ChannelManager manager)
+            private partial class Row : OsuClickableContainer
             {
-                if (Alpha > 0)
+                public readonly Channel Channel;
+
+                private readonly ChannelManager manager;
+                private readonly Action close;
+                private readonly Box background;
+                private readonly Container box;
+                private readonly OsuSpriteText name;
+
+                public Row(Channel channel, ChannelManager manager, Action close)
                 {
-                    this.FadeOut(100);
-                    return;
-                }
+                    Channel = channel;
+                    this.manager = manager;
+                    this.close = close;
 
-                list.Clear();
+                    Size = new Vector2(445, 30) * u;
 
-                foreach (var channel in manager.AvailableChannels.Where(c => c.Type == ChannelType.Public).OrderBy(c => c.Name))
-                {
-                    bool joined = manager.JoinedChannels.Contains(channel);
+                    string topic = string.IsNullOrEmpty(channel.Topic) ? "No description available." : channel.Topic;
+                    var font = M.Font(M.Text(12));
 
-                    list.Add(new OsuClickableContainer
+                    Children = new Drawable[]
                     {
-                        RelativeSizeAxes = Axes.X,
-                        AutoSizeAxes = Axes.Y,
-                        Action = () =>
+                        box = new Container
                         {
-                            manager.CurrentChannel.Value = manager.JoinChannel(channel);
-                            this.FadeOut(100);
+                            RelativeSizeAxes = Axes.Both,
+                            Masking = true,
+                            CornerRadius = 4,
+                            BorderThickness = 2.5f,
+                            Child = background = new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black },
                         },
-                        Child = new OsuTextFlowContainer(t => t.Font = M.Font(M.Text(font_size)))
+                        name = new OsuSpriteText
                         {
-                            RelativeSizeAxes = Axes.X,
-                            AutoSizeAxes = Axes.Y,
-                            Colour = joined ? new Color4(255, 240, 154, 255) : Color4.White,
-                            Text = $"{channel.Name}  {channel.Topic}",
+                            Text = channel.Name,
+                            Font = font,
+                            Position = new Vector2(10, 15) * u,
+                            Origin = Anchor.CentreLeft,
                         },
-                    });
+                        new TruncatingSpriteText
+                        {
+                            Text = $"{topic} ({channel.ActiveUserCount ?? 0} users)",
+                            Font = font,
+                            Position = new Vector2(100, 15) * u,
+                            Origin = Anchor.CentreLeft,
+                            MaxWidth = 340 * u,
+                        },
+                    };
+
+                    Action = join;
                 }
 
-                this.FadeIn(100);
+                protected override void LoadComplete()
+                {
+                    base.LoadComplete();
+                    updateColour();
+                }
+
+                private bool joined => manager.JoinedChannels.Contains(Channel);
+
+                private void updateColour()
+                {
+                    var colour = joined ? joined_colour : not_joined_colour;
+                    box.BorderColour = colour;
+                    name.Colour = colour;
+                }
+
+                private void join()
+                {
+                    manager.CurrentChannel.Value = manager.JoinChannel(Channel);
+                    close();
+                }
+
+                // Right-click: leave it (stable's).
+                protected override bool OnMouseDown(MouseDownEvent e)
+                {
+                    if (e.Button == osuTK.Input.MouseButton.Right && joined)
+                    {
+                        manager.LeaveChannel(Channel);
+                        updateColour();
+                        return true;
+                    }
+
+                    return base.OnMouseDown(e);
+                }
+
+                protected override bool OnHover(HoverEvent e)
+                {
+                    background.FadeColour(new Color4(40, 40, 40, 255), 100);
+                    return base.OnHover(e);
+                }
+
+                protected override void OnHoverLost(HoverLostEvent e)
+                {
+                    background.FadeColour(Color4.Black, 100);
+                    base.OnHoverLost(e);
+                }
             }
         }
 
@@ -1043,6 +1306,32 @@ namespace osu.Game.Overlays.Chat.Legacy
                 content.AddLinks(message.DisplayContent, message.Links);
             }
 
+            /// <summary>One of the chat's own lines (no time, no sender): from the left, in its colour.</summary>
+            public ChatLine(string text, Color4 colour)
+            {
+                RelativeSizeAxes = Axes.X;
+                AutoSizeAxes = Axes.Y;
+                info = true;
+
+                var font = M.Font(M.Text(font_size));
+
+                InternalChildren = new Drawable[]
+                {
+                    name = new OsuSpriteText(),
+                    content = new LinkFlowContainer(t => t.Font = font)
+                    {
+                        AutoSizeAxes = Axes.Y,
+                        LineSpacing = line_height / font.Size - 1,
+                        Padding = new MarginPadding { Bottom = line_height - font.Size },
+                        Colour = colour,
+                    },
+                };
+
+                content.AddText(text);
+            }
+
+            private readonly bool info;
+
             // Stable's (ChatEngine.HandleMessage): the player's own white, a mention yellow-green, BanchoBot pink, a private one blue,
             // supporters gold, the rest pale yellow.
             private static Color4 colourFor(Message message, APIUser localUser, Channel channel)
@@ -1065,7 +1354,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             {
                 base.Update();
 
-                float x = Math.Max(50 * u, name.DrawWidth + 4);
+                float x = info ? 0 : Math.Max(50 * u, name.DrawWidth + 4);
                 content.X = x;
                 content.Width = DrawWidth - x;
             }
@@ -1077,6 +1366,38 @@ namespace osu.Game.Overlays.Chat.Legacy
             protected override FontUsage Font => M.Font(M.Text(font_size));
 
             protected override bool ClearTextOnBackKey => false;
+
+            // Stable's text starts just after the "&gt;", its caret right there.
+            protected override float LeftRightPadding => 1;
+
+            protected override Caret CreateCaret() => new StableCaret();
+
+            /// <summary>Stable's caret: a plain white bar the line's height (11 high, 1.5 across), not the game's half-height one.</summary>
+            private partial class StableCaret : Caret
+            {
+                public StableCaret()
+                {
+                    InternalChild = new Box
+                    {
+                        Anchor = Anchor.CentreLeft,
+                        Origin = Anchor.CentreLeft,
+                        Size = new Vector2(1.5f, 11) * u,
+                        Colour = Color4.White,
+                    };
+                }
+
+                public override void Hide() => this.FadeOut(100);
+
+                public override void Show() => this.FadeIn(100);
+
+                public override void DisplayAt(Vector2 position, float? selectionWidth)
+                {
+                    Position = position;
+                    Width = selectionWidth ?? 0;
+                    InternalChild.Width = selectionWidth ?? 1.5f * u;
+                    InternalChild.Alpha = selectionWidth != null ? 0.5f : 1;
+                }
+            }
 
             protected override void LoadComplete()
             {

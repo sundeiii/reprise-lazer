@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -242,10 +242,12 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableChat, false);
             SetDefault(OsuSetting.StableChatTicker, false);
             SetDefault(OsuSetting.StableChatAutoHide, true);
+            SetDefault(OsuSetting.StableChatTabOrder, string.Empty);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.BtmcCounterSkin, osu.Game.Screens.Play.HUD.Counters.BtmcPerformancePointsCounter.BtmcSkin.Default);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
             SetDefault(OsuSetting.StableSettingsSplit, false);
+            SetDefault(OsuSetting.StableOnlineUsersKeyMoved, false);
             SetDefault(OsuSetting.Disclaimer2023, true);
             SetDefault(OsuSetting.Interface2023, false);
             SetDefault(OsuSetting.ModeVariant, string.Empty);
@@ -771,6 +773,9 @@ namespace osu.Game.Configuration
         StableChatTicker,
         StableChatAutoHide,
 
+        /// <summary>Reprise: the order of osu!stable chat's channel tabs, as the player dragged them (channel names, one a line).</summary>
+        StableChatTabOrder,
+
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,
 
@@ -782,6 +787,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: whether <see cref="StableLayouts"/> and <see cref="StableSounds"/> have been split into the settings above (once, on updating).</summary>
         StableSettingsSplit,
+
+        /// <summary>Reprise: whether stable's online users have been moved from Ctrl+F9 (the framework's audio mixer too) to Ctrl+F8 (once).</summary>
+        StableOnlineUsersKeyMoved,
     }
 
     public enum ResultScreenStyle

@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 #nullable disable
@@ -22,6 +22,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input;
+using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Handlers;
 using osu.Framework.Input.Handlers.Joystick;
 using osu.Framework.Input.Handlers.Midi;
@@ -180,6 +181,31 @@ namespace osu.Game
         protected virtual Edges SafeAreaOverrideEdges => Edges.None;
 
         protected OsuConfigManager LocalConfig { get; private set; }
+
+        /// <summary>
+        /// Reprise: stable's online users were Ctrl+F9 (which the framework's audio mixer has too), now Ctrl+F8: a player who had it on Ctrl+F9
+        /// is moved once; one who sets it back after keeps it.
+        /// </summary>
+        private void moveStableOnlineUsersKey()
+        {
+            var moved = LocalConfig.GetBindable<bool>(OsuSetting.StableOnlineUsersKeyMoved);
+
+            if (moved.Value)
+                return;
+
+            var oldKey = new KeyCombination(InputKey.Control, InputKey.F9);
+
+            realm.Write(r =>
+            {
+                foreach (var binding in r.All<RealmKeyBinding>().Where(b => b.RulesetName == null && b.ActionInt == (int)GlobalAction.ToggleStableOnlineUsers))
+                {
+                    if (binding.KeyCombination.Equals(oldKey))
+                        binding.KeyCombination = new KeyCombination(InputKey.Control, InputKey.F8);
+                }
+            });
+
+            moved.Value = true;
+        }
 
         protected SessionStatics SessionStatics { get; private set; }
 
@@ -487,6 +513,7 @@ namespace osu.Game
 
             KeyBindingStore = new RealmKeyBindingStore(realm, keyCombinationProvider);
             KeyBindingStore.Register(globalBindings, RulesetStore.AvailableRulesets);
+            moveStableOnlineUsersKey();
             dependencies.Cache(KeyBindingStore);
 
             dependencies.Cache(globalBindings);

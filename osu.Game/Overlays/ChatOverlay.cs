@@ -188,7 +188,7 @@ namespace osu.Game.Overlays
             };
             updateColours();
 
-            // Reprise: osu!stable's chat in its place (OsuSetting.StableChat, with a legacy skin), or for its online users (Ctrl+F9).
+            // Reprise: osu!stable's chat in its place (OsuSetting.StableChat, with a legacy skin), or for its online users (Ctrl+F8).
             lazerParts = Children.ToArray();
             Add(legacyChat = new Chat.Legacy.LegacyChat
             {
@@ -285,7 +285,7 @@ namespace osu.Game.Overlays
             updateAutoHide();
         }
 
-        /// <summary>osu!stable's online users above its chat (stable's F9, here Ctrl+F9), even with the game's own chat otherwise.</summary>
+        /// <summary>osu!stable's online users above its chat (stable's F9, here Ctrl+F8), even with the game's own chat otherwise.</summary>
         public void ToggleStableOnlineUsers()
         {
             if (State.Value == Visibility.Visible && stable)

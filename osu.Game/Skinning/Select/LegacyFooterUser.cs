@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -171,6 +171,10 @@ namespace osu.Game.Skinning.Select
                     Colour = darken(statusColour),
                 });
 
+                // Under the name and numbers, as stable draws them (on top, at 200 alpha, they greyed the text).
+                ChangeInternalChildDepth(background, 2);
+                ChangeInternalChildDepth(border, 1);
+
                 rankText.Y = 16 * 1.6f;
 
                 AddInternal(statusText = new OsuTextFlowContainer(t => t.Font = StableFont.Like(OsuFont.Default.With(size: 10 * 1.6f)))
@@ -178,6 +182,8 @@ namespace osu.Game.Skinning.Select
                     Position = infoText.Position,
                     Width = 150 * 1.6f,
                     AutoSizeAxes = Axes.Y,
+                    // Its two lines one under the other, as the numbers' (a new line here is a paragraph, half a line apart).
+                    ParagraphSpacing = 0,
                     Alpha = 0,
                 });
             }
@@ -233,13 +239,15 @@ namespace osu.Game.Skinning.Select
             var (colour, status, beatmap) = stableStatus(Presence?.Value);
             statusColour = colour;
 
-            // Stable's "{time} @ {location}\n{status} {beatmap}": the time where they are isn't known here.
+            // Stable's "{time} @ {location}\n{status} {beatmap}", the time theirs (their country's, see CountryTimeZones).
             var user = User;
             string location = user != null && user.CountryCode != CountryCode.Unknown ? user.CountryCode.GetDescription() : string.Empty;
-            string newText = $"{(location.Length > 0 ? $"@ {location}" : string.Empty)}\n{status}{(string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}")}";
-            bool changed = shownStatus != newText;
-            shownStatus = newText;
-            statusText.Text = newText;
+            var time = user != null && location.Length > 0 ? CountryTimeZones.Now(user.CountryCode) : null;
+            string doing = $"{status}{(string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}")}";
+            // (Only what they're doing changing counts, not the clock.)
+            bool changed = shownStatus != doing;
+            shownStatus = doing;
+            statusText.Text = $"{(location.Length > 0 ? $"{(time != null ? time.Value.ToString(@"HH:mm ", CultureInfo.InvariantCulture) : string.Empty)}@ {location}" : string.Empty)}\n{doing}";
 
             background.FadeColour((IsHovered ? lighten(statusColour) : statusColour).Opacity(200 / 255f), 300);
             border?.FadeColour(IsHovered ? Color4.White : darken(statusColour), 300);
@@ -261,6 +269,10 @@ namespace osu.Game.Skinning.Select
                 Statistics.BindValueChanged(_ => updateDisplay(), true);
                 Presence?.BindValueChanged(_ => updatePresence(true));
                 updatePresence(false);
+
+                // Their clock keeps going.
+                if (Extended)
+                    Scheduler.AddDelayed(() => updatePresence(false), 10000, true);
                 return;
             }
 
