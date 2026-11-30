@@ -89,6 +89,27 @@ namespace osu.Game.Overlays.Settings.Rendering.Stable
         {
             base.OnUserChange(value);
             displayValue = value;
+
+            // Stable's pSliderBar: "sliderbar" as it's dragged, higher towards the right (AudioEngine.Click: at most every 50ms).
+            if (PlaySliderSound && sliderSound != null && Time.Current - lastSliderSound >= 50)
+            {
+                lastSliderSound = Time.Current;
+                sliderSound.Frequency.Value = 1 + NormalizedValue * 0.2f;
+                sliderSound.Play();
+            }
+        }
+
+        /// <summary>Whether it plays stable's "sliderbar" as it's changed (gameplay's visual settings; the options have their own).</summary>
+        public bool PlaySliderSound { get; init; }
+
+        private osu.Game.Skinning.SkinnableSound? sliderSound;
+        private double lastSliderSound = double.MinValue;
+
+        [osu.Framework.Allocation.BackgroundDependencyLoader]
+        private void load()
+        {
+            if (PlaySliderSound)
+                AddInternal(sliderSound = new osu.Game.Skinning.SkinnableSound(new osu.Game.Audio.SampleInfo(@"sliderbar")));
         }
 
         public ITooltip<LocalisableString> GetCustomTooltip() => new StableTooltip();

@@ -125,6 +125,7 @@ namespace osu.Game.Screens.Play
                     text("Toggles", 10, new Vector2(padding + col_width, 48), Color4.White),
                     new StableSliderBar<int>(v => $"{v}% dimmed")
                     {
+                        PlaySliderSound = true,
                         Origin = Anchor.CentreLeft,
                         Position = new Vector2(padding, 68) * u,
                         Size = new Vector2((col_width - padding * 2) * u, M.SLIDER_NUB_SIZE),

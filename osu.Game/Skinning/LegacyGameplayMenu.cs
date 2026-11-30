@@ -116,10 +116,12 @@ namespace osu.Game.Skinning
             private readonly Drawable content;
             private readonly SkinnableSound hoverSound;
             private readonly SkinnableSound clickSound;
+            private readonly bool silentClick;
 
             public Button(ISkinSource skin, string name, string text, Color4 colour, Action action)
             {
                 Action = action;
+                silentClick = name == @"retry";
                 Anchor = Anchor.Centre;
                 Origin = Anchor.Centre;
                 AutoSizeAxes = Axes.Both;
@@ -159,7 +161,9 @@ namespace osu.Game.Skinning
                 Children = new Drawable[]
                 {
                     content,
-                    hoverSound = new SkinnableSound(new SampleInfo($"pause-{name}-hover")),
+                    // Stable's: the button's own hover sound, else pause-hover. Retrying plays its sound as the map restarts (stable's
+                    // Player.Retry), not twice.
+                    hoverSound = new SkinnableSound(new SampleInfo($"pause-{name}-hover", @"pause-hover")),
                     clickSound = new SkinnableSound(new SampleInfo($"pause-{name}-click")),
                 };
             }
@@ -179,7 +183,8 @@ namespace osu.Game.Skinning
 
             protected override bool OnClick(ClickEvent e)
             {
-                clickSound.Play();
+                if (!silentClick)
+                    clickSound.Play();
                 return base.OnClick(e);
             }
         }

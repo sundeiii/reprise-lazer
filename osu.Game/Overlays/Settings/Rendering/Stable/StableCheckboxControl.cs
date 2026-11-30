@@ -91,6 +91,22 @@ namespace osu.Game.Overlays.Settings.Rendering.Stable
                 text.AutoSizeAxes = Axes.Both;
         }
 
+        private osu.Game.Skinning.SkinnableSound? checkOn;
+        private osu.Game.Skinning.SkinnableSound? checkOff;
+
+        [osu.Framework.Allocation.BackgroundDependencyLoader]
+        private void load()
+        {
+            if (ToggleOnClick)
+            {
+                AddRangeInternal(new Drawable[]
+                {
+                    checkOn = new osu.Game.Skinning.SkinnableSound(new osu.Game.Audio.SampleInfo(@"check-on")),
+                    checkOff = new osu.Game.Skinning.SkinnableSound(new osu.Game.Audio.SampleInfo(@"check-off")),
+                });
+            }
+        }
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
@@ -111,6 +127,8 @@ namespace osu.Game.Overlays.Settings.Rendering.Stable
                 return false;
 
             current.Value = !current.Value;
+            // Stable's pCheckbox: check-on or check-off.
+            (current.Value ? checkOn : checkOff)?.Play();
             return true;
         }
     }

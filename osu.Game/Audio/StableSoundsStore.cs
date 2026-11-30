@@ -42,11 +42,23 @@ namespace osu.Game.Audio
             ["UI/notification-mention"] = ("match-start.wav", StableSoundGroups.Chat),
             ["Multiplayer/player-joined"] = ("match-join.wav", StableSoundGroups.Chat),
             ["Multiplayer/player-left"] = ("match-leave.wav", StableSoundGroups.Chat),
-            // Song select: opening a beatmap set, picking a difficulty, and starting it (stable's menuhit, which its pause menu's retry is too).
+            // Song select: opening a beatmap set, picking a difficulty, and starting it (stable's menuhit).
             ["SongSelect/select-expand"] = ("select-expand.mp3", StableSoundGroups.SongSelect),
             ["SongSelect/select-difficulty"] = ("select-difficulty.mp3", StableSoundGroups.SongSelect),
             ["SongSelect/confirm-selection"] = ("menuhit.mp3", StableSoundGroups.SongSelect),
-            ["Gameplay/restart"] = ("menuhit.mp3", StableSoundGroups.SongSelect),
+            // Retrying (any way: stable's Player.Retry plays pause-retry-click), and the music while paused.
+            ["Gameplay/restart"] = ("pause-retry-click.mp3", StableSoundGroups.SongSelect),
+            ["Gameplay/pause-loop"] = ("pause-loop.mp3", StableSoundGroups.SongSelect),
+            // Stable's defaults for what only stable's own layouts ask for (no sound of the game's own to replace): its pause menu's
+            // buttons, its checkboxes and slider bars.
+            ["pause-hover"] = ("pause-hover.mp3", StableSoundGroups.StableOnly),
+            ["pause-continue-click"] = ("pause-continue-click.mp3", StableSoundGroups.StableOnly),
+            ["pause-retry-click"] = ("pause-retry-click.mp3", StableSoundGroups.StableOnly),
+            ["pause-back-click"] = ("pause-back-click.mp3", StableSoundGroups.StableOnly),
+            ["pause-loop"] = ("pause-loop.mp3", StableSoundGroups.StableOnly),
+            ["check-on"] = ("check-on.mp3", StableSoundGroups.StableOnly),
+            ["check-off"] = ("check-off.mp3", StableSoundGroups.StableOnly),
+            ["sliderbar"] = ("sliderbar.mp3", StableSoundGroups.StableOnly),
         };
 
         private const string samples_prefix = @"Samples/";
@@ -64,7 +76,7 @@ namespace osu.Game.Audio
             fileFor(name) is string file ? Path.GetFileNameWithoutExtension(file) : null;
 
         private static string? fileFor(string name) =>
-            files.TryGetValue(name, out var sound) && EnabledGroups.HasFlag(sound.Group) ? sound.File : null;
+            files.TryGetValue(name, out var sound) && (sound.Group == StableSoundGroups.StableOnly || EnabledGroups.HasFlag(sound.Group)) ? sound.File : null;
 
         /// <summary>
         /// A sound the game plays (its name, "Keyboard/key-press-1"): the current skin's own when it's a stable skin that has it, as stable
@@ -81,7 +93,7 @@ namespace osu.Game.Audio
         /// <summary>Stable's file for a sample the game asks for ("Samples/Keyboard/key-press-1.wav"), or null to leave it to the game's own.</summary>
         private string? lookup(string name)
         {
-            if (EnabledGroups == StableSoundGroups.None || !name.StartsWith(samples_prefix, System.StringComparison.Ordinal))
+            if (!name.StartsWith(samples_prefix, System.StringComparison.Ordinal))
                 return null;
 
             // Any extension the game tries (wav, mp3, ...).
@@ -115,7 +127,10 @@ namespace osu.Game.Audio
         /// <summary>Chat highlights and private messages, players joining or leaving a multiplayer room.</summary>
         Chat = 1 << 1,
 
-        /// <summary>Song select (a set opening, a difficulty picked, a map started) and retrying.</summary>
+        /// <summary>Song select (a set opening, a difficulty picked, a map started), retrying and the music while paused.</summary>
         SongSelect = 1 << 2,
+
+        /// <summary>Stable's defaults for sounds only stable's own layouts ask for (its pause menu, checkboxes, slider bars): always.</summary>
+        StableOnly = 1 << 3,
     }
 }
