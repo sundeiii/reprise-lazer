@@ -5,6 +5,8 @@ using System;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
+using osu.Framework.Extensions.Color4Extensions;
+using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Lines;
@@ -24,6 +26,10 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
     public partial class RatingDistributionGraph : CompositeDrawable, IHasCustomTooltip<RatingDistributionGraph.RatingDistributionGraphTooltipData>
     {
         private const int y_divisions = 4;
+
+        // Reprise: the server counts players in steps of this much rating (MatchmakingLobby), so a bar is this wide. The gap between the two
+        // nearest steps was taken for it, which with few players made each bar span the whole graph.
+        private const int bucket_size = 25;
         private const int x_max_divisions = 16;
 
         [Resolved]
@@ -234,11 +240,12 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             xRange = (
                 data.Select(d => d.x).DefaultIfEmpty().Min(),
-                data.Select(d => d.x).DefaultIfEmpty().Max(),
-                data.Zip(data.Skip(1), (a, b) => Math.Abs(b.x - a.x)).DefaultIfEmpty().Min()
+                // Up to the end of the last step's bar.
+                data.Select(d => d.x).DefaultIfEmpty().Max() + bucket_size,
+                bucket_size
             );
 
-            xDivisionStep = Math.Max(xRange.step, 50); // avoid division by zero
+            xDivisionStep = 50;
 
             // Keep increasing the division until number of lines is appropriately low
             while ((xRange.max - xRange.min) / xDivisionStep > x_max_divisions)
@@ -263,10 +270,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             int yMax = this.data.Select(d => d.y).DefaultIfEmpty().Max();
 
-            yRange = (
-                0,
-                (int)ceilingWithFactor(yMax, significantOfNumber(yMax))
-            );
+            // Reprise: whole numbers of players at each line (with few players they all read 0): a round step (1, 2 or 5 times a power of ten).
+            yRange = (0, niceStep(Math.Max(1, yMax) / (double)y_divisions) * y_divisions);
 
             updateGraph();
         }
@@ -349,23 +354,26 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 });
             }
 
+            // Reprise: each step's bar a little narrower than the step (gaps between them), rounded at the top, fading towards the bottom.
+            float barWidth = pointOnGraph(xRange.min + bucket_size, 0).X;
+
             foreach (var point in data)
             {
                 barsContainer.Add(new Container
                 {
-                    Origin = Anchor.BottomLeft,
+                    Origin = Anchor.BottomCentre,
                     Anchor = Anchor.BottomLeft,
                     RelativePositionAxes = Axes.X,
                     RelativeSizeAxes = Axes.Both,
-                    X = pointOnGraph(point.x, point.y).X,
+                    X = pointOnGraph(point.x, point.y).X + barWidth / 2,
                     Height = 1 - pointOnGraph(point.x, point.y).Y,
-                    Width = pointOnGraph(xRange.min + xRange.step, 0).X,
-                    Colour = colourProvider.Colour0,
+                    Width = barWidth * 0.8f,
                     Masking = true,
-                    CornerRadius = 2,
+                    CornerRadius = 4,
                     Child = new Box
                     {
-                        RelativeSizeAxes = Axes.Both
+                        RelativeSizeAxes = Axes.Both,
+                        Colour = ColourInfo.GradientVertical(colourProvider.Colour0, colourProvider.Colour0.Opacity(0.35f)),
                     }
                 });
             }
@@ -404,12 +412,15 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             int currentCount = 0;
             int totalCount = data.Sum(d => d.y);
 
+            // Reprise: from 0% at the first step's start, each step's players added at its end (they were added at its start, so the line
+            // began partway up).
             cumulativePath.Points = data.Select(d =>
             {
                 currentCount += d.y;
                 float p = (float)currentCount / totalCount;
-                return new Vector2(pointOnGraph(d.x, 0).X, 1 - p);
-            }).Append(new Vector2(1, 0)).ToArray();
+                return new Vector2(pointOnGraph(d.x + bucket_size, 0).X, 1 - p);
+            }).Prepend(new Vector2(pointOnGraph(data.Select(d => d.x).DefaultIfEmpty(xRange.min).First(), 0).X, 1))
+              .Append(new Vector2(1, 0)).ToArray();
         });
 
         private Vector2 pointOnGraph(int x, int y)
@@ -419,10 +430,20 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             return new Vector2(xPos, yPos);
         }
 
-        private static double significantOfNumber(double value)
+        // The smallest of 1, 2 and 5 times a power of ten that's at least the value.
+        private static int niceStep(double value)
         {
-            return Math.Pow(10, Math.Floor(Math.Log10(value)));
+            double power = Math.Pow(10, Math.Floor(Math.Log10(Math.Max(1, value))));
+
+            foreach (double multiple in new[] { 1, 2, 5, 10 })
+            {
+                if (multiple * power >= value)
+                    return Math.Max(1, (int)(multiple * power));
+            }
+
+            return (int)(10 * power);
         }
+
 
         private static double floorWithFactor(double value, double factor)
         {
