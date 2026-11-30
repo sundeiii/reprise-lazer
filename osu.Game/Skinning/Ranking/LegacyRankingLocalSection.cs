@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -71,6 +71,8 @@ namespace osu.Game.Skinning.Ranking
                         {
                             new Box { RelativeSizeAxes = Axes.Both, Colour = band_colour },
                             new Box { RelativeSizeAxes = Axes.X, Height = 52, Colour = new Color4(255, 210, 0, 50) },
+                            // Darker below the strip (stable's: the strip about 1.6 times as bright).
+                            new Box { RelativeSizeAxes = Axes.X, Y = 52, Height = HEIGHT - 52, Colour = new Color4(0, 0, 0, 90) },
                         }
                     }),
                 LegacyRankingScreen.CreateSectionTitle("LOCAL").With(t => t.Alpha = decorated ? 1 : 0),
@@ -121,6 +123,7 @@ namespace osu.Game.Skinning.Ranking
                     User = score.User,
                     Ruleset = score.Ruleset,
                     Statistics = cardStatistics,
+                    ShowChanges = true,
                     Position = new Vector2(213, 100),
                 }),
                 new FillFlowContainer
@@ -151,7 +154,24 @@ namespace osu.Game.Skinning.Ranking
             details.CurrentStatistics.BindValueChanged(_ => showLatest(), true);
         }
 
-        private void showLatest() => cardStatistics.Value = details.StatisticsUpdate.Value?.After ?? details.CurrentStatistics.Value;
+        private bool changeShown;
+
+        // Stable's: the panel shows the player as they were, then their new numbers once the server sends them (its rank, score and accuracy
+        // changes showing off it then).
+        private void showLatest()
+        {
+            var update = details.StatisticsUpdate.Value;
+
+            if (update?.Before == null || update.After == null || changeShown)
+            {
+                cardStatistics.Value = update?.After ?? details.CurrentStatistics.Value;
+                return;
+            }
+
+            changeShown = true;
+            cardStatistics.Value = update.Before;
+            Scheduler.AddDelayed(() => cardStatistics.Value = update.After, 500);
+        }
 
         /// <summary>
         /// An option with a round box: clicking does its action; the box is filled while its state is on.

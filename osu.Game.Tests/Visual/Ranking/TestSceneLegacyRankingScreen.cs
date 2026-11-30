@@ -18,6 +18,7 @@ using osu.Game.Scoring;
 using osu.Game.Skinning;
 using osu.Game.Screens.RankingV2.Legacy;
 using osu.Game.Skinning.Ranking;
+using osu.Game.Skinning.Select;
 using osu.Game.Users;
 
 namespace osu.Game.Tests.Visual.Ranking
@@ -38,6 +39,8 @@ namespace osu.Game.Tests.Visual.Ranking
         [SetUpSteps]
         public void SetUpSteps()
         {
+            // In stable's font, as the game shows it with osu!stable fonts on.
+            AddStep("stable fonts", () => StableFont.Enabled = true);
             AddStep("load screen", () =>
             {
                 var score = TestSceneLegacyRankingPanel.CreateScore();
@@ -288,7 +291,34 @@ namespace osu.Game.Tests.Visual.Ranking
             AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
             AddAssert("worse combo greyed, with the best", () => onlineTexts().Contains("332x") && onlineTexts().Contains("your best: 334x"));
             AddAssert("overall accuracy down, with its change", () => onlineTexts().Contains("(-" + 0.02.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "%)"));
-            AddAssert("pp up too little to show: -", () => !onlineTexts().Any(t => t.StartsWith("(+0pp", StringComparison.Ordinal)));
+            AddAssert("pp up by less than one: (+0pp), as stable's", () => onlineTexts().Contains("(+0pp)"));
+
+            // Stable's player panel: the changes off it once the new numbers come (the rank's, the ranked score's, the accuracy's).
+            AddUntilStep("rank, score and accuracy changes off the panel", () =>
+            {
+                var texts = this.ChildrenOfType<LegacyFooterUser>().SelectMany(p => p.ChildrenOfType<Graphics.Sprites.OsuSpriteText>()).Select(t => t.Text.ToString()).ToArray();
+                return texts.Contains("+82") && texts.Contains("+95,232") && texts.Contains("-0.02%");
+            });
+        }
+
+        // Stable's first play on a map: the beatmap row blue, "new!" under each number (total score "-").
+        [Test]
+        public void TestFirstPlay()
+        {
+            AddStep("load screen: no best before", () =>
+            {
+                var score = TestSceneLegacyRankingPanel.CreateScore();
+                score.Position = 103_216;
+
+                Child = TestSceneLegacyRankingPanel.CreateScreen(score, skins.DefaultClassicSkin, skins.DefaultClassicSkin, details: new LegacyRankingDetails
+                {
+                    Performance = new Bindable<double?>(118),
+                });
+            });
+
+            AddStep("show second page", () => screen.ShowSecondPage());
+            AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
+            AddAssert("new! under the place, accuracy, combo, score and pp", () => onlineTexts().Count(t => t == "new!") == 5);
         }
 
         private string[] onlineTexts() =>this.ChildrenOfType<LegacyRankingOnlineSection>().Single()
@@ -428,5 +458,11 @@ namespace osu.Game.Tests.Visual.Ranking
 
         private void clickOption(string text) =>
             this.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Single(t => t.Text == text).Parent!.TriggerClick();
+    
+        protected override void Dispose(bool isDisposing)
+        {
+            StableFont.Enabled = false;
+            base.Dispose(isDisposing);
+        }
     }
 }

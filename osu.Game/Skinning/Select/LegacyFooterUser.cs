@@ -71,6 +71,12 @@ namespace osu.Game.Skinning.Select
         /// <summary>What the player's doing (the user list's colour and status line).</summary>
         public IBindable<UserPresence?>? Presence { get; init; }
 
+        /// <summary>
+        /// Reprise: when <see cref="Statistics"/> change to the player's new ones, show what changed as stable's panel does (User.UpdateStats):
+        /// the ranked score's and accuracy's changes sliding off the numbers and fading, the rank's change rising off it.
+        /// </summary>
+        public bool ShowChanges { get; init; }
+
         private Sprite? border;
         private OsuTextFlowContainer? statusText;
         private Color4 statusColour = new Color4(10, 29, 75, 255);
@@ -266,7 +272,13 @@ namespace osu.Game.Skinning.Select
 
             if (Statistics != null)
             {
-                Statistics.BindValueChanged(_ => updateDisplay(), true);
+                Statistics.BindValueChanged(e =>
+                {
+                    if (ShowChanges && e.OldValue != null && e.NewValue != null)
+                        showChanges(e.OldValue, e.NewValue);
+
+                    updateDisplay();
+                }, true);
                 Presence?.BindValueChanged(_ => updatePresence(true));
                 updatePresence(false);
 
@@ -293,6 +305,66 @@ namespace osu.Game.Skinning.Select
         {
             if (currentRuleset.ShortName == statistics.Ruleset.ShortName)
                 updateDisplay();
+        }
+
+        // Stable's (User.UpdateStats): the ranked score's change (yellow-green, "0,0") and the accuracy's (yellow-green or orange-red, a line
+        // under) from the middle of the numbers to just past their right over a second, fading over six; the rank's change ("+82", white,
+        // large) at the rank, rising 19 over a second and fading over four.
+        private void showChanges(Users.UserStatistics before, Users.UserStatistics after)
+        {
+            // Stable draws these 55 of its units above the panel's own numbers (as all its screenshots show: the rank's change up by the
+            // top bar, the others over the band's title).
+            const float above = 55 * 1.6f;
+            var numbers = new Vector2(infoText.X + infoText.DrawWidth / 2, infoText.Y - above);
+            var pastNumbers = new Vector2(infoText.X + infoText.DrawWidth + 2 * 1.6f, infoText.Y - above);
+
+            if (after.RankedScore != before.RankedScore)
+            {
+                long change = after.RankedScore - before.RankedScore;
+                slideOff((change > 0 ? "+" : string.Empty) + change.ToString(@"0,0", CultureInfo.InvariantCulture), new Color4(154, 205, 50, 255), 0);
+            }
+
+            double accuracyChange = Math.Round(after.Accuracy - before.Accuracy, 2);
+
+            if (after.Accuracy != before.Accuracy)
+                // A line under the score's.
+                slideOff((accuracyChange > 0 ? "+" : string.Empty) + accuracyChange.ToString(@"N2", CultureInfo.InvariantCulture) + "%",
+                    accuracyChange > 0 ? new Color4(154, 205, 50, 255) : new Color4(255, 69, 0, 255), 10 * 1.6f);
+
+            if (after.GlobalRank is int rankAfter && before.GlobalRank is int rankBefore && rankAfter != rankBefore)
+            {
+                int gained = rankBefore - rankAfter;
+
+                var rank = new OsuSpriteText
+                {
+                    Text = (gained > 0 ? "+" : string.Empty) + gained.ToString(CultureInfo.InvariantCulture),
+                    Font = StableFont.Like(OsuFont.Default.With(size: 30 * 1.6f)),
+                    Origin = Anchor.TopRight,
+                    Position = rankText.Position - new Vector2(0, above),
+                    BypassAutoSizeAxes = Axes.Both,
+                };
+
+                AddInternal(rank);
+                rank.MoveToOffset(new Vector2(0, -19 * 1.6f), 1000, Easing.Out);
+                rank.FadeOut(4000).Expire();
+            }
+
+            void slideOff(string text, Color4 colour, float line)
+            {
+                var popup = new OsuSpriteText
+                {
+                    Font = StableFont.Like(OsuFont.Default.With(size: 10 * 1.6f)),
+                    Shadow = true,
+                    Position = numbers + new Vector2(0, line),
+                    Colour = colour,
+                    Text = text,
+                    BypassAutoSizeAxes = Axes.Both,
+                };
+
+                AddInternal(popup);
+                popup.MoveTo(pastNumbers + new Vector2(0, line), 1000, Easing.Out);
+                popup.FadeOut(6000).Expire();
+            }
         }
 
         private void updateDisplay()
