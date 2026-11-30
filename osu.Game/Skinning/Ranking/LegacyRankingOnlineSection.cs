@@ -44,7 +44,15 @@ namespace osu.Game.Skinning.Ranking
         private static readonly Color4 band_colour = new Color4(255, 0, 170, 70);
         private static readonly Color4 label_colour = new Color4(255, 190, 40, 255);
         private static readonly Color4 dark_cell = new Color4(30, 30, 30, 200);
-        private static readonly Color4 better_cell = new Color4(100, 150, 20, 230);
+
+        // Stable's (its ranking screen's): green where it went up, red where an overall number went down.
+        private static readonly Color4 better_cell = new Color4(103, 157, 17, 255);
+        private static readonly Color4 worse_cell = new Color4(203, 35, 18, 255);
+
+        // Stable's sizes (measured at 1080p): the numbers and their change alike, the labels a little larger, "your best" small.
+        private const float value_size = 18;
+        private const float label_size = 18;
+        private const float best_size = 12;
 
         // Columns: left edge and width, measured against stable at 1920x1080 (the layout centred: 171 in).
         private static readonly (float X, float Width) label_column = (5, 158);
@@ -169,7 +177,7 @@ namespace osu.Game.Skinning.Ranking
 
             cells.Children = beatmapRow(row_y).Concat(new[]
             {
-                cell(label_column, second, dark_cell, "Overall Ranking", null, label_colour, 16).With(c => c.Alpha = decorated ? 1 : 0),
+                cell(label_column, second, dark_cell, "Overall Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0),
                 // A rank goes up as its number goes down.
                 compare(overall_column, second, after?.GlobalRank, before?.GlobalRank, r => $"#{r.ToString(@"#,0", culture)}", d => signed(-d, @"#,0", "#"), lowerIsBetter: true),
                 compare(accuracy_column, second, after?.Accuracy, before?.Accuracy, a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%"),
@@ -191,23 +199,27 @@ namespace osu.Game.Skinning.Ranking
 
             int? position = score.Position ?? details.UserBestPosition.Value;
 
-            yield return cell(label_column, y, dark_cell, "Beatmap Ranking", null, label_colour, 16).With(c => c.Alpha = decorated ? 1 : 0);
+            yield return cell(label_column, y, dark_cell, "Beatmap Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0);
             yield return cell(overall_column, y, position != null && (previous == null || score.Position != null) ? better_cell : dark_cell,
                 position is int p ? $"#{p.ToString(@"#,0", culture)}" : "-", null);
             yield return compare(accuracy_column, y, score.Accuracy * 100, previous?.Accuracy * 100, a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%",
-                newIsBetter: previous == null);
+                newIsBetter: previous == null, worseShowsBest: true);
             yield return compare(max_combo_column, y, score.MaxCombo, previous?.MaxCombo, c => $"{c.ToString(@"#,0", culture)}x", d => signed(d, @"#,0") + "x",
-                newIsBetter: previous == null);
+                newIsBetter: previous == null, worseShowsBest: true);
             yield return compare(ranked_score_column, y, score.GetDisplayScore(mode), previous?.GetDisplayScore(mode), v => v.ToString(@"#,0", culture), d => signed(d, @"#,0"),
-                newIsBetter: previous == null);
+                newIsBetter: previous == null, worseShowsBest: true);
             yield return cell(total_score_column, y, dark_cell, "-", null);
             yield return compare(performance_column, y, details.Performance.Value, previous?.PP, pp => $"{pp.ToString(@"#,0", culture)}pp", d => signed(d, @"#,0") + "pp",
-                newIsBetter: previous == null);
+                newIsBetter: previous == null, worseShowsBest: true);
         }
 
-        // A value with how much it changed under it (green when it went up, or down for ranks).
+        /// <summary>
+        /// A value with how much it changed under it, as stable's: green when it went up (or down, for ranks). When it went down: on the
+        /// overall row red, with the change; on the beatmap row (<paramref name="worseShowsBest"/>) greyed, with the player's best under it.
+        /// A change too small to show is no change ("-").
+        /// </summary>
         private static Drawable compare<T>((float X, float Width) column, float y, T? now, T? before, Func<T, string> format, Func<double, string> change,
-                                           bool lowerIsBetter = false, bool newIsBetter = false)
+                                           bool lowerIsBetter = false, bool newIsBetter = false, bool worseShowsBest = false)
             where T : struct, IConvertible
         {
             if (now is not T value)
@@ -216,10 +228,24 @@ namespace osu.Game.Skinning.Ranking
             double current = value.ToDouble(CultureInfo.InvariantCulture);
             double? previous = before?.ToDouble(CultureInfo.InvariantCulture);
             double difference = previous is double b ? current - b : 0;
-            bool better = previous == null ? newIsBetter : lowerIsBetter ? difference < 0 : difference > 0;
 
-            return cell(column, y, better ? better_cell : dark_cell, format(value),
-                previous != null && difference != 0 ? $"({change(difference)})" : previous == null && !newIsBetter ? "-" : null);
+            if (previous == null)
+                return cell(column, y, newIsBetter ? better_cell : dark_cell, format(value), newIsBetter ? null : "-");
+
+            string changeText = change(difference);
+
+            // "-0.00%": nothing that shows.
+            if (difference == 0 || !changeText.Any(c => c is >= '1' and <= '9'))
+                return cell(column, y, dark_cell, format(value), "-");
+
+            bool better = lowerIsBetter ? difference < 0 : difference > 0;
+
+            if (better)
+                return cell(column, y, better_cell, format(value), $"({changeText})");
+
+            return worseShowsBest
+                ? cell(column, y, dark_cell, format(value), null, valueColour: new Color4(255, 255, 255, 100), best: $"your best: {format(before!.Value)}")
+                : cell(column, y, worse_cell, format(value), $"({changeText})");
         }
 
         private static Drawable header(string text, (float X, float Width) column) => new OsuSpriteText
@@ -231,8 +257,8 @@ namespace osu.Game.Skinning.Ranking
             Font = StableFont.Like(OsuFont.GetFont(size: 14, weight: FontWeight.Bold)),
         };
 
-        private static Drawable cell((float X, float Width) column, float y, Color4 background, string value, string? change, Color4? textColour = null, float size = 15,
-                                     float? backingWidth = null) => new Container
+        private static Drawable cell((float X, float Width) column, float y, Color4 background, string value, string? change, Color4? textColour = null,
+                                     float size = value_size, bool bold = false, float? backingWidth = null, Color4? valueColour = null, string? best = null) => new Container
         {
             Position = new Vector2(column.X, y),
             Size = new Vector2(column.Width, row_height),
@@ -244,12 +270,13 @@ namespace osu.Game.Skinning.Ranking
                     Width = backingWidth ?? 1,
                     Colour = background,
                 },
-                // From the top, as stable's (one line stays at the top, not in the middle).
+                // From the top, as stable's (one line stays at the top, not in the middle), its lines close together.
                 new FillFlowContainer
                 {
                     Anchor = Anchor.TopCentre,
                     Origin = Anchor.TopCentre,
-                    Y = 1,
+                    Y = -3,
+                    Spacing = new Vector2(0, -2),
                     AutoSizeAxes = Axes.Both,
                     Direction = FillDirection.Vertical,
                     Children = new Drawable[]
@@ -259,17 +286,27 @@ namespace osu.Game.Skinning.Ranking
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
                             Text = value,
-                            // Bold only for the large ones (the label and the map rank).
-                            Font = StableFont.Like(OsuFont.GetFont(size: size, weight: size > 15 ? FontWeight.Bold : FontWeight.Regular)),
-                            Colour = textColour ?? Color4.White,
+                            Font = StableFont.Like(OsuFont.GetFont(size: size, weight: bold ? FontWeight.Bold : FontWeight.Regular)),
+                            Colour = valueColour ?? textColour ?? Color4.White,
                         },
                         new OsuSpriteText
                         {
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
                             Text = change ?? string.Empty,
-                            Font = StableFont.Like(OsuFont.GetFont(size: 14)),
+                            Font = StableFont.Like(OsuFont.GetFont(size: value_size)),
                             Alpha = change == null ? 0 : 1,
+                        },
+                        // Stable's for a play worse than the player's best: "your best: ..." small, under the greyed value.
+                        new OsuSpriteText
+                        {
+                            Anchor = Anchor.TopCentre,
+                            Origin = Anchor.TopCentre,
+                            Margin = new MarginPadding { Top = 3 },
+                            Text = best ?? string.Empty,
+                            Font = StableFont.Like(OsuFont.GetFont(size: best_size)),
+                            Colour = new Color4(255, 255, 255, 180),
+                            Alpha = best == null ? 0 : 1,
                         },
                     }
                 },

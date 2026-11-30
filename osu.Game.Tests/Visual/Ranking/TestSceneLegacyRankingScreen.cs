@@ -262,7 +262,36 @@ namespace osu.Game.Tests.Visual.Ranking
             static string format(double value, string f) => value.ToString(f, System.Globalization.CultureInfo.CurrentCulture);
         }
 
-        private string[] onlineTexts() => this.ChildrenOfType<LegacyRankingOnlineSection>().Single()
+        // Modern stable's for a play worse than the best: on the beatmap row greyed with "your best: ..." under it; an overall number that
+        // went down red with its change; a change too small to show is "-".
+        [Test]
+        public void TestWorsePlay()
+        {
+            AddStep("load screen: worse than the best, overall accuracy down", () =>
+            {
+                var score = TestSceneLegacyRankingPanel.CreateScore();
+                score.Accuracy = 0.9376;
+                score.MaxCombo = 332;
+
+                var before = new UserStatistics { GlobalRank = 115_942, Accuracy = 96.27, RankedScore = 11_635_564_768, TotalScore = 51_120_599_840, PP = 4795 };
+                var after = new UserStatistics { GlobalRank = 115_860, Accuracy = 96.25, RankedScore = 11_635_660_000, TotalScore = 51_124_020_000, PP = 4795.2m };
+
+                Child = TestSceneLegacyRankingPanel.CreateScreen(score, skins.DefaultClassicSkin, skins.DefaultClassicSkin, details: new LegacyRankingDetails
+                {
+                    PreviousBest = new Bindable<SoloScoreInfo?>(new SoloScoreInfo { Accuracy = 0.91, MaxCombo = 334, TotalScore = 100, PP = 178 }),
+                    Performance = new Bindable<double?>(205),
+                    StatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>(new ScoreBasedUserStatisticsUpdate(score, before, after)),
+                });
+            });
+
+            AddStep("show second page", () => screen.ShowSecondPage());
+            AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
+            AddAssert("worse combo greyed, with the best", () => onlineTexts().Contains("332x") && onlineTexts().Contains("your best: 334x"));
+            AddAssert("overall accuracy down, with its change", () => onlineTexts().Contains("(-" + 0.02.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "%)"));
+            AddAssert("pp up too little to show: -", () => !onlineTexts().Any(t => t.StartsWith("(+0pp", StringComparison.Ordinal)));
+        }
+
+        private string[] onlineTexts() =>this.ChildrenOfType<LegacyRankingOnlineSection>().Single()
                                               .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray();
 
         [Test]
