@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 #nullable disable
@@ -318,8 +318,10 @@ namespace osu.Game.Screens.Play
             {
                 stableMapStart = true;
                 var frameworkConfig = game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>();
-                GameplayClockContainer.Add(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, 0,
-                    LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer, dimmed: true));
+                // Put over the storyboard (and the map's video) in the underlay below: added here, it was under them, a map with a video
+                // hid it entirely.
+                stableMetadataLayer = new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, 0,
+                    LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer, dimmed: true);
                 AddInternal(new LegacyMapStart(false, RestartCount, string.Empty, null));
             }
 
@@ -494,6 +496,8 @@ namespace osu.Game.Screens.Play
 
         protected virtual GameplayClockContainer CreateGameplayClockContainer(WorkingBeatmap beatmap, double gameplayStart) => new MasterGameplayClockContainer(beatmap, gameplayStart);
 
+        private LegacyMapStart? stableMetadataLayer;
+
         private Drawable createUnderlayComponents(WorkingBeatmap working)
         {
             var container = new Container
@@ -505,6 +509,9 @@ namespace osu.Game.Screens.Play
                     {
                         RelativeSizeAxes = Axes.Both
                     },
+                    // Reprise: osu!stable's metadata layer (the map's title, the epilepsy warning), as stable draws it: over the storyboard and
+                    // video, under the hit objects.
+                    stableMetadataLayer ?? Empty(),
                     letterboxOverlay = new LetterboxOverlay
                     {
                         BreakTracker = breakTracker,
