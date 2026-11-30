@@ -7,6 +7,7 @@ using System.Linq;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Legacy;
 using osu.Game.Rulesets.Objects.Types;
 using osu.Game.Rulesets.Osu.Mods;
@@ -29,7 +30,6 @@ namespace osu.Game.Rulesets.Osu.Scoring
     public class OsuStableScoring
     {
         private long v1Score;
-        private long v1ComboBonus;
         private double v2ComboPortion;
         private double v2BonusPortion;
         private double basicValue;
@@ -39,6 +39,14 @@ namespace osu.Game.Rulesets.Osu.Scoring
         private int maximumBasicJudged;
 
         private int difficultyMultiplier = 1;
+
+        // Stable's ScoreV1 multiplier for a hit's combo bonus: the difficulty multiplier times the mods' (ModManager.ScoreMultiplier).
+        private double v1Multiplier = 1;
+        private IReadOnlyList<Mod>? v1Mods;
+
+        // Each slider's parts (head, ticks, repeats, end) and how many of them were hit: stable judges a slider by those.
+        private readonly Dictionary<HitObject, Slider> sliderOfPart = new Dictionary<HitObject, Slider>();
+        private readonly Dictionary<Slider, (int Hit, int Judged)> sliderParts = new Dictionary<Slider, (int, int)>();
 
         /// <summary>Stable's difficulty multiplier ("peppy stars") of the map, from its own settings, objects and drain time.</summary>
         public void ApplyBeatmap(IBeatmap beatmap)
@@ -53,11 +61,22 @@ namespace osu.Game.Rulesets.Osu.Scoring
             }
 
             difficultyMultiplier = LegacyRulesetExtensions.CalculateDifficultyPeppyStars(beatmap.BeatmapInfo.Difficulty, objectCount, drainLength);
+            v1Mods = null;
+
+            sliderOfPart.Clear();
+
+            foreach (var slider in beatmap.HitObjects.OfType<Slider>())
+            {
+                foreach (var part in slider.NestedHitObjects)
+                    sliderOfPart[part] = slider;
+            }
         }
 
-        public void Apply(JudgementResult result) => change(result, 1);
+        /// <param name="result">The judgement.</param>
+        /// <param name="mods">The play's mods: stable's combo bonus has their multiplier in it, hit by hit.</param>
+        public void Apply(JudgementResult result, IReadOnlyList<Mod> mods) => change(result, 1, mods);
 
-        public void Revert(JudgementResult result) => change(result, -1);
+        public void Revert(JudgementResult result, IReadOnlyList<Mod> mods) => change(result, -1, mods);
 
         /// <summary>Zeroes the play; with <paramref name="storeMaximum"/>, what was played (an autoplay run) is the maximum first.</summary>
         public void Reset(bool storeMaximum)
@@ -69,16 +88,16 @@ namespace osu.Game.Rulesets.Osu.Scoring
             }
 
             v1Score = 0;
-            v1ComboBonus = 0;
             pendingSliderJudgement = -1;
             sliderJudgementAtTail.Clear();
+            sliderParts.Clear();
             v2ComboPortion = 0;
             v2BonusPortion = 0;
             basicValue = 0;
             basicJudged = 0;
         }
 
-        public long ScoreV1(IReadOnlyList<Mod> mods) => v1Score + (long)(v1ComboBonus * ModMultiplier(mods, false));
+        public long ScoreV1() => v1Score;
 
         public long ScoreV2(IReadOnlyList<Mod> mods)
         {
@@ -138,14 +157,27 @@ namespace osu.Game.Rulesets.Osu.Scoring
             return multiplier;
         }
 
-        // lazer's sliders judge their accuracy at the head; stable counts it at the slider's end, with the combo there:
-        // the head's judgement waits for the tail (what each tail added is kept, for rewinding).
+        // lazer's sliders judge their accuracy at the head; stable judges a slider at its end, with the combo there: by how many
+        // of its parts were hit for ScoreV1 (all a 300, half a 100, any a 50, as stable's SliderOsu), by the head's timing for
+        // ScoreV2's accuracy (what each tail added is kept, for rewinding).
         private int pendingSliderJudgement = -1;
-        private readonly Dictionary<JudgementResult, int> sliderJudgementAtTail = new Dictionary<JudgementResult, int>();
+        private readonly Dictionary<JudgementResult, (int V1, int V2)> sliderJudgementAtTail = new Dictionary<JudgementResult, (int, int)>();
 
-        private void change(JudgementResult result, int sign)
+        private void change(JudgementResult result, int sign, IReadOnlyList<Mod> mods)
         {
+            if (!ReferenceEquals(v1Mods, mods))
+            {
+                v1Mods = mods;
+                v1Multiplier = difficultyMultiplier * ModMultiplier(mods, false);
+            }
+
             var hit = Hit.Of(result);
+
+            if (sliderOfPart.TryGetValue(result.HitObject, out var ofSlider))
+            {
+                var parts = sliderParts.GetValueOrDefault(ofSlider);
+                sliderParts[ofSlider] = (parts.Hit + (result.IsHit ? sign : 0), parts.Judged + sign);
+            }
 
             if (hit.Bonus)
             {
@@ -157,7 +189,7 @@ namespace osu.Game.Rulesets.Osu.Scoring
             v1Score += sign * hit.V1Value;
 
             if (hit.ComboMultiplier)
-                v1ComboBonus += sign * comboBonus(result.ComboAtJudgement, hit.V1Value);
+                v1Score += sign * comboBonus(result.ComboAtJudgement, hit.V1Value);
 
             if (hit.V2Value > 0)
                 v2ComboPortion += sign * hit.V2Value * (1 + result.ComboAfterJudgement / 10.0);
@@ -173,28 +205,36 @@ namespace osu.Game.Rulesets.Osu.Scoring
 
             if (result.HitObject is SliderTailCircle)
             {
-                int judgement;
+                (int V1, int V2) judgement;
 
                 if (sign > 0)
                 {
-                    judgement = pendingSliderJudgement;
+                    int head = pendingSliderJudgement;
                     pendingSliderJudgement = -1;
-                    if (judgement < 0)
+                    if (head < 0)
                         return;
 
+                    var parts = ofSlider != null ? sliderParts.GetValueOrDefault(ofSlider) : default;
+                    int byParts = parts.Judged == 0 ? head
+                        : parts.Hit == parts.Judged ? 300
+                        : parts.Hit * 2 >= parts.Judged ? 100
+                        : parts.Hit > 0 ? 50
+                        : 0;
+
+                    judgement = (byParts, head);
                     sliderJudgementAtTail[result] = judgement;
                 }
                 else if (!sliderJudgementAtTail.Remove(result, out judgement))
                     return;
 
                 // The slider's own judgement: its value, the combo bonus at its end (no combo of its own).
-                v1Score += sign * judgement;
-                v1ComboBonus += sign * comboBonus(result.ComboAfterJudgement, judgement);
-                v2ComboPortion += sign * judgement * (1 + result.ComboAfterJudgement / 10.0);
+                v1Score += sign * (judgement.V1 + comboBonus(result.ComboAfterJudgement, judgement.V1));
+                v2ComboPortion += sign * judgement.V2 * (1 + result.ComboAfterJudgement / 10.0);
             }
         }
 
-        private long comboBonus(int combo, int value) => (long)Math.Max(0, combo - 1) * (value / 25) * difficultyMultiplier;
+        // Stable's (Ruleset.IncreaseScoreHit): (int)(max(0, combo - 1) * (value / 25 * difficulty * mods)), rounded down hit by hit.
+        private long comboBonus(int combo, int value) => (long)(Math.Max(0, combo - 1) * (value / 25 * v1Multiplier));
 
         /// <summary>One judgement as stable scores it.</summary>
         private readonly record struct Hit(int V1Value, int V2Value, bool ComboMultiplier, bool Bonus, bool Basic, int AccuracyValue)

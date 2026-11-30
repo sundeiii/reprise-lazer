@@ -70,6 +70,67 @@ namespace osu.Game.Rulesets.Osu.Tests
         }
 
         [Test]
+        public void AnSS_IsStablesScoreV1ToThePoint()
+        {
+            var (processor, playable, working) = play();
+            var attributes = new OsuLegacyScoreSimulator().Simulate(working, playable);
+
+            Assert.That(processor.GetDisplayScore(ScoringMode.ScoreV1), Is.EqualTo(attributes.AccuracyScore + attributes.ComboScore + attributes.BonusScore));
+        }
+
+        [Test]
+        public void ASliderFollowedThrough_IsA300InScoreV1_HoweverEarlyItsHead()
+        {
+            // Stable judges a slider by how many of its parts were hit, not by its head's timing.
+            var (perfect, _, _) = play();
+            var (earlyHeads, _, _) = play((obj, r) => obj is SliderHeadCircle ? HitResult.Ok : r.Judgement.MaxResult);
+
+            Assert.That(earlyHeads.GetDisplayScore(ScoringMode.ScoreV1), Is.EqualTo(perfect.GetDisplayScore(ScoringMode.ScoreV1)));
+            Assert.That(earlyHeads.GetDisplayScore(ScoringMode.ScoreV2), Is.LessThan(perfect.GetDisplayScore(ScoringMode.ScoreV2)));
+        }
+
+        [Test]
+        public void ASliderWithAPartMissed_IsLessThanA300InScoreV1()
+        {
+            var (perfect, _, _) = play();
+            // Its end missed: no combo broken (lazer's tail doesn't break it, nor does stable's), only the slider's judgement.
+            var (missedEnds, _, _) = play((obj, r) => obj is SliderTailCircle ? r.Judgement.MinResult : r.Judgement.MaxResult);
+
+            Assert.That(missedEnds.GetDisplayScore(ScoringMode.ScoreV1), Is.LessThan(perfect.GetDisplayScore(ScoringMode.ScoreV1)));
+        }
+
+        [Test]
+        public void Rewinding_TakesItAllBack()
+        {
+            var ruleset = new OsuRuleset();
+            var beatmap = new TestBeatmap(ruleset.RulesetInfo);
+            beatmap.HitObjects.RemoveAll(h => h is IHasDuration && h is not IHasPath);
+            var playable = new TestWorkingBeatmap(beatmap).GetPlayableBeatmap(ruleset.RulesetInfo, Array.Empty<Mod>());
+
+            var processor = new OsuScoreProcessor();
+            processor.ApplyBeatmap(playable);
+
+            var results = new List<JudgementResult>();
+
+            foreach (var obj in playable.HitObjects.SelectMany(o => o.NestedHitObjects.Append(o)))
+            {
+                var result = new OsuJudgementResult(obj, obj.CreateJudgement());
+                // Missed ticks and early heads: sliders that aren't 300s.
+                result.Type = obj is SliderTick || obj is SliderHeadCircle ? result.Judgement.MinResult : result.Judgement.MaxResult;
+                processor.ApplyResult(result);
+                results.Add(result);
+            }
+
+            Assert.That(processor.GetDisplayScore(ScoringMode.ScoreV1), Is.GreaterThan(0));
+
+            for (int i = results.Count - 1; i >= 0; i--)
+                processor.RevertResult(results[i]);
+
+            Assert.That(processor.GetDisplayScore(ScoringMode.ScoreV1), Is.Zero);
+            Assert.That(processor.GetDisplayScore(ScoringMode.ScoreV2), Is.Zero);
+        }
+
+        [Test]
         public void AMiss_CostsMoreInTheMiddle()
         {
             var circles = play().Playable.HitObjects.OfType<HitCircle>().Select(c => c.StartTime).ToList();

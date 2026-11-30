@@ -30,13 +30,13 @@ namespace osu.Game.Rulesets.Osu.Scoring
         {
             base.ApplyScoreChange(result);
             if (!result.FailedAtJudgement || ApplyNewJudgementsWhenFailed)
-                stable.Apply(result);
+                stable.Apply(result, Mods.Value);
         }
 
         protected override void RemoveScoreChange(JudgementResult result)
         {
             base.RemoveScoreChange(result);
-            stable.Revert(result);
+            stable.Revert(result, Mods.Value);
         }
 
         protected override void Reset(bool storeResults)
@@ -47,7 +47,7 @@ namespace osu.Game.Rulesets.Osu.Scoring
 
         public override long? GetStableScore(ScoringMode mode) => mode switch
         {
-            ScoringMode.ScoreV1 => stable.ScoreV1(Mods.Value),
+            ScoringMode.ScoreV1 => stable.ScoreV1(),
             ScoringMode.ScoreV2 => stable.ScoreV2(Mods.Value),
             _ => null,
         };
@@ -55,7 +55,7 @@ namespace osu.Game.Rulesets.Osu.Scoring
         public override void PopulateScore(ScoreInfo score)
         {
             base.PopulateScore(score);
-            score.StableScoreV1 = stable.ScoreV1(Mods.Value);
+            score.StableScoreV1 = stable.ScoreV1();
             score.StableScoreV2 = stable.ScoreV2(Mods.Value);
         }
 
