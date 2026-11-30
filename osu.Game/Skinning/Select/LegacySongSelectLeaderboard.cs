@@ -182,12 +182,12 @@ namespace osu.Game.Skinning.Select
 
             InternalChildren = new Drawable[]
             {
-                // Stable's: the selected mods written out, faint, low on the left (60,397 in its 640x480), under the scores: its 30pt bold
-                // text at half white, with its dark border round the letters. (Regular at this size is Aller Light, far thinner than stable's.)
+                // Stable's: the selected mods written out, faint, low on the left (60,397 in its 640x480), under the scores: its 30pt regular
+                // text (not bold) at half white, with its dark border round the letters.
                 selectedModsText = new OsuSpriteText
                 {
                     Position = new Vector2(60, 397) * 1.6f,
-                    Font = StableFont.Like(OsuFont.GetFont(size: 48, weight: FontWeight.Bold)),
+                    Font = StableFont.Like(OsuFont.GetFont(size: 48, weight: FontWeight.Regular)),
                     Colour = new Color4(255, 255, 255, 128),
                     Shadow = true,
                     ShadowColour = Color4.Black.Opacity(0.6f),
