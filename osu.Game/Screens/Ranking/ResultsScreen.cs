@@ -598,6 +598,23 @@ namespace osu.Game.Screens.Ranking
                 return;
 
             stablePreviousBestRequest?.Cancel();
+
+            bool relaxPlay = score.Mods.Any(m => m.Acronym == @"RX");
+            bool autopilotPlay = score.Mods.Any(m => m.Acronym == @"AP");
+
+            // The best before this play as the leaderboard had it when the play started: once a new best is in, the server keeps only that
+            // one (the old one's no longer preserved), so asking it afterwards finds no other and every improvement looked like a first play.
+            if (previousBoard(score)?.UserScore is ScoreInfo before
+                && before.Mods.Any(m => m.Acronym == @"RX") == relaxPlay && before.Mods.Any(m => m.Acronym == @"AP") == autopilotPlay
+                && !(before.TotalScore == score.TotalScore && Math.Abs((before.Date - score.Date).TotalMinutes) < 2))
+            {
+                var best = SoloScoreInfo.ForSubmission(before);
+                best.ID = before.OnlineID > 0 ? (ulong)before.OnlineID : null;
+                best.EndedAt = before.Date;
+                stablePreviousBest.Value = best;
+                return;
+            }
+
             var request = stablePreviousBestRequest = new GetUserBeatmapScoresRequest(beatmapId, api.LocalUser.Value.OnlineID, score.Ruleset);
 
             request.Success += response => Schedule(() =>
