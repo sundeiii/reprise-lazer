@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -197,6 +197,38 @@ namespace osu.Game.Overlays
             });
             stableChatSetting = config.GetBindable<bool>(OsuSetting.StableChat);
             stableAutoHide = config.GetBindable<bool>(OsuSetting.StableChatAutoHide);
+            chatLayout = config.GetBindable<ChatLayout>(OsuSetting.ChatLayout);
+        }
+
+        // Reprise: one of lazer's older chats in its place (OsuSetting.ChatLayout), made when it's picked.
+        private Bindable<ChatLayout> chatLayout = null!;
+        private IOlderLazerChat? olderChat;
+        private ChatLayout olderChatLayout;
+
+        private bool older => !stable && chatLayout.Value != ChatLayout.Current;
+
+        private void updateOlderChat()
+        {
+            if (!older)
+            {
+                if (olderChat != null)
+                    ((Drawable)olderChat).Alpha = 0;
+                return;
+            }
+
+            if (olderChat == null || olderChatLayout != chatLayout.Value)
+            {
+                if (olderChat != null)
+                    Remove((Drawable)olderChat, true);
+
+                olderChatLayout = chatLayout.Value;
+                olderChat = chatLayout.Value == ChatLayout.Lazer2017
+                    ? new Chat.Lazer2017.Lazer2017Chat()
+                    : new Chat.Lazer2018.Lazer2018Chat();
+                Add((Drawable)olderChat);
+            }
+
+            ((Drawable)olderChat).Alpha = 1;
         }
 
         private Drawable[] lazerParts = null!;
@@ -210,25 +242,33 @@ namespace osu.Game.Overlays
         private bool stable => stableForUsers || (stableChatSetting?.Value == true && skinManager.CurrentSkin.Value is Skinning.LegacySkin);
 
         private bool stableShown;
+        private (bool, bool, ChatLayout)? shownMode;
 
         private void updateStableMode()
         {
             bool s = stable;
+            bool o = older;
+            var mode = (s, o, chatLayout.Value);
 
-            if (s == stableShown && IsLoaded)
+            if (mode == shownMode && IsLoaded)
                 return;
 
+            shownMode = mode;
             stableShown = s;
 
             foreach (var part in lazerParts)
-                part.Alpha = s ? 0 : 1;
+                part.Alpha = s || o ? 0 : 1;
 
             legacyChat.Alpha = s ? 1 : 0;
-            Masking = !s;
-            CornerRadius = s ? 0 : 7f;
-            Margin = new MarginPadding { Bottom = s ? 0 : -7f };
-            Padding = new MarginPadding { Bottom = s ? 0 : 7f };
-            Height = s ? 1 : chatHeight.Value;
+            updateOlderChat();
+
+            // The game's chat has its own rounded box at the chat's height; stable's and the older ones lay themselves out over the screen.
+            bool own = !s && !o;
+            Masking = own;
+            CornerRadius = own ? 7f : 0;
+            Margin = new MarginPadding { Bottom = own ? -7f : 0 };
+            Padding = new MarginPadding { Bottom = own ? 7f : 0 };
+            Height = own ? chatHeight.Value : 1;
 
             if (State.Value == Visibility.Visible)
             {
@@ -305,7 +345,11 @@ namespace osu.Game.Overlays
 
         public override bool BlockScreenWideMouse => !stable && base.BlockScreenWideMouse;
 
-        public override bool ReceivePositionalInputAt(osuTK.Vector2 screenSpacePos) => stable ? legacyChat.TakesMouseAt(screenSpacePos) : base.ReceivePositionalInputAt(screenSpacePos);
+        public override bool ReceivePositionalInputAt(osuTK.Vector2 screenSpacePos) => stable
+            ? legacyChat.TakesMouseAt(screenSpacePos)
+            : older && olderChat != null
+                ? olderChat.TakesMouseAt(screenSpacePos)
+                : base.ReceivePositionalInputAt(screenSpacePos);
 
         protected override void LoadComplete()
         {
@@ -315,11 +359,12 @@ namespace osu.Game.Overlays
 
             chatHeight.BindValueChanged(height =>
             {
-                if (!stable)
+                if (!stable && !older)
                     Height = height.NewValue;
             }, true);
 
             stableChatSetting!.BindValueChanged(_ => updateStableMode());
+            chatLayout.BindValueChanged(_ => updateStableMode());
             skinManager.CurrentSkin.BindValueChanged(_ => updateStableMode());
             updateStableMode();
 
@@ -371,7 +416,10 @@ namespace osu.Game.Overlays
             switch (e.Action)
             {
                 case PlatformAction.TabNew:
-                    currentChannel.Value = channelList.ChannelListingChannel;
+                    if (older && olderChat != null)
+                        olderChat.SelectChannelSelectorTab();
+                    else
+                        currentChannel.Value = channelList.ChannelListingChannel;
                     return true;
 
                 case PlatformAction.DocumentClose:
@@ -442,6 +490,9 @@ namespace osu.Game.Overlays
 
             this.MoveToY(0, transition_length, Easing.OutQuint);
             this.FadeIn(transition_length, Easing.OutQuint);
+
+            if (older)
+                olderChat?.FocusTextBox();
         }
 
         protected override void PopOut()
@@ -468,12 +519,17 @@ namespace osu.Game.Overlays
             this.FadeOut(transition_length, Easing.InSine);
 
             textBar.TextBoxKillFocus();
+
+            if (older)
+                olderChat?.OnHidden();
         }
 
         protected override void OnFocus(FocusEvent e)
         {
             if (stable)
                 legacyChat.FocusTextBox();
+            else if (older && olderChat != null)
+                olderChat.FocusTextBox();
             else
                 textBar.TextBoxTakeFocus();
             base.OnFocus(e);

@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 #nullable disable
@@ -94,6 +94,13 @@ namespace osu.Game.Overlays.Settings.Sections
                     + "osu!stable's epilepsy warning and its retry count."),
                 stablePart(config, OsuSetting.StableChat, "osu!stable chat",
                     "With a legacy skin, the chat (F8) is osu!stable's: along the bottom with its channel tabs. Ctrl+F8 shows the players online above it."),
+                new SettingsItemV2(new FormEnumDropdown<osu.Game.Overlays.Chat.ChatLayout>
+                {
+                    Caption = "Chat layout",
+                    HintText = "Lazer's chat as it is today, or as it looked in 2018–2022 (tabs along the top, the channel list above it) or 2017–2018. "
+                               + "With a legacy skin and osu!stable chat on, osu!stable's comes first.",
+                    Current = config.GetBindable<osu.Game.Overlays.Chat.ChatLayout>(OsuSetting.ChatLayout),
+                }),
                 stablePart(config, OsuSetting.StableNotifications, "osu!stable notifications",
                     "With a legacy skin, notifications show as osu!stable's bubbles in the bottom right (they're kept in the notifications list too)."),
                 new SettingsItemV2(new FormEnumDropdown<osu.Game.Overlays.Volume.StableVolumeStyle>

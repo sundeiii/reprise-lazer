@@ -240,6 +240,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableNotifications, false);
             SetDefault(OsuSetting.StableMapStart, false);
             SetDefault(OsuSetting.StableChat, false);
+            SetDefault(OsuSetting.ChatLayout, Overlays.Chat.ChatLayout.Current);
             SetDefault(OsuSetting.StableChatTicker, false);
             SetDefault(OsuSetting.StableChatAutoHide, true);
             SetDefault(OsuSetting.StableChatTabOrder, string.Empty);
@@ -770,6 +771,9 @@ namespace osu.Game.Configuration
         /// <summary>Reprise: starting a map as osu!stable does (no loading screen), with a legacy skin.</summary>
         StableMapStart,
         StableChat,
+
+        /// <summary>Reprise: which of lazer's chats is shown (today's, or one of its older ones).</summary>
+        ChatLayout,
         StableChatTicker,
         StableChatAutoHide,
 
