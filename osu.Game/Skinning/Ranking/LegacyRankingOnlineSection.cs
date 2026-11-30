@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -10,6 +10,7 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Graphics.Sprites;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
@@ -34,7 +35,8 @@ namespace osu.Game.Skinning.Ranking
     {
         public const float HEIGHT = 272;
 
-        private const float header_y = 75;
+        // The column titles just over the rows (stable's at 1080p: 12 pixels above them).
+        private const float header_y = 81;
         private const float row_y = 85;
         private const float row_height = 36;
         private const float row_spacing = 38;
@@ -87,6 +89,26 @@ namespace osu.Game.Skinning.Ranking
                     Alpha = decorated ? 1 : 0,
                 },
                 LegacyRankingScreen.CreateSectionTitle("ONLINE").With(t => t.Alpha = decorated ? 1 : 0),
+                // Stable's: the mode's big icon on the right (100 in, 0.8 of its size, added on), fading in to a tenth and turning a little.
+                modeIcon = new Sprite
+                {
+                    Anchor = Anchor.TopRight,
+                    Origin = Anchor.Centre,
+                    Position = new Vector2(-100 * LegacySkin.STABLE_MAGIC_SCALE_FACTOR, 163),
+                    Scale = new Vector2(0.8f),
+                    Texture = skin.GetTexture($@"mode-{modeName(score)}"),
+                    Blending = BlendingParameters.Additive,
+                    Alpha = 0,
+                }.With(icon =>
+                {
+                    // Without the skin's big one (lazer's default skins have only the small ones): the small one at the big one's size.
+                    if (icon.Texture != null)
+                        return;
+
+                    icon.Texture = skin.GetTexture($@"mode-{modeName(score)}-small");
+                    icon.Size = new Vector2(248);
+                    icon.FillMode = FillMode.Fit;
+                }),
                 LegacyRankingScreen.CreateCentredContent(
                     header("Overall", overall_column),
                     header("Accuracy", accuracy_column),
@@ -106,9 +128,26 @@ namespace osu.Game.Skinning.Ranking
             };
         }
 
+        private Sprite modeIcon = null!;
+
+        // Stable's four (a Relax or Autopilot mode's is its ruleset's).
+        private static string modeName(ScoreInfo score) => score.Ruleset.ShortName switch
+        {
+            var s when s.StartsWith(@"taiko", StringComparison.Ordinal) => @"taiko",
+            var s when s.StartsWith(@"fruits", StringComparison.Ordinal) => @"fruits",
+            var s when s.StartsWith(@"mania", StringComparison.Ordinal) => @"mania",
+            _ => @"osu",
+        };
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            if (decorated)
+            {
+                modeIcon.FadeTo(0.1f, 2000);
+                modeIcon.RotateTo(MathHelper.RadiansToDegrees(0.1f), 5000, Easing.Out);
+            }
 
             details.StatisticsUpdate.BindValueChanged(_ => showCells());
             details.UserBestPosition.BindValueChanged(_ => showCells());
@@ -205,10 +244,12 @@ namespace osu.Game.Skinning.Ranking
                     Width = backingWidth ?? 1,
                     Colour = background,
                 },
+                // From the top, as stable's (one line stays at the top, not in the middle).
                 new FillFlowContainer
                 {
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
+                    Anchor = Anchor.TopCentre,
+                    Origin = Anchor.TopCentre,
+                    Y = 1,
                     AutoSizeAxes = Axes.Both,
                     Direction = FillDirection.Vertical,
                     Children = new Drawable[]

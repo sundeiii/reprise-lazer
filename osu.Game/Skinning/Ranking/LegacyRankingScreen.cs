@@ -22,7 +22,7 @@ namespace osu.Game.Skinning.Ranking
     /// <summary>
     /// osu!stable's ranking screen for a score. The first page has the top bar, the panel, the grade, the graph, the perfect stamp
     /// and the buttons; scrolling down (or the "Online Ranking" button) shows the second page: local and online rankings and the beatmap.
-    /// As stable's (its pScrollableArea): one page scrolled as a whole, the top bar with it (only the back button stays), gliding to where
+    /// As stable's (its pScrollableArea): the page scrolled under the top bar (which stays, the page showing through it), gliding to where
     /// it's going rather than jumping a page.
     /// </summary>
     /// <remarks>
@@ -148,10 +148,9 @@ namespace osu.Game.Skinning.Ranking
                                     new LegacyRankingBeatmapSection(score, details),
                                 }
                             },
-                            // Scrolled with the rest (stable's), over it.
-                            new LegacyRankingHeader(score),
                         }
                     },
+                    new LegacyRankingHeader(score),
                     // Stable's: the skin's "menu-back", on both pages.
                     details.Back == null
                         ? Empty()

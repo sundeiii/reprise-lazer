@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -128,18 +128,26 @@ namespace osu.Game.Tests.Visual.Ranking
             AddAssert("first page", () => !screen.ShowingSecondPage);
         }
 
-        // Stable's: the top bar is scrolled with the rest (it doesn't stay, the second page under it).
+        // Stable's: the top bar stays where it is, the page scrolled under it (gliding there, not at once).
         [Test]
-        public void TestTopBarScrollsWithThePage()
+        public void TestPageScrollsUnderTheTopBar()
         {
             float top = 0;
+            float panelTop = 0;
 
-            AddStep("where the top bar is", () => top = header.ScreenSpaceDrawQuad.TopLeft.Y);
+            AddStep("where things are", () =>
+            {
+                top = header.ScreenSpaceDrawQuad.TopLeft.Y;
+                panelTop = panel.ScreenSpaceDrawQuad.TopLeft.Y;
+            });
             AddStep("show second page", () => screen.ShowSecondPage());
-            AddUntilStep("gone up with the page", () => header.ScreenSpaceDrawQuad.TopLeft.Y < top - header.ScreenSpaceDrawQuad.Height);
+            AddUntilStep("the page gone up", () => panel.ScreenSpaceDrawQuad.TopLeft.Y < panelTop - 300);
+            AddAssert("the top bar where it was", () => Math.Abs(header.ScreenSpaceDrawQuad.TopLeft.Y - top) < 1);
             AddStep("back to first page", () => screen.ShowFirstPage());
-            AddUntilStep("back", () => Math.Abs(header.ScreenSpaceDrawQuad.TopLeft.Y - top) < 1);
+            AddUntilStep("back", () => Math.Abs(panel.ScreenSpaceDrawQuad.TopLeft.Y - panelTop) < 1);
         }
+
+        private Drawable panel => this.ChildrenOfType<LegacyRankingPanel>().Single();
 
         private Drawable header => this.ChildrenOfType<LegacyRankingHeader>().Single();
 
