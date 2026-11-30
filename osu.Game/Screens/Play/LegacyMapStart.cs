@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
+using osu.Game.Configuration;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
@@ -38,13 +40,17 @@ namespace osu.Game.Screens.Play
         private readonly Container layout;
         private Sprite? warning;
         private OsuSpriteText? retryText;
+        private readonly bool dimmed;
+        private readonly Bindable<double> dimLevel = new Bindable<double>();
 
         /// <param name="displayTitle">The server's display title for the map (stable's format: lines split by "|", each maybe starting with
         /// "[size:..,bold:..,colour:r.g.b,wait:..,time:..,hold:..]"); none when empty.</param>
         /// <param name="songClock">The song's clock: the title's timed to it (as stable's, on its audio clock), so seeking back (a replay)
         /// shows it again.</param>
-        public LegacyMapStart(bool epilepsyWarning, int retries, string displayTitle, IFrameBasedClock? songClock)
+        /// <param name="dimmed">Stable's metadata layer (the title, the warning): darkened as the background is (its background dim).</param>
+        public LegacyMapStart(bool epilepsyWarning, int retries, string displayTitle, IFrameBasedClock? songClock, bool dimmed = false)
         {
+            this.dimmed = dimmed;
             this.epilepsyWarning = epilepsyWarning;
             this.retries = retries;
             this.songClock = songClock;
@@ -140,7 +146,9 @@ namespace osu.Game.Screens.Play
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
                         Text = text,
-                        Font = StableFont.Get(background ? size * 2 : size, bold),
+                        // Its sizes are in stable's 640x480 (x1.6 in the 1024x768 layout): StableFont.Get's are points (x4/3), so 1.2 times
+                        // those (it was a fifth too small).
+                        Font = StableFont.Get((background ? size * 2 : size) * 1.2f, bold),
                         Colour = colour,
                         Shadow = true,
                         Blending = background ? BlendingParameters.Additive : BlendingParameters.Inherit,
@@ -163,8 +171,15 @@ namespace osu.Game.Screens.Play
         }
 
         [BackgroundDependencyLoader]
-        private void load(TextureStore textures)
+        private void load(TextureStore textures, OsuConfigManager? config)
         {
+            // Stable: spriteManagerMetadata.Blackness = the background's, so the title's as dark as the background dim makes it.
+            if (dimmed && config != null)
+            {
+                config.BindWith(OsuSetting.DimLevel, dimLevel);
+                dimLevel.BindValueChanged(dim => layout.FadeColour(new Color4((float)(1 - dim.NewValue), (float)(1 - dim.NewValue), (float)(1 - dim.NewValue), 1), 200), true);
+            }
+
             layout.Add(titleLayer = new Container
             {
                 RelativeSizeAxes = Axes.Both,
@@ -273,7 +288,7 @@ namespace osu.Game.Screens.Play
 
         private readonly Sprite spinner;
 
-        public LegacyLoadingSpinner()
+        public LegacyLoadingSpinner(Color4? colour = null)
         {
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
@@ -286,7 +301,7 @@ namespace osu.Game.Screens.Play
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
                 RelativeSizeAxes = Axes.Both,
-                Colour = colours[osu.Framework.Utils.RNG.Next(colours.Length)],
+                Colour = colour ?? colours[osu.Framework.Utils.RNG.Next(colours.Length)],
             };
         }
 
@@ -294,6 +309,17 @@ namespace osu.Game.Screens.Play
         private void load(TextureStore textures)
         {
             spinner.Texture = textures.Get(@"Stable/beatmapimport-spinner@2x");
+        }
+
+        /// <summary>Whether it sizes itself to its parent's height (a 768-high layout); off where its parent is that layout already.</summary>
+        public bool ScaleWithParent { get; init; } = true;
+
+        /// <summary>Shown straight away (stable's song select, while its scores load: in over 200ms).</summary>
+        public void ShowNow()
+        {
+            ClearTransforms();
+            spinner.Spin(1500, RotationDirection.Clockwise);
+            this.FadeIn(200);
         }
 
         /// <summary>Shown after a second (if it's still wanted then), as stable's shows while a map takes a while to load.</summary>
@@ -315,7 +341,7 @@ namespace osu.Game.Screens.Play
             base.Update();
 
             // Its size in a layout 768 high.
-            if (Parent != null)
+            if (ScaleWithParent && Parent != null)
                 Scale = new Vector2(Parent.DrawHeight / 768);
         }
 

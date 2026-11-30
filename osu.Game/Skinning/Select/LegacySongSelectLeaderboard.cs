@@ -107,6 +107,9 @@ namespace osu.Game.Skinning.Select
 
         private Bindable<bool> preferNoVideo = null!;
 
+        // Stable's (SongSelection's loadingSpinner): white, at (118, 200), while the scores are fetched.
+        private osu.Game.Screens.Play.LegacyLoadingSpinner loadingSpinner = null!;
+
         private readonly IBindable<LeaderboardScores?> scores = new Bindable<LeaderboardScores?>();
 
         private Bindable<BeatmapDetailTab> configTab = null!;
@@ -147,6 +150,13 @@ namespace osu.Game.Skinning.Select
         private void load(OsuConfigManager config, ISkinSource skin)
         {
             preferNoVideo = config.GetBindable<bool>(OsuSetting.PreferNoVideo);
+
+            AddInternal(loadingSpinner = new osu.Game.Screens.Play.LegacyLoadingSpinner(Color4.White)
+            {
+                Anchor = Anchor.TopLeft,
+                ScaleWithParent = false,
+                Position = new Vector2(118, 200) * 1.6f,
+            });
 
             // Stable 2015's has a blue border and size 14.
             Controls.Add(new LegacySelectBox<LegacyRankingType>(RankingType, ranking_choices, 190 * 1.6f)
@@ -307,9 +317,12 @@ namespace osu.Game.Skinning.Select
             pendingFetch?.Cancel();
             requested = null;
             clear();
+            loadingSpinner.FadeOut(80);
 
             if (beatmap.IsDefault || beatmap.Value is DummyWorkingBeatmap)
                 return;
+
+            loadingSpinner.ShowNow();
 
             var scope = RankingType.Value switch
             {
@@ -348,6 +361,8 @@ namespace osu.Game.Skinning.Select
                 return;
 
             clear();
+            loadingSpinner.ClearTransforms();
+            loadingSpinner.FadeOut(80);
 
             // Stable's: a map with a newer version on the server shows only its "update" picture (clicked, the map's updated).
             var set = beatmap.Value.BeatmapSetInfo;

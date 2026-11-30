@@ -318,7 +318,7 @@ namespace osu.Game.Screens.Play
             {
                 var frameworkConfig = game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>();
                 GameplayClockContainer.Add(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, 0,
-                    LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer));
+                    LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer, dimmed: true));
                 AddInternal(new LegacyMapStart(false, RestartCount, string.Empty, null));
             }
 
