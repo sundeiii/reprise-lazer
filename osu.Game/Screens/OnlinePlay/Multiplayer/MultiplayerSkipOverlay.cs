@@ -321,7 +321,9 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
             {
                 base.UpdateAfterChildren();
 
-                countText.Scale = new Vector2(Math.Min(0.85f * aspect.DrawWidth / countText.DrawWidth, 1));
+                // Reprise: not before both are laid out (0 / 0 made a NaN scale, which crashed the game).
+                if (countText.DrawWidth > 0 && aspect.DrawWidth > 0)
+                    countText.Scale = new Vector2(Math.Min(0.85f * aspect.DrawWidth / countText.DrawWidth, 1));
             }
         }
     }
