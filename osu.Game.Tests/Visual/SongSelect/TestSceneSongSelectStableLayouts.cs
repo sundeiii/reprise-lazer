@@ -92,6 +92,8 @@ namespace osu.Game.Tests.Visual.SongSelect
         [Test]
         public void TestStablePendingMap()
         {
+            // Stable shows a map's status for online rankings (a local ranking has "No records set!").
+            AddStep("global ranking", () => Config.SetValue(OsuSetting.BeatmapDetailTab, BeatmapDetailTab.Global));
             AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
             AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
 
