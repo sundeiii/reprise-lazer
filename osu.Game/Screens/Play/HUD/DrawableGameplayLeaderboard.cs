@@ -104,18 +104,32 @@ namespace osu.Game.Screens.Play.HUD
             base.LoadComplete();
 
             scores.BindTo(leaderboardProvider.Scores);
-            scores.BindCollectionChanged((_, _) =>
-            {
-                Clear();
-                foreach (var score in scores)
-                    Add(score);
-            }, true);
+            // Reprise: rebuilt once a frame however many scores change (each change rebuilt every entry: a board of 100 added one by one
+            // built ~5,000), and not while osu!stable's own board stands in for it (it's hidden then: building its entries was most of a
+            // two-second freeze as each map started).
+            scores.BindCollectionChanged((_, _) => Scheduler.AddOnce(rebuildEntries), true);
 
             configVisibility.BindValueChanged(_ => Scheduler.AddOnce(updateState));
             userPlayingState.BindValueChanged(_ => Scheduler.AddOnce(updateState));
             holdingForHUD.BindValueChanged(_ => Scheduler.AddOnce(updateState));
             CollapseDuringGameplay.BindValueChanged(_ => Scheduler.AddOnce(updateState));
             updateState();
+        }
+
+        private bool entriesBuilt;
+
+        private bool stableBoardInstead => player != null && LegacyGameplayLeaderboard.IsActive(config, skinManager);
+
+        private void rebuildEntries()
+        {
+            Clear();
+            entriesBuilt = !stableBoardInstead;
+
+            if (!entriesBuilt)
+                return;
+
+            foreach (var score in scores)
+                Add(score);
         }
 
         private void updateState()
@@ -165,7 +179,12 @@ namespace osu.Game.Screens.Play.HUD
             base.Update();
 
             // In gameplay with stable layouts and a legacy skin, stable's own leaderboard is shown instead (LegacyGameplayLeaderboard).
-            Alpha = player != null && LegacyGameplayLeaderboard.IsActive(config, skinManager) ? 0 : 1;
+            bool stableInstead = stableBoardInstead;
+            Alpha = stableInstead ? 0 : 1;
+
+            // Back from stable's (turned off mid-map): its entries now.
+            if (!stableInstead && !entriesBuilt && IsLoaded)
+                Scheduler.AddOnce(rebuildEntries);
 
             // limit leaderboard dimensions to a sane minimum.
             Width = Math.Max(Width, Flow.X + DrawableGameplayLeaderboardScore.MIN_WIDTH);

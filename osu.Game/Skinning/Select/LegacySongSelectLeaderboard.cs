@@ -391,7 +391,11 @@ namespace osu.Game.Skinning.Select
                 return;
             }
 
-            var top = result.TopScores.ToList();
+            // In stable's scorings, ranked by the score shown (as stable's): the server ranks by lazer's, and the two disagree (osu!'s plays
+            // mixed in, lazer plays' ScoreV1 estimated), so the board looked shuffled.
+            var top = scoringMode.Value is ScoringMode.ScoreV1 or ScoringMode.ScoreV2
+                ? result.TopScores.OrderByDescending(s => s.GetDisplayScore(scoringMode.Value)).ToList()
+                : result.TopScores.ToList();
 
             if (top.Count == 0)
             {

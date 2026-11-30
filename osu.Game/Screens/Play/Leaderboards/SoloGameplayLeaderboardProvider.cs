@@ -8,6 +8,7 @@ using osu.Framework.Bindables;
 using osu.Framework.Caching;
 using osu.Framework.Graphics;
 using osu.Game.Online.Leaderboards;
+using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 
 namespace osu.Game.Screens.Play.Leaderboards
@@ -58,11 +59,23 @@ namespace osu.Game.Screens.Play.Leaderboards
                 globalScores.BindValueChanged(s => Scheduler.AddOnce(showBoard, s.NewValue), true);
             }
 
+            scoringMode = config?.GetBindable<ScoringMode>(Configuration.OsuSetting.ScoreDisplayMode);
+            scoringMode?.BindValueChanged(_ =>
+            {
+                sorting.Invalidate();
+                sort();
+            });
+
             sort();
             Scheduler.AddDelayed(sort, 1000, true);
         }
 
         private bool boardShown;
+
+        [Resolved]
+        private Configuration.OsuConfigManager? config { get; set; }
+
+        private Bindable<ScoringMode>? scoringMode;
 
         // The board's scores once they're there (kept after: a later refetch's, gone for a moment, doesn't empty the board mid-play).
         private void showBoard(LeaderboardScores? board)
@@ -75,14 +88,11 @@ namespace osu.Game.Screens.Play.Leaderboards
 
             var watched = gameplayState?.Score.ScoreInfo;
 
-            foreach (var topScore in board.AllScores.OrderByTotalScore())
-            {
-                // Watching a replay of a score on the board: it's shown once, as the one being played (as stable does).
-                if (watched != null && isSameScore(topScore, watched))
-                    continue;
-
-                scores.Add(new GameplayLeaderboardScore(topScore, false, GameplayLeaderboardScore.ComboDisplayMode.Highest));
-            }
+            // All at once: each add made the boards showing them rebuild (100 scores, a two-second freeze as the map started).
+            scores.AddRange(board.AllScores.OrderByTotalScore()
+                                 // Watching a replay of a score on the board: it's shown once, as the one being played (as stable does).
+                                 .Where(topScore => watched == null || !isSameScore(topScore, watched))
+                                 .Select(topScore => new GameplayLeaderboardScore(topScore, false, GameplayLeaderboardScore.ComboDisplayMode.Highest)));
 
             sorting.Invalidate();
             sort();
@@ -97,8 +107,11 @@ namespace osu.Game.Screens.Play.Leaderboards
             if (sorting.IsValid)
                 return;
 
-            var orderedByScore = scores
-                                 .OrderByDescending(i => i.TotalScore.Value)
+            // Reprise: in stable's scorings, by the score shown (the board's order the server's, by lazer's score, otherwise disagreed).
+            var mode = scoringMode?.Value ?? ScoringMode.Standardised;
+            var orderedByScore = (mode is ScoringMode.ScoreV1 or ScoringMode.ScoreV2
+                                     ? scores.OrderByDescending(i => i.GetDisplayScore(mode))
+                                     : scores.OrderByDescending(i => i.TotalScore.Value))
                                  .ThenBy(i => i.TotalScoreTiebreaker)
                                  .ToList();
 

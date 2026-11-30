@@ -148,7 +148,8 @@ namespace osu.Game.Screens.Play.HUD
             if (leaderboardProvider != null)
             {
                 scores.BindTo(leaderboardProvider.Scores);
-                scores.BindCollectionChanged((_, _) => rebuild(), true);
+                // Once a frame however many scores change (a board of 100 arrives at once).
+                scores.BindCollectionChanged((_, _) => Scheduler.AddOnce(rebuild), true);
             }
 
             scoringMode.BindValueChanged(_ =>
