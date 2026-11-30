@@ -1210,6 +1210,12 @@ namespace osu.Game.Online.Multiplayer
 
         public abstract Task MatchmakingLeaveLobby();
 
+        /// <summary>
+        /// Reprise: the ranked play match this user can rejoin after their game crashed (TomYum's spectator server keeps it for them a
+        /// while), as its room id and password; null when there's none.
+        /// </summary>
+        public virtual Task<(long RoomId, string Password)?> GetRejoinableRankedPlayMatch() => Task.FromResult<(long, string)?>(null);
+
         public abstract Task MatchmakingJoinQueue(int poolId);
 
         public abstract Task MatchmakingLeaveQueue();

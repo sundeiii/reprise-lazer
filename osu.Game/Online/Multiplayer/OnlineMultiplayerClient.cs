@@ -374,6 +374,21 @@ namespace osu.Game.Online.Multiplayer
             return connection.InvokeAsync<MatchmakingJoinLobbyResponse>(nameof(IMatchmakingServer.MatchmakingJoinLobbyWithParams), request);
         }
 
+        public override async Task<(long RoomId, string Password)?> GetRejoinableRankedPlayMatch()
+        {
+            if (!IsConnected.Value || connection == null)
+                return null;
+
+            // The room id and password on two lines, or null (a TomYum spectator server method; ppy's doesn't have it).
+            string? match = await connection.InvokeAsync<string?>("TomYumRejoinableRankedPlay").ConfigureAwait(false);
+
+            if (string.IsNullOrEmpty(match))
+                return null;
+
+            string[] parts = match.Split('\n', 2);
+            return long.TryParse(parts[0], out long roomId) ? (roomId, parts.Length > 1 ? parts[1] : string.Empty) : null;
+        }
+
         public override Task MatchmakingLeaveLobby()
         {
             if (!IsConnected.Value)

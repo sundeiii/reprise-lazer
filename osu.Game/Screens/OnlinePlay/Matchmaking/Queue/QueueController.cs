@@ -7,6 +7,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Audio;
 using osu.Framework.Audio.Sample;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
@@ -69,6 +70,56 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             client.MatchmakingRoomInvited += onMatchmakingRoomInvited;
             client.MatchmakingRoomReady += onMatchmakingRoomReady;
             client.MatchmakingDuelIssued += onMatchmakingDuelIssued;
+
+            // Reprise: on connecting (after a crash, the game's started again), a ranked play match still waiting for this user is offered.
+            isConnected.BindTo(client.IsConnected);
+            isConnected.BindValueChanged(connected =>
+            {
+                if (connected.NewValue)
+                    Scheduler.AddDelayed(checkForRejoinableMatch, 1000);
+            }, true);
+        }
+
+        private readonly IBindable<bool> isConnected = new Bindable<bool>();
+
+        [Resolved]
+        private OsuGame? game { get; set; }
+
+        private void checkForRejoinableMatch()
+        {
+            if (!client.IsConnected.Value || client.Room != null)
+                return;
+
+            client.GetRejoinableRankedPlayMatch().ContinueWith(t => Schedule(() =>
+            {
+                if (!t.IsCompletedSuccessfully || t.GetResultSafely() is not var (roomId, password) || client.Room != null)
+                    return;
+
+                notifications?.Post(new SimpleNotification
+                {
+                    Text = "Your ranked play match is waiting for you (the round's being replayed). Click to rejoin: you have 2 minutes.",
+                    Icon = FontAwesome.Solid.Redo,
+                    IsImportant = true,
+                    Activated = () =>
+                    {
+                        RejoinRankedPlayMatch(roomId, password);
+                        return true;
+                    },
+                });
+            }));
+        }
+
+        /// <summary>
+        /// Reprise: back into a ranked play match: its queue screen, which takes the game into the match once its room is joined (as when a
+        /// match is found).
+        /// </summary>
+        public void RejoinRankedPlayMatch(long roomId, string password)
+        {
+            game?.PerformFromScreen(screen =>
+            {
+                screen.Push(new ScreenQueue(MatchmakingPoolType.RankedPlay));
+                onMatchmakingRoomReady(roomId, password);
+            }, new[] { typeof(osu.Game.Screens.Menu.MainMenu) });
         }
 
         /// <summary>
