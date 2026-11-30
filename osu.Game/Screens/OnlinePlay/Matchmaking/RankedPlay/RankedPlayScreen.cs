@@ -178,6 +178,13 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                     },
                     State = { Value = Visibility.Hidden }
                 },
+                // Reprise: the opponent's game dropped mid-match (they can rejoin).
+                new OpponentDisconnectedBanner
+                {
+                    Anchor = Anchor.TopCentre,
+                    Origin = Anchor.TopCentre,
+                    Margin = new MarginPadding { Top = 90 },
+                },
             };
         }
 
@@ -234,6 +241,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
             ornamentOverlayRegistration = overlayManager.RegisterBlockingOverlay(ornament);
 
             stage.BindValueChanged(e => onStageChanged(e.NewValue));
+
+            // Reprise: (re)joined mid-match (back after a crash): the stage it's at, which was otherwise only shown once the next began (an
+            // empty screen meanwhile). Not the two that only finish what the stage before showed.
+            if (stage.Value is not (RankedPlayStage.WaitForJoin or RankedPlayStage.FinishCardDiscard or RankedPlayStage.FinishCardPlay))
+                onStageChanged(stage.Value);
         }
 
         public void ShowScreen(RankedPlaySubScreen screen)
@@ -305,8 +317,16 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
             this.Push(new MultiplayerPlayerLoader(() => new ScreenGameplay(new Room(room), new PlaylistItem(client.Room!.CurrentPlaylistItem), room.Users.ToArray())));
         });
 
+        // Reprise: the stage last shown, so showing the one it's at on (re)joining mid-match and its change arriving too show it once.
+        private RankedPlayStage? shownStage;
+
         private void onStageChanged(RankedPlayStage stage)
         {
+            if (shownStage == stage)
+                return;
+
+            shownStage = stage;
+
             if (stage is RankedPlayStage.GameplayWarmup or RankedPlayStage.Gameplay)
                 backgroundMusic.Stop();
             else

@@ -1,10 +1,12 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Extensions;
 using osu.Framework.Testing;
+using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
@@ -14,6 +16,7 @@ using osu.Game.Online.Rooms;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay;
 using osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Card;
+using osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Components;
 using osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Hand;
 using osuTK.Input;
 
@@ -39,6 +42,40 @@ namespace osu.Game.Tests.Visual.RankedPlay
             AddStep("load screen", () => LoadScreen(screen = new RankedPlayScreen(MultiplayerClient.ClientRoom!)));
 
             AddStep("set round warmup phase", () => MultiplayerClient.RankedPlayChangeStage(RankedPlayStage.RoundWarmup, s => s.StarRating = 6.3f).WaitSafely());
+        }
+
+        // Reprise: a game (re)joining mid-match (back after a crash) shows the stage it's at, here the warmup with a card for the map being
+        // played (it was an empty screen until the next stage).
+        [Test]
+        public void TestJoinedDuringGameplayWarmup()
+        {
+            AddStep("join other user", () => MultiplayerClient.AddUser(new APIUser { Id = 2 }));
+            AddStep("set gameplay warmup phase", () => MultiplayerClient.RankedPlayChangeStage(RankedPlayStage.GameplayWarmup).WaitSafely());
+
+            AddStep("load screen", () => LoadScreen(screen = new RankedPlayScreen(MultiplayerClient.ClientRoom!)));
+
+            AddUntilStep("warmup shown", () => screen.ActiveSubScreen is GameplayWarmupScreen);
+            AddUntilStep("with the map's card", () => screen.ActiveSubScreen.ChildrenOfType<RankedPlayCard>().Count(), () => Is.EqualTo(1));
+        }
+
+        // Reprise: the player who stayed is told their opponent's game dropped (they can rejoin), until they're back.
+        [Test]
+        public void TestOpponentDisconnectedBanner()
+        {
+            var opponent = new APIUser { Id = 2, Username = "Lilily2" };
+
+            AddStep("join other user", () => MultiplayerClient.AddUser(opponent));
+            AddStep("load screen", () => LoadScreen(screen = new RankedPlayScreen(MultiplayerClient.ClientRoom!)));
+            AddStep("set discard phase", () => MultiplayerClient.RankedPlayChangeStage(RankedPlayStage.CardDiscard).WaitSafely());
+
+            AddStep("opponent drops", () => MultiplayerClient.RemoveUser(opponent));
+            AddUntilStep("banner shown", () => screen.ChildrenOfType<OpponentDisconnectedBanner>().Single().Alpha, () => Is.EqualTo(1));
+            AddUntilStep("names them", () => screen.ChildrenOfType<OpponentDisconnectedBanner>().Single().ChildrenOfType<OsuSpriteText>()
+                                                   .Any(t => t.Text.ToString().EndsWith(" lost connection.", StringComparison.Ordinal)
+                                                             && !t.Text.ToString().StartsWith("Your opponent", StringComparison.Ordinal)));
+
+            AddStep("opponent rejoins", () => MultiplayerClient.AddUser(opponent));
+            AddUntilStep("banner gone", () => screen.ChildrenOfType<OpponentDisconnectedBanner>().Single().Alpha, () => Is.EqualTo(0));
         }
 
         [Test]

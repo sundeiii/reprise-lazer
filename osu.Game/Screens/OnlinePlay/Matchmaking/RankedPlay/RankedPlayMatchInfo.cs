@@ -102,6 +102,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
 
             var roomState = (RankedPlayRoomState)client.Room!.MatchState!;
 
+            // Reprise: (re)joined after the round's card was played (back after a crash), which the game only learns as it's played: a card
+            // for the map being played, for the warmup to show.
+            if (roomState.Stage is RankedPlayStage.GameplayWarmup or RankedPlayStage.Gameplay or RankedPlayStage.Results)
+                LastPlayedCard = new RankedPlayCardWithPlaylistItem(new RankedPlayCardItem()) { PlaylistItem = { Value = client.Room.CurrentPlaylistItem } };
+
             onMatchRoomStateChanged(roomState);
 
             foreach (var (userId, user) in roomState.Users)

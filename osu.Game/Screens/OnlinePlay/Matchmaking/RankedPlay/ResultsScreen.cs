@@ -110,18 +110,22 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                 int localUserId = api.LocalUser.Value.OnlineID;
                 int opponentId = matchInfo.RoomState.Users.Keys.Single(it => it != localUserId);
 
+                // Reprise: a player without a score (one who didn't play the map) as the room knows them, not only their id (no name shown).
+                APIUser userOf(int id) => client.Room?.Users.FirstOrDefault(u => u.UserID == id)?.User
+                                          ?? (id == localUserId ? api.LocalUser.Value : new APIUser { Id = id });
+
                 ScoreInfo playerScore = scores.SingleOrDefault(s => s.UserID == localUserId) ?? new ScoreInfo
                 {
                     Rank = ScoreRank.F,
                     Ruleset = globalRuleset.Value,
-                    User = new APIUser { Id = localUserId }
+                    User = userOf(localUserId)
                 };
 
                 ScoreInfo opponentScore = scores.SingleOrDefault(s => s.UserID == opponentId) ?? new ScoreInfo
                 {
                     Rank = ScoreRank.F,
                     Ruleset = globalRuleset.Value,
-                    User = new APIUser { Id = opponentId }
+                    User = userOf(opponentId)
                 };
 
                 // Should complete instantaneously due to prior lookups.
