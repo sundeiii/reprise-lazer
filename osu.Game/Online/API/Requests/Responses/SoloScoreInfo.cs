@@ -279,6 +279,9 @@ namespace osu.Game.Online.API.Requests.Responses
             Statistics = score.Statistics.Where(kvp => kvp.Value != 0).ToDictionary(),
             MaximumStatistics = score.MaximumStatistics.Where(kvp => kvp.Value != 0).ToDictionary(),
             Pauses = score.Pauses.ToArray(),
+            // Reprise: the play's osu!stable ScoreV1, worked out hit by hit as it was played (osu! only), kept by the server as its stable
+            // score: lazer plays had none, so leaderboards in ScoreV1 showed a different formula's number for them.
+            LegacyTotalScore = score.Ruleset.OnlineID == 0 && score.StableScoreV1 is long v1 && v1 > 0 ? (int)Math.Min(v1, int.MaxValue) : null,
         };
     }
 }
