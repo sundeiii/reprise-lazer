@@ -120,6 +120,7 @@ namespace osu.Game.Input.Bindings
             new KeyBinding(InputKey.F8, GlobalAction.ToggleChat),
             new KeyBinding(InputKey.F6, GlobalAction.ToggleNowPlaying),
             new KeyBinding(InputKey.F9, GlobalAction.ToggleSocial),
+            new KeyBinding(new[] { InputKey.Control, InputKey.F9 }, GlobalAction.ToggleStableOnlineUsers),
             new KeyBinding(new[] { InputKey.Control, InputKey.B }, GlobalAction.ToggleBeatmapListing),
             new KeyBinding(new[] { InputKey.Control, InputKey.O }, GlobalAction.ToggleSettings),
             new KeyBinding(new[] { InputKey.Control, InputKey.N }, GlobalAction.ToggleNotifications),
@@ -641,6 +642,10 @@ namespace osu.Game.Input.Bindings
         // Reprise: at the end, as key bindings are stored by the action's number.
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleScoringMode))]
         ToggleScoringMode,
+
+        /// <summary>Reprise: osu!stable's online users above its chat (stable's F9).</summary>
+        [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleStableOnlineUsers))]
+        ToggleStableOnlineUsers,
     }
 
     public enum GlobalActionCategory

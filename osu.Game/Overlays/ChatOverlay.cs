@@ -59,8 +59,9 @@ namespace osu.Game.Overlays
         private const float top_bar_height = 40;
         private const float side_bar_width = 190;
 
-        protected override string PopInSampleName => @"UI/overlay-big-pop-in";
-        protected override string PopOutSampleName => @"UI/overlay-big-pop-out";
+        // Reprise: osu!stable's chat comes in silently.
+        protected override string? PopInSampleName => stable ? null : @"UI/overlay-big-pop-in";
+        protected override string? PopOutSampleName => stable ? null : @"UI/overlay-big-pop-out";
 
         [Resolved]
         private OsuConfigManager config { get; set; } = null!;
@@ -186,7 +187,78 @@ namespace osu.Game.Overlays
                 }
             };
             updateColours();
+
+            // Reprise: osu!stable's chat in its place (OsuSetting.StableChat, with a legacy skin), or for its online users (Ctrl+F9).
+            lazerParts = Children.ToArray();
+            Add(legacyChat = new Chat.Legacy.LegacyChat
+            {
+                RequestHide = Hide,
+                Alpha = 0,
+            });
+            stableChatSetting = config.GetBindable<bool>(OsuSetting.StableChat);
         }
+
+        private Drawable[] lazerParts = null!;
+        private Chat.Legacy.LegacyChat legacyChat = null!;
+        private Bindable<bool>? stableChatSetting;
+        private bool stableForUsers;
+
+        [Resolved]
+        private Skinning.SkinManager skinManager { get; set; } = null!;
+
+        private bool stable => stableForUsers || (stableChatSetting?.Value == true && skinManager.CurrentSkin.Value is Skinning.LegacySkin);
+
+        private bool stableShown;
+
+        private void updateStableMode()
+        {
+            bool s = stable;
+
+            if (s == stableShown && IsLoaded)
+                return;
+
+            stableShown = s;
+
+            foreach (var part in lazerParts)
+                part.Alpha = s ? 0 : 1;
+
+            legacyChat.Alpha = s ? 1 : 0;
+            Masking = !s;
+            CornerRadius = s ? 0 : 7f;
+            Margin = new MarginPadding { Bottom = s ? 0 : -7f };
+            Padding = new MarginPadding { Bottom = s ? 0 : 7f };
+            Height = s ? 1 : chatHeight.Value;
+
+            if (State.Value == Visibility.Visible)
+            {
+                Y = 0;
+
+                if (s)
+                    legacyChat.ShowChat();
+            }
+        }
+
+        /// <summary>osu!stable's online users above its chat (stable's F9, here Ctrl+F9), even with the game's own chat otherwise.</summary>
+        public void ToggleStableOnlineUsers()
+        {
+            if (State.Value == Visibility.Visible && stable)
+            {
+                legacyChat.SetShowingUsers(!legacyChat.ShowingUsers);
+                return;
+            }
+
+            stableForUsers = true;
+            updateStableMode();
+            Show();
+            legacyChat.SetShowingUsers(true);
+        }
+
+        // Stable's chat leaves the rest of the screen as it is: not dimmed, and its mouse to what's under it.
+        protected override bool DimMainContent => !stable;
+
+        public override bool BlockScreenWideMouse => !stable && base.BlockScreenWideMouse;
+
+        public override bool ReceivePositionalInputAt(osuTK.Vector2 screenSpacePos) => stable ? legacyChat.TakesMouseAt(screenSpacePos) : base.ReceivePositionalInputAt(screenSpacePos);
 
         protected override void LoadComplete()
         {
@@ -194,7 +266,15 @@ namespace osu.Game.Overlays
 
             config.BindWith(OsuSetting.ChatDisplayHeight, chatHeight);
 
-            chatHeight.BindValueChanged(height => { Height = height.NewValue; }, true);
+            chatHeight.BindValueChanged(height =>
+            {
+                if (!stable)
+                    Height = height.NewValue;
+            }, true);
+
+            stableChatSetting!.BindValueChanged(_ => updateStableMode());
+            skinManager.CurrentSkin.BindValueChanged(_ => updateStableMode());
+            updateStableMode();
 
             currentChannel.BindTo(channelManager.CurrentChannel);
             joinedChannels.BindTo(channelManager.JoinedChannels);
@@ -305,6 +385,14 @@ namespace osu.Game.Overlays
 
         protected override void PopIn()
         {
+            if (stable)
+            {
+                this.MoveToY(0);
+                this.FadeIn();
+                legacyChat.ShowChat();
+                return;
+            }
+
             this.MoveToY(0, transition_length, Easing.OutQuint);
             this.FadeIn(transition_length, Easing.OutQuint);
         }
@@ -312,6 +400,18 @@ namespace osu.Game.Overlays
         protected override void PopOut()
         {
             base.PopOut();
+
+            if (stable)
+            {
+                legacyChat.HideChat();
+                this.Delay(400).FadeOut().OnComplete(_ =>
+                {
+                    stableForUsers = false;
+                    updateStableMode();
+                });
+                textBar.TextBoxKillFocus();
+                return;
+            }
 
             this.MoveToY(Height, transition_length, Easing.InSine);
             this.FadeOut(transition_length, Easing.InSine);
@@ -321,7 +421,10 @@ namespace osu.Game.Overlays
 
         protected override void OnFocus(FocusEvent e)
         {
-            textBar.TextBoxTakeFocus();
+            if (stable)
+                legacyChat.FocusTextBox();
+            else
+                textBar.TextBoxTakeFocus();
             base.OnFocus(e);
         }
 

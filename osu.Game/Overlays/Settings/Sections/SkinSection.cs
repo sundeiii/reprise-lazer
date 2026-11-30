@@ -92,6 +92,8 @@ namespace osu.Game.Overlays.Settings.Sections
                 stablePart(config, OsuSetting.StableMapStart, "osu!stable map start",
                     "With a legacy skin, maps start as in osu!stable: no loading screen (the song fades out while it loads, a spinner if it takes a while), "
                     + "osu!stable's epilepsy warning and its retry count."),
+                stablePart(config, OsuSetting.StableChat, "osu!stable chat",
+                    "With a legacy skin, the chat (F8) is osu!stable's: along the bottom with its channel tabs. Ctrl+F9 shows the players online above it."),
                 stablePart(config, OsuSetting.StableNotifications, "osu!stable notifications",
                     "With a legacy skin, notifications show as osu!stable's bubbles in the bottom right (they're kept in the notifications list too)."),
                 new SettingsItemV2(new FormEnumDropdown<osu.Game.Overlays.Volume.StableVolumeStyle>

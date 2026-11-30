@@ -1987,7 +1987,16 @@ namespace osu.Game
 
             switch (e.Action)
             {
-                case GlobalAction.ToggleMute:
+                
+                // Reprise: osu!stable's online users above its chat.
+                case GlobalAction.ToggleStableOnlineUsers:
+                    if (OverlayActivationMode.Value == OverlayActivation.Disabled)
+                        return false;
+
+                    chatOverlay.ToggleStableOnlineUsers();
+                    return true;
+
+case GlobalAction.ToggleMute:
                 case GlobalAction.NextVolumeMeter:
                 case GlobalAction.PreviousVolumeMeter:
                     return volume.Adjust(e.Action);
