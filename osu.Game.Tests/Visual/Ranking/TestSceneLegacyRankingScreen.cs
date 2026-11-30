@@ -128,6 +128,21 @@ namespace osu.Game.Tests.Visual.Ranking
             AddAssert("first page", () => !screen.ShowingSecondPage);
         }
 
+        // Stable's: the top bar is scrolled with the rest (it doesn't stay, the second page under it).
+        [Test]
+        public void TestTopBarScrollsWithThePage()
+        {
+            float top = 0;
+
+            AddStep("where the top bar is", () => top = header.ScreenSpaceDrawQuad.TopLeft.Y);
+            AddStep("show second page", () => screen.ShowSecondPage());
+            AddUntilStep("gone up with the page", () => header.ScreenSpaceDrawQuad.TopLeft.Y < top - header.ScreenSpaceDrawQuad.Height);
+            AddStep("back to first page", () => screen.ShowFirstPage());
+            AddUntilStep("back", () => Math.Abs(header.ScreenSpaceDrawQuad.TopLeft.Y - top) < 1);
+        }
+
+        private Drawable header => this.ChildrenOfType<LegacyRankingHeader>().Single();
+
         [Test]
         public void TestOnlineRankingButtonOnlyOnFirstPage()
         {

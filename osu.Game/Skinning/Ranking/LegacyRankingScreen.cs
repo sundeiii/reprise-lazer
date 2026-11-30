@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -22,7 +22,8 @@ namespace osu.Game.Skinning.Ranking
     /// <summary>
     /// osu!stable's ranking screen for a score. The first page has the top bar, the panel, the grade, the graph, the perfect stamp
     /// and the buttons; scrolling down (or the "Online Ranking" button) shows the second page: local and online rankings and the beatmap.
-    /// The top bar stays where it is.
+    /// As stable's (its pScrollableArea): one page scrolled as a whole, the top bar with it (only the back button stays), gliding to where
+    /// it's going rather than jumping a page.
     /// </summary>
     /// <remarks>
     /// Laid out in the legacy 1024x768 layout, which widens with the screen (elements on the right stay on the right).
@@ -147,9 +148,10 @@ namespace osu.Game.Skinning.Ranking
                                     new LegacyRankingBeatmapSection(score, details),
                                 }
                             },
+                            // Scrolled with the rest (stable's), over it.
+                            new LegacyRankingHeader(score),
                         }
                     },
-                    new LegacyRankingHeader(score),
                     // Stable's: the skin's "menu-back", on both pages.
                     details.Back == null
                         ? Empty()
@@ -232,22 +234,29 @@ namespace osu.Game.Skinning.Ranking
                 a.FinishAnimating();
         }
 
-        public bool ShowingSecondPage { get; private set; }
+        public bool ShowingSecondPage => scrollTarget > PAGE_DISTANCE / 2;
 
-        public void ShowSecondPage() => showPage(true);
+        /// <summary>Stable's "Online Ranking": down to the second page, a slower glide (its 0.99).</summary>
+        public void ShowSecondPage() => scrollTo(PAGE_DISTANCE, 0.99);
 
-        public void ShowFirstPage() => showPage(false);
+        public void ShowFirstPage() => scrollTo(0, 0.99);
 
-        private void showPage(bool second)
+        // Stable's scrolling (pScrollableArea): where it's heading, and how much of the way is left after each millisecond (0.98 for the
+        // wheel, 0.99 for its button): it closes in on it, quickly at first and slowing down, rather than easing over a set time.
+        private float scrollTarget;
+        private float scrollPosition;
+        private double scrollDecay = 0.98;
+
+        /// <summary>A notch of the wheel: stable's 100 (in its 480 high).</summary>
+        private const float wheel_step = 100 * LegacySkin.STABLE_MAGIC_SCALE_FACTOR;
+
+        private void scrollTo(float target, double decay)
         {
-            if (second && !hasSecondPage)
+            if (!hasSecondPage)
                 return;
 
-            ShowingSecondPage = second;
-            pages.MoveToY(second ? -PAGE_DISTANCE : 0, 500, Easing.OutQuint);
-
-            // It's at the bottom of the first page: on the second it would show through the top bar.
-            onlineRankingButton.FadeTo(second ? 0 : 1, 200);
+            scrollTarget = Math.Clamp(target, 0, PAGE_DISTANCE);
+            scrollDecay = decay;
         }
 
         protected override bool OnScroll(ScrollEvent e)
@@ -255,8 +264,27 @@ namespace osu.Game.Skinning.Ranking
             if (!hasSecondPage)
                 return false;
 
-            showPage(e.ScrollDelta.Y < 0);
+            // Each notch further along from where it was already heading (as stable's).
+            scrollTo(scrollTarget - e.ScrollDelta.Y * wheel_step, 0.98);
             return true;
+        }
+
+        protected override void UpdateAfterChildren()
+        {
+            base.UpdateAfterChildren();
+
+            if (scrollPosition != scrollTarget)
+            {
+                scrollPosition = scrollTarget - (float)((scrollTarget - scrollPosition) * Math.Pow(scrollDecay, Time.Elapsed));
+
+                if (Math.Abs(scrollTarget - scrollPosition) < 0.05f)
+                    scrollPosition = scrollTarget;
+
+                pages.Y = -scrollPosition;
+            }
+
+            // It's at the bottom of the first page, over what's scrolled: gone once it's scrolled down.
+            onlineRankingButton.Alpha = Math.Clamp(1 - scrollPosition / 100, 0, 1);
         }
 
         /// <summary>
