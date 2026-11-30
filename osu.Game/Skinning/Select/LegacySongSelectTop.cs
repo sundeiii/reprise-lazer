@@ -567,7 +567,11 @@ namespace osu.Game.Skinning.Select
         /// </summary>
         public static Texture? StablePicture(ISkinSource skin, TextureStore textures, string name, out Vector2 size)
         {
-            var texture = skin.GetTexture(name);
+            // The player's skin's own picture only: not one of lazer's built-in skins it falls back to (the classic one's "selection-ranked"
+            // is a newer picture, a heart, where stable shows its chevrons).
+            var texture = skin.AllSources.Where(s => !(s is Skin { } builtIn && builtIn.SkinInfo.PerformRead(i => i.Protected)))
+                              .Select(s => s.GetTexture(name))
+                              .FirstOrDefault(t => t != null);
 
             if (texture != null)
             {

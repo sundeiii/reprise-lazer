@@ -42,6 +42,9 @@ namespace osu.Game.Tests.Visual.SongSelect
         [Resolved]
         private SkinManager skins { get; set; } = null!;
 
+        [Resolved]
+        private osu.Framework.Graphics.Textures.TextureStore textures { get; set; } = null!;
+
         // The game provides this; the stable footer's player card uses it.
         [Cached(typeof(LocalUserStatisticsProvider))]
         private readonly TestSceneLegacyFooter.TestUserStatisticsProvider userStatisticsProvider = new TestSceneLegacyFooter.TestUserStatisticsProvider();
@@ -139,6 +142,35 @@ namespace osu.Game.Tests.Visual.SongSelect
                                                             .ChildrenOfType<Sprite>().Any(sp => sp.Texture != null && sp.Size == new osuTK.Vector2(15, 26) && sp.Alpha > 0) == true);
             AddUntilStep("\"Latest pending version\"", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().SingleOrDefault()?
                                                                    .ChildrenOfType<Sprite>().Any(sp => sp.Texture != null && sp.Size == new osuTK.Vector2(343, 48)) == true);
+
+            AddStep("reset", () =>
+            {
+                Config.SetValue(OsuSetting.StableSongSelect, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
+        // Reprise: a ranked map's icon is stable's chevrons, not the heart of lazer's built-in classic skin (a skin without its own picture
+        // fell back to that one first).
+        [Test]
+        public void TestStableRankedIcon()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(set =>
+            {
+                set.Status = BeatmapOnlineStatus.Ranked;
+
+                foreach (var b in set.Beatmaps)
+                    b.Status = BeatmapOnlineStatus.Ranked;
+            }, 1, 0);
+
+            AddUntilStep("stable's chevrons shown", () => SongSelect.ChildrenOfType<LegacySongSelectTop>().SingleOrDefault()?
+                                                              .ChildrenOfType<Sprite>().Any(sp => sp.Texture != null && sp.Texture == textures.Get(@"Stable/selection-ranked@2x")) == true);
+            AddAssert("not the classic skin's heart", () => SongSelect.ChildrenOfType<LegacySongSelectTop>().Single()
+                                                                .ChildrenOfType<Sprite>().All(sp => sp.Texture == null || sp.Texture != skins.DefaultClassicSkin.GetTexture(@"selection-ranked")));
 
             AddStep("reset", () =>
             {
