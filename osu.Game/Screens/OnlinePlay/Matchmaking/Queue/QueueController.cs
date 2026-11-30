@@ -110,16 +110,20 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         }
 
         /// <summary>
-        /// Reprise: back into a ranked play match: its queue screen, which takes the game into the match once its room is joined (as when a
-        /// match is found).
+        /// Reprise: back into a ranked play match, the way a found match goes: the matchmaking intro (it gives the queue screen its colours;
+        /// pushing the queue screen alone crashed), whose queue screen takes the game into the match once its room is joined.
         /// </summary>
         public void RejoinRankedPlayMatch(long roomId, string password)
         {
             game?.PerformFromScreen(screen =>
             {
-                screen.Push(new ScreenQueue(MatchmakingPoolType.RankedPlay));
                 onMatchmakingRoomReady(roomId, password);
-            }, new[] { typeof(osu.Game.Screens.Menu.MainMenu) });
+
+                if (screen is ScreenIntro || screen is ScreenQueue)
+                    return;
+
+                screen.Push(new ScreenIntro(MatchmakingPoolType.RankedPlay));
+            }, new[] { typeof(osu.Game.Screens.Menu.MainMenu), typeof(ScreenIntro), typeof(ScreenQueue) });
         }
 
         /// <summary>

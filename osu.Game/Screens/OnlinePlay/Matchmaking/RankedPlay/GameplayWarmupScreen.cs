@@ -202,7 +202,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
 
             if (card == null)
             {
-                Logger.Log($"Played card {matchInfo.LastPlayedCard.Card.ID} was not on the screen.", level: LogLevel.Error);
+                // Reprise: a round played again (called off for a player who dropped) comes here from gameplay, without the card on screen.
+                if (previous is PickScreen or OpponentPickScreen)
+                    Logger.Log($"Played card {matchInfo.LastPlayedCard.Card.ID} was not on the screen.", level: LogLevel.Error);
 
                 card = new RankedPlayCard(matchInfo.LastPlayedCard)
                 {

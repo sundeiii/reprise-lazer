@@ -425,6 +425,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
             if (e.Last is not MultiplayerPlayerLoader playerLoader)
                 return;
 
+            // Reprise: as Multiplayer does, nothing to do when the server already ended gameplay (a round called off for a player who
+            // dropped): aborting then only failed with an error.
+            if (client.LocalUser?.State == MultiplayerUserState.Idle)
+                return;
+
             if (!playerLoader.GameplayPassed)
             {
                 client.AbortGameplay().FireAndForget();

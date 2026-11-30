@@ -482,7 +482,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             float minDistToCursor = float.MaxValue;
             Vector2 closestPointToCursor = Vector2.Zero;
             Color4 closestColourToCursor = Color4.White;
-            int closestRatingToCursor = 0;
+            string closestRatingToCursor = string.Empty;
             string closestValueToCursor = string.Empty;
 
             if (userRating != null)
@@ -493,7 +493,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 minDistToCursor = Vector2.Distance(e.ScreenSpaceMousePosition, userRatingPos1);
                 closestPointToCursor = userRatingPos1;
                 closestColourToCursor = colours.Green;
-                closestRatingToCursor = userRating.Value;
+                closestRatingToCursor = userRating.Value.ToString();
                 closestValueToCursor = $"Your rating ({userRating})";
 
                 float d = Vector2.Distance(e.ScreenSpaceMousePosition, userRatingPos2);
@@ -507,7 +507,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             for (int i = 0; i < data.Length; i++)
             {
-                Vector2 pos = barsContainer.ToScreenSpace(pointOnGraph(data[i].x, data[i].y) * barsContainer.DrawSize);
+                // Reprise: the top of the bar's middle (it was the step's start, left of the bar), and the step's whole range.
+                Vector2 pos = barsContainer.ToScreenSpace(new Vector2(pointOnGraph(data[i].x, data[i].y).X + pointOnGraph(xRange.min + bucket_size, 0).X / 2,
+                    pointOnGraph(data[i].x, data[i].y).Y) * barsContainer.DrawSize);
                 float d = Vector2.Distance(e.ScreenSpaceMousePosition, pos);
 
                 if (d < minDistToCursor)
@@ -515,7 +517,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     minDistToCursor = d;
                     closestPointToCursor = pos;
                     closestColourToCursor = colourProvider.Colour0;
-                    closestRatingToCursor = data[i].x;
+                    closestRatingToCursor = $"{data[i].x}–{data[i].x + bucket_size}";
                     closestValueToCursor = $"Players: {data[i].y}";
                 }
             }
@@ -527,7 +529,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             {
                 currentCount += data[i].y;
 
-                Vector2 pos = cumulativePath.ToScreenSpace(cumulativePath.Vertices[i] + new Vector2(2));
+                // Reprise: the path starts with a 0% point, so a step's point is the one after.
+                Vector2 pos = cumulativePath.ToScreenSpace(cumulativePath.Vertices[i + 1] + new Vector2(2));
                 float d = Vector2.Distance(e.ScreenSpaceMousePosition, pos);
 
                 if (d < minDistToCursor)
@@ -535,7 +538,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     minDistToCursor = d;
                     closestPointToCursor = pos;
                     closestColourToCursor = colours.Yellow;
-                    closestRatingToCursor = data[i].x;
+                    closestRatingToCursor = $"below {data[i].x + bucket_size}";
                     closestValueToCursor = $"Cumulative: {(float)currentCount / totalCount:P1}";
                 }
             }
@@ -744,7 +747,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             {
                 this.content = content;
 
-                ratingText.Text = content.Rating.ToString();
+                ratingText.Text = content.Rating;
                 valueColour.Colour = content.Colour;
                 valueText.Text = content.Value;
             }
@@ -779,7 +782,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             public Color4 Colour;
             public Vector2 Position;
 
-            public int Rating;
+            public string Rating = string.Empty;
             public string Value = string.Empty;
         }
     }
