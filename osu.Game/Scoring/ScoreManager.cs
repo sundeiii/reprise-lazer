@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -85,8 +85,24 @@ namespace osu.Game.Scoring
         }
 
         /// <summary>The first score found by the query that's on the beatmap with this hash (any, without one).</summary>
-        private ScoreInfo? queryOnBeatmap(Expression<Func<ScoreInfo, bool>> query, string beatmapHash) =>
-            Realm.Run(r => r.All<ScoreInfo>().Where(query).AsEnumerable().FirstOrDefault(s => SameBeatmap(s, beatmapHash))?.Detach());
+        private ScoreInfo? queryOnBeatmap(Expression<Func<ScoreInfo, bool>> query, string beatmapHash, IScoreInfo? original = null) =>
+            Realm.Run(r => pickCopy(r.All<ScoreInfo>().Where(query).AsEnumerable().Where(s => SameBeatmap(s, beatmapHash)).ToList(), original)?.Detach());
+
+        /// <summary>
+        /// Reprise: of several local copies of one online score (the one kept when it was played, and one downloaded since), the one with the
+        /// mods the server has for it (a score corrected on the server, Hidden added, played back without it from the copy kept at the
+        /// time), else the latest.
+        /// </summary>
+        private static ScoreInfo? pickCopy(IReadOnlyList<ScoreInfo> copies, IScoreInfo? original)
+        {
+            if (copies.Count <= 1 || original == null)
+                return copies.LastOrDefault();
+
+            var wanted = original.Mods.Select(m => m.Acronym).OrderBy(a => a, StringComparer.Ordinal).ToArray();
+
+            return copies.LastOrDefault(c => c.Mods.Select(m => m.Acronym).OrderBy(a => a, StringComparer.Ordinal).SequenceEqual(wanted))
+                   ?? copies.Last();
+        }
 
         /// <summary>
         /// Reprise: whether a local score is on the beatmap with this hash (or no hash is known to check against). A score matched
@@ -113,10 +129,10 @@ namespace osu.Game.Scoring
             long legacyOnlineId = originalScoreInfo.LegacyOnlineID;
 
             if (onlineId > 0)
-                databasedScoreInfo ??= queryOnBeatmap(s => s.OnlineID == onlineId, beatmapHash);
+                databasedScoreInfo ??= queryOnBeatmap(s => s.OnlineID == onlineId, beatmapHash, originalScoreInfo);
 
             if (legacyOnlineId > 0)
-                databasedScoreInfo ??= queryOnBeatmap(s => s.LegacyOnlineID == legacyOnlineId, beatmapHash);
+                databasedScoreInfo ??= queryOnBeatmap(s => s.LegacyOnlineID == legacyOnlineId, beatmapHash, originalScoreInfo);
 
             if (databasedScoreInfo == null)
             {

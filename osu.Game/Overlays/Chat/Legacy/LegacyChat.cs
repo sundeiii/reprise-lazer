@@ -88,7 +88,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         private readonly Container layout;
         private Container chat = null!;
         private Container tabs = null!;
-        private OsuScrollContainer messageScroll = null!;
+        private MessageScroll messageScroll = null!;
         private FillFlowContainer<ChatLine> messages = null!;
         private LegacyChatTextBox textBox = null!;
         private Container ticker = null!;
@@ -279,7 +279,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                             Height = 22,
                             Colour = new Color4(200, 200, 200, 50),
                         },
-                        messageScroll = new OsuScrollContainer
+                        messageScroll = new MessageScroll
                         {
                             Position = new Vector2(2, 14) * u,
                             RelativeSizeAxes = Axes.X,
@@ -436,7 +436,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                 channelManager.CurrentChannel.Value = open;
         }
 
-        private float lastWidth;
+        private (int Tabs, int Panels) lastFits = (-1, -1);
 
         protected override void Update()
         {
@@ -449,9 +449,13 @@ namespace osu.Game.Overlays.Chat.Legacy
             // Stable's messages sit at the bottom, just above the line being typed: a few start there, not under the tabs.
             messages.Margin = new MarginPadding { Top = Math.Max(0, messageScroll.DrawHeight - messages.DrawHeight) };
 
-            if (layout.Width != lastWidth)
+            // Only when what fits changes (tabs in a row, panels across): the width moves a little all the time, and the tabs were built
+            // again each time (hundreds of milliseconds, in gameplay too: the chat stays on the screen for its ticker).
+            var fits = ((int)((layout.Width / u - 46 - 30) / tab_width), (int)((layout.Width / u - 25) / 205));
+
+            if (fits != lastFits)
             {
-                lastWidth = layout.Width;
+                lastFits = fits;
                 updateTabs();
                 Scheduler.AddOnce(layoutUsers);
             }
@@ -627,16 +631,11 @@ namespace osu.Game.Overlays.Chat.Legacy
 
             if (channel == shownChannel)
             {
-                bool atEnd = messageScroll.IsScrolledToEnd(10);
-
                 foreach (var m in list)
                     messages.Add(new ChatLine(m, api.LocalUser.Value, channel));
 
                 while (messages.Count > message_limit)
                     messages.Remove(messages[0], true);
-
-                if (atEnd)
-                    scrollToEnd();
             }
             else if (alerting.Add(channel))
                 updateTabs();
@@ -757,7 +756,48 @@ namespace osu.Game.Overlays.Chat.Legacy
             scrollToEnd();
         }
 
-        private void scrollToEnd() => Schedule(() => messageScroll.ScrollToEnd(false));
+        // Back to the newest, staying there as the lines are laid out (scrolled once, the lines' heights not known yet, it stopped short of
+        // the end: the messages seemed to jump up).
+        private void scrollToEnd() => messageScroll.FollowEnd = true;
+
+        /// <summary>
+        /// The messages' scroll: kept at the newest message while following it (as stable's chat), whatever the lines' heights turn out to
+        /// be; scrolling up stops that, scrolling back to the end starts it again.
+        /// </summary>
+        private partial class MessageScroll : OsuScrollContainer
+        {
+            public bool FollowEnd = true;
+
+            protected override bool OnScroll(ScrollEvent e)
+            {
+                bool handled = base.OnScroll(e);
+                updateFollowing(e.ScrollDelta.Y);
+                return handled;
+            }
+
+            protected override void OnDrag(DragEvent e)
+            {
+                base.OnDrag(e);
+                updateFollowing(e.Delta.Y);
+            }
+
+            // Up (towards older ones) stops following; at the end again, it follows.
+            private void updateFollowing(float delta)
+            {
+                if (delta > 0)
+                    FollowEnd = false;
+                else if (IsScrolledToEnd(10))
+                    FollowEnd = true;
+            }
+
+            protected override void UpdateAfterChildren()
+            {
+                base.UpdateAfterChildren();
+
+                if (FollowEnd && !IsScrolledToEnd(1))
+                    ScrollToEnd(false);
+            }
+        }
 
         #endregion
 
