@@ -37,8 +37,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Components
         [Resolved]
         private IAPIProvider api { get; set; } = null!;
 
-        [Resolved]
-        private RankedPlayMatchInfo matchInfo { get; set; } = null!;
+        // Absent over gameplay (another screen), where it's shown for a user by ShowFor and hears nothing itself.
+        [Resolved(canBeNull: true)]
+        private RankedPlayMatchInfo? matchInfo { get; set; }
 
         [Resolved]
         private UserLookupCache users { get; set; } = null!;
@@ -124,8 +125,12 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Components
         {
             base.LoadComplete();
 
-            client.UserLeft += onUserLeft;
             client.UserJoined += onUserJoined;
+
+            if (matchInfo == null)
+                return;
+
+            client.UserLeft += onUserLeft;
 
             stage.BindTo(matchInfo.Stage);
             stage.BindValueChanged(s =>
@@ -147,18 +152,24 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay.Components
                 if (!inMatch || client.Room?.Users.Any(u => u.UserID == user.UserID) == true)
                     return;
 
-                absentUserId = user.UserID;
-                text.Text = "Your opponent lost connection.";
-                this.FadeIn(300, Easing.OutQuint);
-
-                // The server says only who it was (their id).
-                users.GetUserAsync(user.UserID).ContinueWith(t => Schedule(() =>
-                {
-                    if (absentUserId == user.UserID && t.IsCompletedSuccessfully && t.GetResultSafely() is { } found)
-                        text.Text = $"{found.Username} lost connection.";
-                }));
+                ShowFor(user.UserID);
             }, show_delay);
         });
+
+        /// <summary>Shows that the user's game dropped (at once: over gameplay, which the server just called off).</summary>
+        public void ShowFor(int userId)
+        {
+            absentUserId = userId;
+            text.Text = "Your opponent lost connection.";
+            this.FadeIn(300, Easing.OutQuint);
+
+            // The server says only who it was (their id).
+            users.GetUserAsync(userId).ContinueWith(t => Schedule(() =>
+            {
+                if (absentUserId == userId && t.IsCompletedSuccessfully && t.GetResultSafely() is { } found)
+                    text.Text = $"{found.Username} lost connection.";
+            }));
+        }
 
         private void onUserJoined(MultiplayerRoomUser user) => Schedule(() =>
         {

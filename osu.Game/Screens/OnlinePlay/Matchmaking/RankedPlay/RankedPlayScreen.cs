@@ -307,14 +307,31 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
 
         private void onUserStateChanged(MultiplayerRoomUser user, MultiplayerUserState state)
         {
-            if (user.Equals(client.LocalUser) && state == MultiplayerUserState.Idle)
-                this.MakeCurrent();
+            if (!user.Equals(client.LocalUser) || state != MultiplayerUserState.Idle)
+                return;
+
+            // Reprise: taken out of the map because the opponent's game dropped (the server called the round off): said over the map for a
+            // few seconds first, rather than it just vanishing. (Their leaving arrives just after; anything else goes back at once.)
+            if (gameplay?.IsCurrentScreen() == true)
+            {
+                int opponentId = matchInfo.OpponentId;
+
+                // Timed by the map's screen: this one, behind it, doesn't run what it schedules.
+                gameplay.TakenOut(opponentId,
+                    () => client.Room?.Users.Any(u => u.UserID == opponentId) == false && stage.Value != RankedPlayStage.Ended,
+                    () => this.MakeCurrent());
+                return;
+            }
+
+            this.MakeCurrent();
         }
+
+        private ScreenGameplay? gameplay;
 
         private void onLoadRequested() => Scheduler.Add(() =>
         {
             sampleStart?.Play();
-            this.Push(new MultiplayerPlayerLoader(() => new ScreenGameplay(new Room(room), new PlaylistItem(client.Room!.CurrentPlaylistItem), room.Users.ToArray())));
+            this.Push(new MultiplayerPlayerLoader(() => gameplay = new ScreenGameplay(new Room(room), new PlaylistItem(client.Room!.CurrentPlaylistItem), room.Users.ToArray())));
         });
 
         // Reprise: the stage last shown, so showing the one it's at on (re)joining mid-match and its change arriving too show it once.
