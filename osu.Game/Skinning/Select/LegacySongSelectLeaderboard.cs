@@ -8,6 +8,7 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
@@ -178,12 +179,16 @@ namespace osu.Game.Skinning.Select
 
             InternalChildren = new Drawable[]
             {
-                // Stable's: the selected mods written out, faint, low on the left (60,397 in its 640x480), under the scores.
+                // Stable's: the selected mods written out, faint, low on the left (60,397 in its 640x480), under the scores: its 30pt regular
+                // text (not bold) at half white, with its dark border round the letters.
                 selectedModsText = new OsuSpriteText
                 {
                     Position = new Vector2(60, 397) * 1.6f,
-                    Font = StableFont.Like(OsuFont.GetFont(size: 48, weight: FontWeight.Bold)),
+                    Font = StableFont.Like(OsuFont.GetFont(size: 48, weight: FontWeight.Regular)),
                     Colour = new Color4(255, 255, 255, 128),
+                    Shadow = true,
+                    ShadowColour = Color4.Black.Opacity(0.6f),
+                    ShadowOffset = new Vector2(0, 0.04f),
                 },
                 // Not stable's: the mods' score multiplier under them (stable shows it only in its mod selection).
                 scoreMultiplierText = new OsuSpriteText
