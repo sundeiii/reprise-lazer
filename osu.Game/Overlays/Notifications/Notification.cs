@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -38,6 +38,12 @@ namespace osu.Game.Overlays.Notifications
         /// own text another way (a private message's or a mention's, which left the bubble empty).
         /// </summary>
         public virtual LocalisableString BubbleText => Text;
+
+        /// <summary>Reprise: the colour of its osu!stable bubble (its border), when it has stable's own (null: by its kind).</summary>
+        public virtual Color4? BubbleColour => null;
+
+        /// <summary>Reprise: how long its osu!stable bubble stays, when stable had a set time for it (null: by its length).</summary>
+        public virtual double? BubbleDuration => null;
 
         /// <summary>
         /// Important notifications display for longer, and announce themselves at an OS level (ie flashing the taskbar).

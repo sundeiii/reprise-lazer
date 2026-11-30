@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Collections.Generic;
@@ -270,6 +270,10 @@ namespace osu.Game.Online
             }
 
             public override string PopInSampleName => "UI/notification-friend-online";
+
+            public override Color4? BubbleColour => new Color4(154, 205, 50, 255);
+
+            public override double? BubbleDuration => 8000;
         }
 
         private partial class MultipleFriendsOnlineNotification : SimpleNotification
@@ -289,6 +293,10 @@ namespace osu.Game.Online
             }
 
             public override string PopInSampleName => "UI/notification-friend-online";
+
+            public override Color4? BubbleColour => new Color4(154, 205, 50, 255);
+
+            public override double? BubbleDuration => 8000;
         }
 
         private partial class SingleFriendOfflineNotification : UserAvatarNotification
@@ -309,6 +317,10 @@ namespace osu.Game.Online
             }
 
             public override string PopInSampleName => "UI/notification-friend-offline";
+
+            public override Color4? BubbleColour => new Color4(255, 69, 0, 255);
+
+            public override double? BubbleDuration => 8000;
         }
 
         private partial class MultipleFriendsOfflineNotification : SimpleNotification
@@ -328,6 +340,10 @@ namespace osu.Game.Online
             }
 
             public override string PopInSampleName => "UI/notification-friend-offline";
+
+            public override Color4? BubbleColour => new Color4(255, 69, 0, 255);
+
+            public override double? BubbleDuration => 8000;
         }
     }
 }

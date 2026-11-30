@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 #nullable disable
@@ -22,6 +22,7 @@ using osu.Game.Graphics;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
+using osuTK.Graphics;
 using osu.Game.Overlays.Notifications;
 using osu.Game.Resources.Localisation.Web;
 
@@ -190,7 +191,13 @@ namespace osu.Game.Online.Chat
             }
 
             // Reprise: osu!stable's bubble, as stable wrote one.
-            public override LocalisableString BubbleText => $"{message.Sender.Username}: {message.Content.Truncate(truncate_length)}";
+            // Stable's words (ChatEngine_PrivateMessageReceived).
+            public override LocalisableString BubbleText => $"You received a private message from '{message.Sender.Username}'.  Click to read it.";
+
+            // Stable's (ChatEngine): dark orchid, 6 seconds.
+            public override Color4? BubbleColour => new Color4(153, 50, 204, 255);
+
+            public override double? BubbleDuration => 6000;
 
             [BackgroundDependencyLoader]
             private void load(ChatOverlay chatOverlay, INotificationOverlay notificationOverlay, OverlayColourProvider colourProvider)
@@ -233,7 +240,13 @@ namespace osu.Game.Online.Chat
             }
 
             // Reprise: osu!stable's bubble.
-            public override LocalisableString BubbleText => $"{message.Sender.Username} ({channel.Name}): {message.Content.Truncate(truncate_length)}";
+            // Stable's words (ChatEngine_Mention).
+            public override LocalisableString BubbleText => $"Your name was mentioned in chat by '{message.Sender.Username}'.  Click to find out why!";
+
+            // Stable's (ChatEngine): dark orchid, 6 seconds.
+            public override Color4? BubbleColour => new Color4(153, 50, 204, 255);
+
+            public override double? BubbleDuration => 6000;
 
             [BackgroundDependencyLoader]
             private void load(ChatOverlay chatOverlay, INotificationOverlay notificationOverlay, OverlayColourProvider colourProvider)

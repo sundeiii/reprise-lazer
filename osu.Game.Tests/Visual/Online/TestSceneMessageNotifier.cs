@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 #nullable disable
@@ -136,8 +136,9 @@ namespace osu.Game.Tests.Visual.Online
                 privateMessageChannel.AddNewMessages(messages.ToArray());
             });
             AddAssert("1 notification fired", () => testContainer.NotificationOverlay.UnreadCount.Value == 1);
-            AddUntilStep("its bubble has the newest message", () => testContainer.NotificationOverlay.ChildrenOfType<MessageNotifier.PrivateMessageNotification>()
-                                                                                .FirstOrDefault()?.BubbleText.ToString(), () => Is.EqualTo($"{friend.Username}: hi girlboss"));
+            AddUntilStep("its bubble says who from, as stable's", () => testContainer.NotificationOverlay.ChildrenOfType<MessageNotifier.PrivateMessageNotification>()
+                                                                                .FirstOrDefault()?.BubbleText.ToString(),
+                () => Is.EqualTo($"You received a private message from '{friend.Username}'.  Click to read it."));
         }
 
         [Test]

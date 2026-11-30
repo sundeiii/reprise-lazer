@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -71,7 +71,7 @@ namespace osu.Game.Overlays.Notifications
             if (bubbles.Any(b => !b.Closed && b.Text == text.ToString()))
                 return;
 
-            var bubble = new Bubble(texture, text.ToString(), colourOf(notification), durationOf(text.ToString()), DrawHeight)
+            var bubble = new Bubble(texture, text.ToString(), notification.BubbleColour ?? colourOf(notification), notification.BubbleDuration ?? durationOf(text.ToString()), DrawHeight)
             {
                 Anchor = Anchor.BottomRight,
                 Origin = Anchor.BottomRight,
