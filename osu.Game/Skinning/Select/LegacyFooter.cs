@@ -3,6 +3,7 @@
 
 using System;
 using osu.Framework.Allocation;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
@@ -23,6 +24,12 @@ namespace osu.Game.Skinning.Select
         private Container components = null!;
         private LogoTrackingContainer logoTrackingContainer = null!;
         private IDisposable? logoTracking;
+
+        // Reprise: stable's corner logo (SongSelection's s_Osu and s_Osu2): one drawn behind the footer's art (the skin's mascot covers it),
+        // and the one clicked, over everything but almost unseen, fading in while it's hovered: it comes out from behind the art.
+        private OsuLogo? trackedLogo;
+        private bool trackedLogoShown;
+        private const float hidden_logo_alpha = 0.01f;
 
         private const float buttons_pos_4_3 = 120 * 1.6f;
         private const float buttons_pos_16_9 = 140 * 1.6f;
@@ -55,6 +62,20 @@ namespace osu.Game.Skinning.Select
                 createBottom(skin, config.Is2015(skin)
                     ? textures.Get(@"Stable/songselect-bottom@2x")
                     : null),
+                // Stable's logo behind the footer's art (above the bar, under the buttons and their pictures), beating with the song.
+                new NoInputContainer
+                {
+                    Anchor = Anchor.BottomRight,
+                    Origin = Anchor.Centre,
+                    Position = new Vector2(-76, -36),
+                    BypassAutoSizeAxes = Axes.Both,
+                    Child = new OsuLogo
+                    {
+                        Anchor = Anchor.Centre,
+                        Origin = Anchor.Centre,
+                        Scale = new Vector2(0.4f),
+                    },
+                },
                 new ClickableContainer
                 {
                     Anchor = Anchor.BottomLeft,
@@ -204,12 +225,44 @@ namespace osu.Game.Skinning.Select
         public void StartTrackingLogo(OsuLogo logo, float duration = 0, Easing easing = Easing.None)
         {
             logoTracking = logoTrackingContainer.StartTracking(logo, duration, easing);
+
+            trackedLogo = logo;
+            trackedLogoShown = false;
+            logo.FadeColour(Color4.White.Opacity(hidden_logo_alpha), duration);
         }
 
         public void StopTrackingLogo()
         {
             logoTracking?.Dispose();
             logoTracking = null;
+
+            // Fully seen again for whatever it does next (into the map's loading, back to the menu).
+            trackedLogo?.FadeColour(Color4.White, 100);
+            trackedLogo = null;
+        }
+
+        protected override void UpdateAfterChildren()
+        {
+            base.UpdateAfterChildren();
+
+            if (trackedLogo == null)
+                return;
+
+            // Stable's: in over 100ms while the mouse is on it.
+            bool shown = trackedLogo.IsHovered;
+
+            if (shown != trackedLogoShown)
+            {
+                trackedLogoShown = shown;
+                trackedLogo.FadeColour(Color4.White.Opacity(shown ? 1 : hidden_logo_alpha), 100);
+            }
+        }
+
+        /// <summary>Its contents seen, never clicked or hovered.</summary>
+        private partial class NoInputContainer : Container
+        {
+            public override bool PropagatePositionalInputSubTree => false;
+            public override bool PropagateNonPositionalInputSubTree => false;
         }
     }
 }
