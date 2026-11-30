@@ -18,16 +18,19 @@ using osu.Framework.Input.Events;
 using osu.Framework.Localisation;
 using osu.Game.Audio;
 using osu.Game.Configuration;
-using osu.Game.Database;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.API;
+using osu.Game.Online.API.Requests;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Online.Chat;
 using osu.Game.Online.Metadata;
+using osu.Game.Overlays.Chat.Listing;
 using osu.Game.Overlays.Settings.Rendering.Stable;
+using osu.Game.Rulesets;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Skinning;
 using osu.Game.Skinning.Select;
 using osu.Game.Users;
@@ -79,9 +82,6 @@ namespace osu.Game.Overlays.Chat.Legacy
         private MetadataClient? metadataClient { get; set; }
 
         [Resolved]
-        private UserLookupCache? userLookupCache { get; set; }
-
-        [Resolved]
         private TextureStore textures { get; set; } = null!;
 
         private readonly Container layout;
@@ -112,6 +112,16 @@ namespace osu.Game.Overlays.Chat.Legacy
         private readonly IBindableDictionary<int, UserPresence> presences = new BindableDictionary<int, UserPresence>();
         private readonly Dictionary<int, APIUser> onlineUsers = new Dictionary<int, APIUser>();
         private readonly Dictionary<int, Bindable<UserPresence?>> userPresences = new Dictionary<int, Bindable<UserPresence?>>();
+        private readonly Dictionary<int, Bindable<UserStatistics?>> userStatistics = new Dictionary<int, Bindable<UserStatistics?>>();
+        private readonly HashSet<int> lookingUp = new HashSet<int>();
+
+        private readonly Dictionary<(int, string), UserStatistics?> modeStatistics = new Dictionary<(int, string), UserStatistics?>();
+
+        [Resolved]
+        private IBindable<RulesetInfo> ruleset { get; set; } = null!;
+
+        [Resolved(CanBeNull = true)]
+        private IBindable<IReadOnlyList<Mod>>? selectedMods { get; set; }
 
         private readonly Bindable<UserFilter> filter = new Bindable<UserFilter>();
         private readonly Bindable<UserSort> sort = new Bindable<UserSort>(UserSort.Rank);
@@ -326,7 +336,11 @@ namespace osu.Game.Overlays.Chat.Legacy
             base.LoadComplete();
 
             joinedChannels.BindTo(channelManager.JoinedChannels);
-            joinedChannels.BindCollectionChanged((_, _) => updateTabs(), true);
+            joinedChannels.BindCollectionChanged((_, _) =>
+            {
+                updateTabs();
+                ensureChannelOpen();
+            }, true);
 
             currentChannel.BindTo(channelManager.CurrentChannel);
             currentChannel.BindValueChanged(c => showChannel(c.NewValue), true);
@@ -336,6 +350,33 @@ namespace osu.Game.Overlays.Chat.Legacy
                 presences.BindTo(metadataClient.UserPresences);
                 presences.BindCollectionChanged((_, _) => Scheduler.AddOnce(updateOnlineUsers));
             }
+
+            ruleset.BindValueChanged(_ => Scheduler.AddOnce(updateStatistics));
+            selectedMods?.BindValueChanged(_ => Scheduler.AddOnce(updateStatistics));
+        }
+
+        private void updateStatistics()
+        {
+            foreach (var (id, statistics) in userStatistics)
+            {
+                if (onlineUsers.TryGetValue(id, out var user))
+                    statistics.Value = statisticsOf(user);
+            }
+
+            Scheduler.AddOnce(layoutUsers);
+        }
+
+        // Stable's chat always has a channel open (#osu first): the game's leaves none, or its channel list, until one's picked.
+        private void ensureChannelOpen()
+        {
+            if (!ChatShown || currentChannel.Value is not (null or ChannelListing.ChannelListingChannel))
+                return;
+
+            var channels = tabChannels.ToList();
+            var open = channels.FirstOrDefault(c => c.Name == @"#osu") ?? channels.FirstOrDefault();
+
+            if (open != null)
+                channelManager.CurrentChannel.Value = open;
         }
 
         private float lastWidth;
@@ -370,6 +411,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             chat.ClearTransforms();
             chat.MoveToY((chat_top + 80) * u).MoveToY(chat_top * u, 400, Easing.OutSine);
             chat.FadeIn(300);
+            ensureChannelOpen();
             scrollToEnd();
             FocusTextBox();
         }
@@ -590,27 +632,65 @@ namespace osu.Game.Overlays.Chat.Legacy
                     userPresences[id] = presence = new Bindable<UserPresence?>();
 
                 presence.Value = presences.TryGetValue(id, out var p) ? p : null;
+            }
 
-                if (onlineUsers.ContainsKey(id))
-                    continue;
+            // Looked up with their statistics in every mode (a plain lookup has none: every panel said 0pp, 0.00%, Lv0).
+            int[] wanted = ids.Where(id => !onlineUsers.ContainsKey(id) && !lookingUp.Contains(id)).ToArray();
 
-                userLookupCache?.GetUserAsync(id).ContinueWith(t => Schedule(() =>
+            foreach (int[] batch in wanted.Chunk(GetUsersRequest.MAX_IDS_PER_REQUEST))
+            {
+                lookingUp.UnionWith(batch);
+
+                var request = new GetUsersRequest(batch);
+                request.Success += response => Schedule(() =>
                 {
-                    if (t.IsCompletedSuccessfully && t.GetResultSafely() is APIUser user && presences.ContainsKey(id))
-                    {
-                        onlineUsers[id] = user;
-                        Scheduler.AddOnce(layoutUsers);
-                    }
-                }));
+                    lookingUp.ExceptWith(batch);
+
+                    foreach (var user in response.Users.Where(user => presences.ContainsKey(user.Id)))
+                        onlineUsers[user.Id] = user;
+
+                    Scheduler.AddOnce(layoutUsers);
+                });
+                request.Failure += _ => Schedule(() => lookingUp.ExceptWith(batch));
+                api.Queue(request);
             }
 
             foreach (int gone in onlineUsers.Keys.Where(id => !presences.ContainsKey(id)).ToArray())
             {
                 onlineUsers.Remove(gone);
                 userPresences.Remove(gone);
+                userStatistics.Remove(gone);
             }
 
             Scheduler.AddOnce(layoutUsers);
+        }
+
+        // In the mode being played here (as stable's list): with Relax or Autopilot on, that mode's, as the player's own panel.
+        private UserStatistics? statisticsOf(APIUser user)
+        {
+            var mode = ruleset.Value.ForMods(selectedMods?.Value ?? Array.Empty<Mod>());
+            UserStatistics? stats;
+
+            if (mode.ShortName == ruleset.Value.ShortName)
+                stats = user.RulesetsStatistics?.GetValueOrDefault(mode.ShortName);
+            else if (!modeStatistics.TryGetValue((user.Id, mode.ShortName), out stats))
+            {
+                // Not in the users' lookup (it has the four vanilla modes): asked for per player, once.
+                modeStatistics[(user.Id, mode.ShortName)] = null;
+
+                var request = new GetUserRequest(user.Id, mode);
+                request.Success += found => Schedule(() =>
+                {
+                    modeStatistics[(user.Id, mode.ShortName)] = found.Statistics;
+                    Scheduler.AddOnce(updateStatistics);
+                });
+                api.Queue(request);
+            }
+
+            if (stats != null)
+                stats.User ??= user;
+
+            return stats;
         }
 
         // Stable's: user panels 205 across and 52 down, as many across as fit; locked, the ones shown keep their places.
@@ -640,7 +720,7 @@ namespace osu.Game.Overlays.Chat.Legacy
 
             shown = sort.Value switch
             {
-                UserSort.Rank => shown.OrderBy(user => user.Statistics?.GlobalRank ?? int.MaxValue).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
+                UserSort.Rank => shown.OrderBy(user => statisticsOf(user)?.GlobalRank ?? int.MaxValue).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
                 UserSort.Location => shown.OrderBy(user => user.CountryCode.GetDescription()).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
                 _ => shown.OrderBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
             };
@@ -665,10 +745,13 @@ namespace osu.Game.Overlays.Chat.Legacy
                 {
                     var user = onlineUsers[id];
 
+                    if (!userStatistics.TryGetValue(id, out var statistics))
+                        userStatistics[id] = statistics = new Bindable<UserStatistics?>(statisticsOf(user));
+
                     userPanels.Add(panel = new LegacyFooterUser
                     {
                         User = user,
-                        Statistics = new Bindable<UserStatistics?>(user.Statistics),
+                        Statistics = statistics,
                         Extended = true,
                         Presence = userPresences.GetValueOrDefault(id) ?? new Bindable<UserPresence?>(),
                     });
@@ -779,12 +862,21 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        /// <summary>A channel's tab: its name (a private chat's, the other player's).</summary>
+        /// <summary>A channel's tab: its name (a private chat's is the other player's).</summary>
         private partial class ChannelTab : Tab
         {
             public ChannelTab(Channel channel, Texture? texture)
-                : base(channel.Type == ChannelType.PM ? channel.Users.FirstOrDefault()?.Username ?? channel.Name : channel.Name, texture, tab_colour, tab_colour_alert)
+                : base(nameOf(channel), texture, tab_colour, tab_colour_alert)
             {
+            }
+
+            // A private chat from the server knows its player by id only (no name): the channel's own name is theirs.
+            private static string nameOf(Channel channel)
+            {
+                if (!string.IsNullOrEmpty(channel.Name))
+                    return channel.Name;
+
+                return channel.Users.Select(u => u.Username).FirstOrDefault(n => !string.IsNullOrEmpty(n)) ?? string.Empty;
             }
         }
 

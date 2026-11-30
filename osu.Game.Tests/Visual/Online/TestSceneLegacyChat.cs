@@ -17,6 +17,7 @@ using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Online.Chat;
 using osu.Game.Overlays;
 using osu.Game.Overlays.Chat.Legacy;
+using osu.Game.Overlays.Chat.Listing;
 using osu.Game.Skinning;
 using osu.Game.Tests.Resources;
 using osuTK.Input;
@@ -123,6 +124,21 @@ namespace osu.Game.Tests.Visual.Online
             AddStep("hide", () => chatOverlay.Hide());
             // It stays on the screen (for its ticker), its own parts gone.
             AddUntilStep("chat hidden", () => !legacy.ChatShown);
+        }
+
+        // A private chat from the server knows its player by id only: its tab is named as the channel is. Stable's chat always has a
+        // channel open (the game's may have none, or its channel list).
+        [Test]
+        public void TestPrivateChatTabAndOpenChannel()
+        {
+            AddStep("a private chat from the server", () => channelManager.JoinChannel(new Channel
+            {
+                Id = 3, Name = "BanchoBot", Type = ChannelType.PM, Users = { new APIUser { Id = 3 } },
+            }));
+            AddStep("the game's channel list open", () => channelManager.CurrentChannel.Value = new ChannelListing.ChannelListingChannel());
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("its tab named", () => text("BanchoBot"));
+            AddUntilStep("#osu open", () => channelManager.CurrentChannel.Value == osuChannel);
         }
 
         // Stable's ticker: while the chat's hidden, a new message shows along the bottom for a few seconds (only when it's turned on).
