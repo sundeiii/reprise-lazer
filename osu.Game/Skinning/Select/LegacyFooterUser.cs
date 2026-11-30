@@ -69,7 +69,7 @@ namespace osu.Game.Skinning.Select
         public bool Extended { get; init; }
 
         /// <summary>What the player's doing (the user list's colour and status line).</summary>
-        public IBindable<UserPresence?>? Presence { get; init; }
+        public IBindable<LegacyUserStatus?>? Status { get; init; }
 
         /// <summary>
         /// Reprise: when <see cref="Statistics"/> change to the player's new ones, show what changed as stable's panel does (User.UpdateStats):
@@ -201,56 +201,23 @@ namespace osu.Game.Skinning.Select
 
         private static Color4 lighten(Color4 c) => new Color4(Math.Min(1, c.R + 40 / 255f), Math.Min(1, c.G + 40 / 255f), Math.Min(1, c.B + 40 / 255f), c.A);
 
-        // Stable's colours for what a player's doing (User.UpdateStatus), with the word it writes.
-        private static (Color4 Colour, string Status, string? Beatmap) stableStatus(UserPresence? presence)
-        {
-            switch (presence?.Activity)
-            {
-                case UserActivity.InMultiplayerGame game:
-                    return (new Color4(221, 190, 0, 255), "Multiplaying", game.BeatmapDisplayTitle);
-
-                case UserActivity.SpectatingMultiplayerGame game:
-                    return (new Color4(60, 60, 160, 255), "Watching", game.BeatmapDisplayTitle);
-
-                case UserActivity.InGame game:
-                    return (new Color4(140, 160, 160, 255), "Playing", game.BeatmapDisplayTitle);
-
-                case UserActivity.TestingBeatmap edit:
-                    return (new Color4(160, 60, 160, 255), "Testing", edit.BeatmapDisplayTitle);
-
-                case UserActivity.ModdingBeatmap edit:
-                    return (new Color4(60, 160, 60, 255), "Modding", edit.BeatmapDisplayTitle);
-
-                case UserActivity.EditingBeatmap edit:
-                    return (new Color4(160, 60, 60, 255), "Editing", edit.BeatmapDisplayTitle);
-
-                case UserActivity.WatchingReplay watching:
-                    return (new Color4(60, 60, 160, 255), "Watching", watching.BeatmapDisplayTitle);
-
-                case UserActivity.InLobby:
-                case UserActivity.SearchingForLobby:
-                case UserActivity.InDailyChallengeLobby:
-                    return (new Color4(164, 108, 28, 255), "Multiplayer", null);
-            }
-
-            if (presence?.Status == UserStatus.DoNotDisturb)
-                return (new Color4(10, 10, 10, 255), "Afk", null);
-
-            return (new Color4(10, 29, 75, 255), "Idle", null);
-        }
-
         private void updatePresence(bool showChange)
         {
             if (statusText == null)
                 return;
 
-            var (colour, status, beatmap) = stableStatus(Presence?.Value);
-            statusColour = colour;
+            var current = Status?.Value ?? new LegacyUserStatus(LegacyUserStatus.IDLE);
+            statusColour = current.Colour;
+            string status = current.Word;
+            string? beatmap = current.ShowsBeatmap ? current.Beatmap : null;
 
             // Stable's "{time} @ {location}\n{status} {beatmap}", the time theirs (their country's, see CountryTimeZones).
             var user = User;
             string location = user != null && user.CountryCode != CountryCode.Unknown ? user.CountryCode.GetDescription() : string.Empty;
-            var time = user != null && location.Length > 0 ? CountryTimeZones.Now(user.CountryCode) : null;
+            // A stable player's own clock (its offset from their login), else their country's.
+            var time = current.UtcOffset is int offset
+                ? DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(offset))
+                : user != null && location.Length > 0 ? CountryTimeZones.Now(user.CountryCode) : null;
             string doing = $"{status}{(string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}")}";
             // (Only what they're doing changing counts, not the clock.)
             bool changed = shownStatus != doing;
@@ -281,7 +248,7 @@ namespace osu.Game.Skinning.Select
 
                     updateDisplay();
                 }, true);
-                Presence?.BindValueChanged(_ => updatePresence(true));
+                Status?.BindValueChanged(_ => updatePresence(true));
                 updatePresence(false);
 
                 // Their clock keeps going.

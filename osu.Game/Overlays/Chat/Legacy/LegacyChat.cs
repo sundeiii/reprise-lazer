@@ -113,7 +113,24 @@ namespace osu.Game.Overlays.Chat.Legacy
         private IDisposable? presenceWatch;
         private readonly IBindableDictionary<int, UserPresence> presences = new BindableDictionary<int, UserPresence>();
         private readonly Dictionary<int, APIUser> onlineUsers = new Dictionary<int, APIUser>();
-        private readonly Dictionary<int, Bindable<UserPresence?>> userPresences = new Dictionary<int, Bindable<UserPresence?>>();
+        private readonly Dictionary<int, Bindable<LegacyUserStatus?>> userStatuses = new Dictionary<int, Bindable<LegacyUserStatus?>>();
+
+        // Reprise: the stable players (the game's presence has only lazer ones), from the game server through the website, every 15 seconds
+        // while the list's shown; and how many are in the game on either client.
+        private Dictionary<int, GetGamePlayersRequest.StablePlayer> stablePlayers = new Dictionary<int, GetGamePlayersRequest.StablePlayer>();
+        private int? connectedCount;
+        private osu.Framework.Threading.ScheduledDelegate? gamePlayersPoll;
+
+        // Stable's mode filter next to the search (osu!, taiko, catch, mania): a mode switched off leaves its players out.
+        private readonly bool[] modeShown = { true, true, true, true };
+        private readonly Sprite[] modeIcons = new Sprite[4];
+
+        private OsuScrollContainer userScroll = null!;
+        private Container worldMap = null!;
+        private Container worldMapPoints = null!;
+
+        [Resolved]
+        private SkinManager skins { get; set; } = null!;
         private readonly Dictionary<int, Bindable<UserStatistics?>> userStatistics = new Dictionary<int, Bindable<UserStatistics?>>();
         private readonly HashSet<int> lookingUp = new HashSet<int>();
 
@@ -171,7 +188,26 @@ namespace osu.Game.Overlays.Chat.Legacy
                             RelativeSizeAxes = Axes.Both,
                             Colour = new Color4(0, 0, 0, 210),
                         },
-                        new OsuScrollContainer
+                        // Stable's world map (UserMap): its picture at the top centre, 65 down, and a pink point where players are.
+                        worldMap = new Container
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Alpha = 0,
+                            Children = new Drawable[]
+                            {
+                                new Sprite
+                                {
+                                    Anchor = Anchor.TopCentre,
+                                    Origin = Anchor.TopCentre,
+                                    Y = 65 * u,
+                                    // At @2x, 1780 by 734.
+                                    Size = new Vector2(890, 367),
+                                    Texture = textures.Get(@"Stable/worldmap@2x"),
+                                },
+                                worldMapPoints = new Container { RelativeSizeAxes = Axes.Both },
+                            },
+                        },
+                        userScroll = new OsuScrollContainer
                         {
                             Position = new Vector2(10, 62) * u,
                             RelativeSizeAxes = Axes.X,
@@ -206,6 +242,10 @@ namespace osu.Game.Overlays.Chat.Legacy
                                 },
                             },
                         },
+                        modeIcon(0, "osu"),
+                        modeIcon(1, "taiko"),
+                        modeIcon(2, "fruits"),
+                        modeIcon(3, "mania"),
                         new StableCheckboxControl("Lock Panels")
                         {
                             Origin = Anchor.CentreLeft,
@@ -298,6 +338,24 @@ namespace osu.Game.Overlays.Chat.Legacy
             }, true);
             lockPanels.BindValueChanged(_ => Scheduler.AddOnce(layoutUsers));
         }
+
+        // Stable's mode filter icons (mode-*-small, centred 340 to 430 across, 32 down): click to leave that mode's players out.
+        private Drawable modeIcon(int mode, string name) => new OsuClickableContainer
+        {
+            Origin = Anchor.Centre,
+            Position = new Vector2(340 + mode * 30, 32) * u,
+            AutoSizeAxes = Axes.Both,
+            Action = () =>
+            {
+                modeShown[mode] = !modeShown[mode];
+                modeIcons[mode].FadeTo(modeShown[mode] ? 1 : 0.25f, 100);
+                Scheduler.AddOnce(layoutUsers);
+            },
+            Child = modeIcons[mode] = new Sprite
+            {
+                Texture = skins.DefaultClassicSkin.GetTexture($"mode-{name}-small"),
+            },
+        };
 
         private static OsuSpriteText text(LocalisableString content, float size, Vector2 position, bool bold = false) => new OsuSpriteText
         {
@@ -445,12 +503,16 @@ namespace osu.Game.Overlays.Chat.Legacy
             {
                 presenceWatch ??= metadataClient?.BeginWatchingUserPresence();
                 users.FadeIn(400);
+                fetchGamePlayers();
+                gamePlayersPoll = Scheduler.AddDelayed(fetchGamePlayers, 15000, true);
                 updateOnlineUsers();
             }
             else
             {
                 presenceWatch?.Dispose();
                 presenceWatch = null;
+                gamePlayersPoll?.Cancel();
+                gamePlayersPoll = null;
                 users.FadeOut(400);
             }
         }
@@ -713,21 +775,26 @@ namespace osu.Game.Overlays.Chat.Legacy
             Name,
             Rank,
             Location,
+
+            [System.ComponentModel.Description("Time Zone")]
+            TimeZone,
+
+            [System.ComponentModel.Description("World Map")]
+            WorldMap,
         }
 
         private void updateSortTabs()
         {
             sortTabs.Clear();
 
-            // Its sorting tabs (pTabCollection at 50, 60, in crimson): Name, Rank, Location. Stable's time zone and world map need where
-            // players are, which isn't known here.
+            // Its sorting tabs (pTabCollection at 50, 60, in crimson): Name, Rank, Location, Time Zone, World Map.
             var sorts = Enum.GetValues<UserSort>();
 
             for (int i = 0; i < sorts.Length; i++)
             {
                 var s = sorts[i];
 
-                sortTabs.Add(new Tab(s.ToString(), textures.Get(@"Stable/selection-tab@2x"), sort_tab_colour)
+                sortTabs.Add(new Tab(s.GetDescription(), textures.Get(@"Stable/selection-tab@2x"), sort_tab_colour)
                 {
                     Position = new Vector2(50 + i * tab_width, 52) * u,
                     Selected = sort.Value == s,
@@ -742,16 +809,19 @@ namespace osu.Game.Overlays.Chat.Legacy
             if (!ShowingUsers)
                 return;
 
-            bool connected = metadataClient?.IsConnected.Value == true;
-            int[] ids = presences.Keys.ToArray();
-            usersStatus.Text = connected ? $"{ids.Length:N0} Users Connected" : "Not connected";
+            bool connected = metadataClient?.IsConnected.Value == true || stablePlayers.Count > 0;
+            int[] ids = presences.Keys.Union(stablePlayers.Keys).ToArray();
+            usersStatus.Text = connected ? $"{connectedCount ?? ids.Length:N0} Users Connected" : "Not connected";
 
             foreach (int id in ids)
             {
-                if (!userPresences.TryGetValue(id, out var presence))
-                    userPresences[id] = presence = new Bindable<UserPresence?>();
+                if (!userStatuses.TryGetValue(id, out var status))
+                    userStatuses[id] = status = new Bindable<LegacyUserStatus?>();
 
-                presence.Value = presences.TryGetValue(id, out var p) ? p : null;
+                // A stable player's from the game server (with their clock and where they are), a lazer player's from their presence.
+                status.Value = stablePlayers.TryGetValue(id, out var stable)
+                    ? new LegacyUserStatus(stable.Action, stable.ActionInfo, stable.Mode, stable.UtcOffset, stable.Latitude, stable.Longitude)
+                    : LegacyUserStatus.FromPresence(presences.TryGetValue(id, out var p) ? p : null);
             }
 
             // Looked up with their statistics in every mode (a plain lookup has none: every panel said 0pp, 0.00%, Lv0).
@@ -766,7 +836,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                 {
                     lookingUp.ExceptWith(batch);
 
-                    foreach (var user in response.Users.Where(user => presences.ContainsKey(user.Id)))
+                    foreach (var user in response.Users.Where(user => isOnline(user.Id)))
                         onlineUsers[user.Id] = user;
 
                     Scheduler.AddOnce(layoutUsers);
@@ -775,15 +845,47 @@ namespace osu.Game.Overlays.Chat.Legacy
                 api.Queue(request);
             }
 
-            foreach (int gone in onlineUsers.Keys.Where(id => !presences.ContainsKey(id)).ToArray())
+            foreach (int gone in onlineUsers.Keys.Where(id => !isOnline(id)).ToArray())
             {
                 onlineUsers.Remove(gone);
-                userPresences.Remove(gone);
+                userStatuses.Remove(gone);
                 userStatistics.Remove(gone);
             }
 
             Scheduler.AddOnce(layoutUsers);
         }
+
+        private bool isOnline(int id) => presences.ContainsKey(id) || stablePlayers.ContainsKey(id);
+
+        private void fetchGamePlayers()
+        {
+            if (!ShowingUsers || !api.IsLoggedIn)
+                return;
+
+            var request = new GetGamePlayersRequest();
+            request.Success += response => Schedule(() =>
+            {
+                stablePlayers = response.Stable.ToDictionary(player => player.UserId);
+                connectedCount = response.Connected;
+                Scheduler.AddOnce(updateOnlineUsers);
+            });
+            api.Queue(request);
+        }
+
+        private LegacyUserStatus? statusOf(int id) => userStatuses.GetValueOrDefault(id)?.Value;
+
+        // The mode they're in: what they're playing, else their profile's.
+        private int modeOf(APIUser user) => statusOf(user.Id)?.Mode ?? user.PlayMode switch
+        {
+            "taiko" => 1,
+            "fruits" => 2,
+            "mania" => 3,
+            _ => 0,
+        };
+
+        // Their clock's offset (a stable player's own, else their country's), for the time zone sort.
+        private double utcOffsetOf(APIUser user) =>
+            statusOf(user.Id)?.UtcOffset is int offset ? offset : CountryTimeZones.Now(user.CountryCode)?.Offset.TotalHours ?? 0;
 
         // In the mode being played here (as stable's list): with Relax or Autopilot on, that mode's, as the player's own panel.
         private UserStatistics? statisticsOf(APIUser user)
@@ -825,6 +927,10 @@ namespace osu.Game.Overlays.Chat.Legacy
                 if (search.Length > 0 && !user.Username.Contains(search, StringComparison.OrdinalIgnoreCase))
                     return false;
 
+                int mode = modeOf(user);
+                if (mode >= 0 && mode < modeShown.Length && !modeShown[mode])
+                    return false;
+
                 switch (filter.Value)
                 {
                     case UserFilter.Friends:
@@ -842,10 +948,18 @@ namespace osu.Game.Overlays.Chat.Legacy
             {
                 UserSort.Rank => shown.OrderBy(user => statisticsOf(user)?.GlobalRank ?? int.MaxValue).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
                 UserSort.Location => shown.OrderBy(user => user.CountryCode.GetDescription()).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
+                UserSort.TimeZone => shown.OrderBy(utcOffsetOf).ThenBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
                 _ => shown.OrderBy(user => user.Username, StringComparer.OrdinalIgnoreCase),
             };
 
             var ordered = shown.Select(user => user.Id).ToList();
+
+            bool map = sort.Value == UserSort.WorldMap;
+            userScroll.FadeTo(map ? 0 : 1, 200);
+            worldMap.FadeTo(map ? 1 : 0, 200);
+
+            if (map)
+                updateWorldMap(ordered);
 
             if (lockPanels.Value)
                 ordered = panelOrder.Where(ordered.Contains).Concat(ordered.Where(id => !panelOrder.Contains(id))).ToList();
@@ -873,12 +987,48 @@ namespace osu.Game.Overlays.Chat.Legacy
                         User = user,
                         Statistics = statistics,
                         Extended = true,
-                        Presence = userPresences.GetValueOrDefault(id) ?? new Bindable<UserPresence?>(),
+                        Status = userStatuses.GetValueOrDefault(id) ?? new Bindable<LegacyUserStatus?>(),
                     });
                 }
 
                 // Its user-bg sits 4 up and left of the panel's place.
                 panel.Position = new Vector2(i % columns * 205 + 4, i / columns * 52 + 4) * u;
+            }
+        }
+
+        // Stable's UserMap: a point where each player is (longitude x 1.54 from the middle, latitude x 1.55 from 61 down), brighter where
+        // several are close together. Only players whose game says where they are (a stable player's, at login).
+        private void updateWorldMap(IEnumerable<int> ids)
+        {
+            worldMapPoints.Clear();
+
+            var points = new List<(Vector2 Position, int Count)>();
+            float middle = layout.Width / u / 2;
+
+            foreach (int id in ids)
+            {
+                if (statusOf(id) is not { HasLocation: true } status)
+                    continue;
+
+                var position = new Vector2(status.Longitude!.Value * 1.5416667f + middle, (-status.Latitude!.Value + 90) * 1.55f + 61) * u;
+                int near = points.FindIndex(p => Vector2.DistanceSquared(p.Position, position) < 2 * u * u);
+
+                if (near >= 0)
+                    points[near] = (points[near].Position, points[near].Count + 1);
+                else
+                    points.Add((position, 1));
+            }
+
+            foreach (var (position, count) in points)
+            {
+                worldMapPoints.Add(new Circle
+                {
+                    Origin = Anchor.Centre,
+                    Position = position,
+                    Size = new Vector2(3),
+                    Colour = new Color4(255, 85, 204, 255),
+                    Alpha = Math.Min(1, 100 / 255f * Math.Min(2, 1 + 8 * count / 100f)),
+                });
             }
         }
 

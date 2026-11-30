@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using osu.Game.Skinning.Select;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -59,6 +60,29 @@ namespace osu.Game.Tests.Visual.Online
 
                     case ListChannelsRequest list:
                         list.TriggerSuccess(new List<Channel> { osuChannel, lobbyChannel, englishChannel });
+                        return true;
+
+                    // Reprise: a stable player, from the game server through the website (the game's presence has none).
+                    case GetGamePlayersRequest gamePlayers:
+                        gamePlayers.TriggerSuccess(new GetGamePlayersRequest.Response
+                        {
+                            Connected = 3442,
+                            Stable = new List<GetGamePlayersRequest.StablePlayer>
+                            {
+                                new GetGamePlayersRequest.StablePlayer
+                                {
+                                    UserId = 60, Username = "Cole Cassidy", Action = 2, ActionInfo = "3OH!3 - My First Kiss [Hard]", Mode = 0,
+                                    UtcOffset = -5, Latitude = 40.7f, Longitude = -74f,
+                                },
+                            },
+                        });
+                        return true;
+
+                    case GetUsersRequest getUsers:
+                        getUsers.TriggerSuccess(new GetUsersResponse
+                        {
+                            Users = getUsers.UserIds.Select(id => new APIUser { Id = id, Username = id == 60 ? "Cole Cassidy" : $"player {id}" }).ToList(),
+                        });
                         return true;
 
                     case GetMessagesRequest getMessages:
@@ -233,6 +257,20 @@ namespace osu.Game.Tests.Visual.Online
             AddUntilStep("stable's chat with them", () => legacy.Alpha == 1 && legacy.ShowingUsers);
             AddStep("hide", () => chatOverlay.Hide());
             AddUntilStep("back to the game's", () => !chatOverlay.IsPresent && legacy.Alpha == 0);
+        }
+
+        [Test]
+        public void TestStablePlayersInOnlineUsers()
+        {
+            AddStep("show", () => chatOverlay.Show());
+            AddStep("online users", () => chatOverlay.ToggleStableOnlineUsers());
+            AddUntilStep("everyone in the game counted", () => text($"{3442:N0} Users Connected"));
+            AddUntilStep("the stable player's panel", () => legacy.ChildrenOfType<LegacyFooterUser>().Any(p => p.User?.Id == 60));
+            AddAssert("playing, in stable's colour", () =>
+                legacy.ChildrenOfType<LegacyFooterUser>().Single(p => p.User?.Id == 60).Status?.Value is { Action: LegacyUserStatus.PLAYING, UtcOffset: -5 });
+
+            AddStep("world map", () => legacy.ChildrenOfType<OsuSpriteText>().First(t => t.Text.ToString() == "World Map").FindClosestParent<osu.Framework.Graphics.Containers.ClickableContainer>()!.TriggerClick());
+            AddUntilStep("a point where they are", () => legacy.ChildrenOfType<osu.Framework.Graphics.Shapes.Circle>().Any(c => c.IsPresent));
         }
 
         private bool text(string content) => legacy.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString().Trim() == content && t.IsPresent);
