@@ -249,6 +249,7 @@ namespace osu.Game.Tests.Visual.Ranking
                 {
                     PreviousBest = new Bindable<SoloScoreInfo?>(new SoloScoreInfo { Accuracy = 0.9048, MaxCombo = 99, TotalScore = 100, PP = 120 }),
                     Performance = new Bindable<double?>(150),
+                    PreviousPosition = 5,
                 });
             });
 
@@ -256,7 +257,7 @@ namespace osu.Game.Tests.Visual.Ranking
             AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
 
             // Like modern stable's: this play against the best before it, with the changes.
-            AddAssert("the place on the map", () => onlineTexts().Contains("#2"));
+            AddAssert("the place on the map, and how far it moved", () => onlineTexts().Contains("#2") && onlineTexts().Contains("(+#3)"));
             AddAssert("accuracy and its change", () => onlineTexts().Contains(format(96.83, "0.00") + "%") && onlineTexts().Contains("(+" + format(6.35, "0.00") + "%)"));
             AddAssert("combo and its change", () => onlineTexts().Contains("177x") && onlineTexts().Contains("(+78x)"));
             AddAssert("pp and its change", () => onlineTexts().Contains("150pp") && onlineTexts().Contains("(+30pp)"));
@@ -281,7 +282,9 @@ namespace osu.Game.Tests.Visual.Ranking
 
                 Child = TestSceneLegacyRankingPanel.CreateScreen(score, skins.DefaultClassicSkin, skins.DefaultClassicSkin, details: new LegacyRankingDetails
                 {
-                    PreviousBest = new Bindable<SoloScoreInfo?>(new SoloScoreInfo { Accuracy = 0.91, MaxCombo = 334, TotalScore = 100, PP = 178 }),
+                    PreviousBest = new Bindable<SoloScoreInfo?>(new SoloScoreInfo { Accuracy = 0.91, MaxCombo = 334, TotalScore = 999_999_999, PP = 178 }),
+                    PreviousPosition = 1034,
+                    RunPosition = 2006,
                     Performance = new Bindable<double?>(205),
                     StatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>(new ScoreBasedUserStatisticsUpdate(score, before, after)),
                 });
@@ -290,6 +293,8 @@ namespace osu.Game.Tests.Visual.Ranking
             AddStep("show second page", () => screen.ShowSecondPage());
             AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
             AddAssert("worse combo greyed, with the best", () => onlineTexts().Contains("332x") && onlineTexts().Contains("your best: 334x"));
+            AddAssert("this run's place greyed, with the best", () => onlineTexts().Contains("#" + 2006.ToString("#,0", System.Globalization.CultureInfo.CurrentCulture))
+                                                                         && onlineTexts().Contains("your best: #" + 1034.ToString("#,0", System.Globalization.CultureInfo.CurrentCulture)));
             AddAssert("overall accuracy down, with its change", () => onlineTexts().Contains("(-" + 0.02.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "%)"));
             AddAssert("pp up by less than one: (+0pp), as stable's", () => onlineTexts().Contains("(+0pp)"));
 

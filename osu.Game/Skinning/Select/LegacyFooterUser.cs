@@ -117,6 +117,8 @@ namespace osu.Game.Skinning.Select
                 infoText = new OsuTextFlowContainer(t => t.Font = StableFont.Like(OsuFont.Default.With(size: 10 * 1.6f)))
                 {
                     Position = new Vector2(50f, 11.5f) * 1.6f,
+                    // As wide as its text (stable's changes slide from its middle to just past it).
+                    AutoSizeAxes = Axes.Both,
                 },
                 rulesetIcon = new Sprite
                 {

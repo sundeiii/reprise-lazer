@@ -234,11 +234,7 @@ namespace osu.Game.Skinning.Ranking
             int? position = score.Position ?? details.UserBestPosition.Value;
 
             yield return cell(label_column, y, dark_cell, "Beatmap Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0);
-            yield return position is int p
-                ? previous == null
-                    ? cell(overall_column, y, new_cell, $"#{p.ToString(@"#,0", culture)}", "new!")
-                    : cell(overall_column, y, score.Position != null ? better_cell : dark_cell, $"#{p.ToString(@"#,0", culture)}", null)
-                : cell(overall_column, y, dark_cell, "-", null);
+            yield return mapPlace(y, previous, position);
             yield return compare(accuracy_column, y, score.Accuracy * 100, previous?.Accuracy * 100, a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%",
                 newIsBetter: previous == null, worseShowsBest: true);
             yield return compare(max_combo_column, y, score.MaxCombo, previous?.MaxCombo, c => $"{c.ToString(@"#,0", culture)}x", d => signed(d, @"#,0") + "x",
@@ -248,6 +244,38 @@ namespace osu.Game.Skinning.Ranking
             yield return cell(total_score_column, y, dark_cell, "-", null);
             yield return compare(performance_column, y, details.Performance.Value, previous?.PP, pp => $"{pp.ToString(@"#,0", culture)}pp", d => signed(d, @"#,0") + "pp",
                 newIsBetter: previous == null, worseShowsBest: true);
+        }
+
+        /// <summary>
+        /// The beatmap row's place, as stable's: a first play blue with "new!"; better than the player's best before, green with how far it
+        /// moved ("(+#65)"); not their best, greyed with "your best: #..." under it; no change, "-".
+        /// </summary>
+        private Drawable mapPlace(float y, Online.API.Requests.Responses.SoloScoreInfo? previous, int? position)
+        {
+            string place(int p) => $"#{p.ToString(@"#,0", culture)}";
+
+            if (previous == null)
+                return position is int first ? cell(overall_column, y, new_cell, place(first), "new!") : cell(overall_column, y, dark_cell, "-", null);
+
+            int? before = details.PreviousPosition;
+            bool improved = score.TotalScore > previous.TotalScore;
+
+            if (!improved)
+            {
+                int? run = details.RunPosition;
+                return before is int best
+                    ? cell(overall_column, y, dark_cell, run is int r ? place(r) : "-", null, valueColour: new Color4(255, 255, 255, 100), best: $"your best: {place(best)}")
+                    : cell(overall_column, y, dark_cell, position is int p ? place(p) : "-", "-");
+            }
+
+            if (position is not int now)
+                return cell(overall_column, y, better_cell, "-", null);
+
+            if (before is not int was || was == now)
+                return cell(overall_column, y, before == now ? dark_cell : better_cell, place(now), "-");
+
+            int moved = was - now;
+            return cell(overall_column, y, moved > 0 ? better_cell : worse_cell, place(now), $"({(moved > 0 ? "+" : "-")}#{Math.Abs(moved).ToString(@"#,0", culture)})");
         }
 
         /// <summary>

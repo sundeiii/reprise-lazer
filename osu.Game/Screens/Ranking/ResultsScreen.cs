@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -80,6 +80,9 @@ namespace osu.Game.Screens.Ranking
         [Resolved]
         private SessionStatsStore? sessionStats { get; set; }
 
+        [Resolved(CanBeNull = true)]
+        private Online.Leaderboards.LeaderboardManager? leaderboardManager { get; set; }
+
         private bool skipExitTransition;
 
         protected StatisticsPanel StatisticsPanel { get; private set; } = null!;
@@ -157,6 +160,28 @@ namespace osu.Game.Screens.Ranking
         private readonly Bindable<int?> stableUserBest = new Bindable<int?>();
         private readonly Bindable<double?> stableToNextRank = new Bindable<double?>();
         private GetScoresRequest? stableScoresRequest;
+
+        // Reprise: song select's leaderboard for this beatmap, as it was when the play started (it isn't fetched again until song select's
+        // choice changes).
+        private Online.Leaderboards.LeaderboardScores? previousBoard(ScoreInfo score)
+        {
+            if (leaderboardManager?.CurrentCriteria?.Beatmap?.OnlineID is not int id || id <= 0 || id != score.BeatmapInfo?.OnlineID)
+                return null;
+
+            return leaderboardManager.Scores.Value is { FailState: null } board ? board : null;
+        }
+
+        // Where this play would place: one under the scores above it on that board, when they're all there (or it's within them).
+        private int? runPosition(ScoreInfo score)
+        {
+            if (previousBoard(score) is not { } board || leaderboardManager?.CurrentCriteria?.Sorting != Online.Leaderboards.LeaderboardSortMode.Score)
+                return null;
+
+            var top = board.TopScores.ToList();
+            int above = top.Count(s => s.TotalScore > score.TotalScore);
+
+            return above < top.Count || !board.IsPartial ? above + 1 : null;
+        }
         private GetUserRankingsRequest? stableRankingsRequest;
         private int? stableRankingsFor;
 
@@ -541,6 +566,8 @@ namespace osu.Game.Screens.Ranking
                 // Only after playing it: a score opened from a leaderboard (or a replay) has no rankings page.
                 HasSecondPage = hasSecondPage,
                 UserBestPosition = stableUserBest,
+                PreviousPosition = hasSecondPage ? previousBoard(score!)?.UserScore?.Position : null,
+                RunPosition = hasSecondPage ? runPosition(score!) : null,
                 ToNextRank = stableToNextRank,
                 OnlineBeatmap = stableOnlineBeatmap,
                 ExportReplay = replayButton != null ? replayButton.Export : null,

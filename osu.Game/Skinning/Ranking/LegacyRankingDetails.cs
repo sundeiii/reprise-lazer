@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -34,6 +34,18 @@ namespace osu.Game.Skinning.Ranking
         /// The player's best place on the beatmap's online ranking, once fetched (stable's "your best: #1" when this score isn't it).
         /// </summary>
         public IBindable<int?> UserBestPosition { get; init; } = new Bindable<int?>();
+
+        /// <summary>
+        /// Reprise: the player's place on the beatmap before this play (song select's personal best, as the play started), for stable's
+        /// "(+#65)" or "your best: #1,034".
+        /// </summary>
+        public int? PreviousPosition { get; init; }
+
+        /// <summary>
+        /// Reprise: where this play itself would place on the beatmap (when it isn't the player's best: counted against the leaderboard
+        /// song select had), or null when that's unknown.
+        /// </summary>
+        public int? RunPosition { get; init; }
 
         /// <summary>
         /// The performance the player needs to pass the next player up the rankings, once fetched (null at #1 or when unknown).
