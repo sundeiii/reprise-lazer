@@ -66,6 +66,55 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddUntilStep("tracked score ordered #1", () => provider.Scores.Single(s => s.Tracked).DisplayOrder.Value, () => Is.EqualTo(1));
         }
 
+        // Reprise: song select still loading its board when the replay starts (it refetches as one begins): the scores come in after,
+        // where they were read once and the board stayed empty (only the replay's own score).
+        [Test]
+        public void TestBoardArrivingAfterStart()
+        {
+            SoloGameplayLeaderboardProvider provider = null!;
+
+            var leaderboardManager = new LeaderboardManager();
+            LoadComponent(leaderboardManager);
+            var gameplayState = TestGameplayState.Create(new OsuRuleset(), score: new Score { ScoreInfo = new ScoreInfo { OnlineID = 1 } });
+
+            AddStep("fetch global", () => leaderboardManager.FetchWithCriteria(new LeaderboardCriteria(Beatmap.Value.BeatmapInfo, Ruleset.Value, BeatmapLeaderboardScope.Global, null)));
+            AddStep("still loading", () => ((Bindable<LeaderboardScores?>)leaderboardManager.Scores).Value = null);
+            AddStep("create content", () => Child = new DependencyProvidingContainer
+            {
+                RelativeSizeAxes = Axes.Both,
+                CachedDependencies =
+                [
+                    (typeof(LeaderboardManager), leaderboardManager),
+                    (typeof(GameplayState), gameplayState)
+                ],
+                Children = new Drawable[]
+                {
+                    leaderboardManager,
+                    provider = new SoloGameplayLeaderboardProvider()
+                }
+            });
+            AddUntilStep("only the replay so far", () => provider.Scores.Count, () => Is.EqualTo(1));
+
+            AddStep("the board arrives", () =>
+            {
+                ((Bindable<LeaderboardScores?>)leaderboardManager.Scores).Value = LeaderboardScores.Success(
+                    Enumerable.Range(1, 5).Select(i => new ScoreInfo
+                    {
+                        OnlineID = i,
+                        TotalScore = 100_000 * (10 - i),
+                        Position = i,
+                    }).ToArray(),
+                    scoresRequested: 50,
+                    totalScores: 5,
+                    null
+                );
+            });
+            AddUntilStep("4 others and the replay", () => provider.Scores.Count, () => Is.EqualTo(5));
+
+            AddStep("refetching again", () => ((Bindable<LeaderboardScores?>)leaderboardManager.Scores).Value = null);
+            AddAssert("the board stays", () => provider.Scores.Count, () => Is.EqualTo(5));
+        }
+
         [Test]
         public void TestWatchedReplayShownOnce()
         {

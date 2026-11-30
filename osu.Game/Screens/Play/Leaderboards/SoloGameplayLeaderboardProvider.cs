@@ -26,29 +26,13 @@ namespace osu.Game.Screens.Play.Leaderboards
         private readonly Cached sorting = new Cached();
         private bool isPartial;
 
+        // Reprise: the board's scores as they come (song select may still be loading them when the play or replay starts, often
+        // refetching as a replay begins: read once, they were sometimes there and sometimes not).
+        private readonly IBindable<LeaderboardScores?> globalScores = new Bindable<LeaderboardScores?>();
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
-
-            var globalScores = leaderboardManager?.Scores.Value;
-
-            isPartial = globalScores == null || globalScores.IsPartial;
-
-            List<GameplayLeaderboardScore> newScores = new List<GameplayLeaderboardScore>();
-
-            if (globalScores != null)
-            {
-                var watched = gameplayState?.Score.ScoreInfo;
-
-                foreach (var topScore in globalScores.AllScores.OrderByTotalScore())
-                {
-                    // Watching a replay of a score on the board: it's shown once, as the one being played (as stable does).
-                    if (watched != null && isSameScore(topScore, watched))
-                        continue;
-
-                    newScores.Add(new GameplayLeaderboardScore(topScore, false, GameplayLeaderboardScore.ComboDisplayMode.Highest));
-                }
-            }
 
             if (gameplayState != null)
             {
@@ -63,13 +47,45 @@ namespace osu.Game.Screens.Play.Leaderboards
                     // Reprise: at once, as osu!stable's scoreboard does (the once-a-second sort left a pass up to a second late).
                     Scheduler.AddOnce(sort);
                 });
-                newScores.Add(localScore);
+                scores.Add(localScore);
             }
 
-            scores.AddRange(newScores);
+            isPartial = true;
+
+            if (leaderboardManager != null)
+            {
+                globalScores.BindTo(leaderboardManager.Scores);
+                globalScores.BindValueChanged(s => Scheduler.AddOnce(showBoard, s.NewValue), true);
+            }
 
             sort();
             Scheduler.AddDelayed(sort, 1000, true);
+        }
+
+        private bool boardShown;
+
+        // The board's scores once they're there (kept after: a later refetch's, gone for a moment, doesn't empty the board mid-play).
+        private void showBoard(LeaderboardScores? board)
+        {
+            if (board == null || boardShown)
+                return;
+
+            boardShown = true;
+            isPartial = board.IsPartial;
+
+            var watched = gameplayState?.Score.ScoreInfo;
+
+            foreach (var topScore in board.AllScores.OrderByTotalScore())
+            {
+                // Watching a replay of a score on the board: it's shown once, as the one being played (as stable does).
+                if (watched != null && isSameScore(topScore, watched))
+                    continue;
+
+                scores.Add(new GameplayLeaderboardScore(topScore, false, GameplayLeaderboardScore.ComboDisplayMode.Highest));
+            }
+
+            sorting.Invalidate();
+            sort();
         }
 
         private static bool isSameScore(ScoreInfo a, ScoreInfo b)
