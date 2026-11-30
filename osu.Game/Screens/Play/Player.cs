@@ -316,6 +316,7 @@ namespace osu.Game.Screens.Play
             // hit objects and the HUD (its metadata layer, over the storyboard), the retry count over everything (its interface layer).
             if (config.Get<bool>(OsuSetting.StableMapStart) && game.Dependencies.Get<SkinManager>().CurrentSkin.Value is LegacySkin)
             {
+                stableMapStart = true;
                 var frameworkConfig = game.Dependencies.Get<osu.Framework.Configuration.FrameworkConfigManager>();
                 GameplayClockContainer.Add(new LegacyMapStart(Beatmap.Value.Beatmap.EpilepsyWarning && RestartCount == 0, 0,
                     LegacyMapStart.DisplayTitle(mapStartArtist(frameworkConfig), mapStartTitle(frameworkConfig)), GameplayClockContainer, dimmed: true));
@@ -654,6 +655,41 @@ namespace osu.Game.Screens.Play
         }
 
         protected virtual SkipOverlay CreateSkipOverlay(double startTime) => new SkipOverlay(startTime);
+
+        /// <summary>
+        /// Reprise: osu!stable's visual settings bar (with its map start): the loader's, carried on, or a new one. Off the screen in
+        /// gameplay, peeking while paused (out when hovered); a replay's or a spectated play's out when the mouse is at the bottom.
+        /// </summary>
+        public LegacyVisualSettings? StableVisualSettings { get; set; }
+
+        private bool stableMapStart;
+
+        private void addStableVisualSettings()
+        {
+            if (!stableMapStart)
+            {
+                StableVisualSettings = null;
+                return;
+            }
+
+            bool watching = this is ReplayPlayer || this is SpectatorPlayer;
+
+            StableVisualSettings ??= new LegacyVisualSettings(GameplayState.Storyboard.HasDrawable);
+            StableVisualSettings.HideOffscreen = true;
+            StableVisualSettings.ShowOffscreenOnHover = watching;
+            AddInternal(StableVisualSettings);
+
+            PauseOverlay.State.BindValueChanged(s => StableVisualSettings?.Hide(hideOffscreen: watching || s.NewValue != Visibility.Visible, force: true));
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            // Stable's pause screen fades out as the visual settings come out over it.
+            if (StableVisualSettings?.IsLoaded == true && PauseOverlay != null)
+                PauseOverlay.Colour = new Color4(1, 1, 1, StableVisualSettings.PauseScreenAlpha);
+        }
 
         // Reprise: osu!stable's skip button with a legacy skin (OsuSetting.StableSkipButton).
         private bool stableSkipButton() => osuConfig.Get<bool>(OsuSetting.StableSkipButton) && skinManagerForSkip.CurrentSkin.Value is LegacySkin;
@@ -1320,6 +1356,8 @@ namespace osu.Game.Screens.Play
 
             if (!LoadedBeatmapSuccessfully)
                 return;
+
+            addStableVisualSettings();
 
             Alpha = 0;
             this

@@ -34,6 +34,7 @@ using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Menu;
 using osu.Game.Screens.Footer;
+using osu.Game.Overlays.Settings.Rendering.Stable;
 using osu.Game.Screens.Play;
 using osu.Game.Skinning;
 using osu.Game.Screens.Play.PlayerSettings;
@@ -204,6 +205,40 @@ namespace osu.Game.Tests.Visual.Gameplay
         /// to complete before running disposal on player. This previously caused an issue where mod
         /// speed adjustments were undone too late, causing cross-screen pollution.
         /// </summary>
+        [Test]
+        public void TestStableVisualSettings()
+        {
+            AddStep("legacy skin, stable map start", () =>
+            {
+                skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo;
+                config.SetValue(OsuSetting.StableMapStart, true);
+            });
+            AddStep("mouse at the top", () => InputManager.MoveMouseTo(Content.ScreenSpaceDrawQuad.TopLeft + new Vector2(200, 50)));
+            AddStep("load a map", () => resetPlayer(false));
+            AddUntilStep("wait for current", () => loader.IsCurrentScreen());
+            AddAssert("visual settings out as it loads", () => loader.ChildrenOfType<LegacyVisualSettings>().Single().Activated);
+
+            AddStep("mouse on them", () => InputManager.MoveMouseTo(Content.ScreenSpaceDrawQuad.BottomLeft + new Vector2(300, -40)));
+            AddUntilStep("player loaded", () => player?.LoadState >= LoadState.Ready);
+            AddWaitStep("a while", 10);
+            AddAssert("the map waits", () => loader.IsCurrentScreen());
+
+            AddStep("mouse away", () => InputManager.MoveMouseTo(Content.ScreenSpaceDrawQuad.Centre));
+            AddUntilStep("player in", () => player?.IsCurrentScreen() == true);
+            AddAssert("its visual settings carried on, off the screen", () =>
+                player.StableVisualSettings != null && player.ChildrenOfType<LegacyVisualSettings>().Single() == player.StableVisualSettings
+                                                    && !player.StableVisualSettings.Activated && player.StableVisualSettings.HideOffscreen);
+
+            AddStep("dim from them", () => config.SetValue(OsuSetting.DimLevel, 0.3));
+            AddAssert("their slider follows", () => player.StableVisualSettings!.ChildrenOfType<StableSliderBar<int>>().Single().Current.Value, () => Is.EqualTo(30));
+
+            AddStep("back to normal", () =>
+            {
+                config.SetValue(OsuSetting.StableMapStart, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
         [Test]
         public void TestStableMapStart()
         {

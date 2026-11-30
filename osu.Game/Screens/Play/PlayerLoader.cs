@@ -137,6 +137,8 @@ namespace osu.Game.Screens.Play
             (!WindowShouldBeActiveForGameplayStart || host.IsActive.Value) &&
             // not ready if the user is hovering one of the panes (logo is excluded), unless they are idle.
             (IsHovered || osuLogo?.IsHovered == true || idleTracker.IsIdle.Value || StableMapStart)
+            // Reprise: stable's map waits while its visual settings are out (not in multiplayer, as stable's PlayerVs).
+            && (stableVisualSettings?.Activated != true || this is OnlinePlay.Multiplayer.MultiplayerPlayerLoader)
             // not ready if the user is dragging a slider or otherwise.
             && (inputManager.DraggedDrawable == null || inputManager.DraggedDrawable is OsuLogo)
             // not ready if a focused overlay is visible, like settings.
@@ -180,6 +182,10 @@ namespace osu.Game.Screens.Play
         private SkinManager skinManager { get; set; } = null!;
 
         protected bool StableMapStart => stableMapStartSetting.Value && skinManager.CurrentSkin.Value is LegacySkin;
+
+        // Reprise: stable's visual settings bar while the map loads, handed to the player as it's pushed (stable's one bar for both).
+        private LegacyVisualSettings? stableVisualSettings;
+        private bool stableVisualSettingsShown;
 
         protected bool QuickRestart { get; private set; }
 
@@ -628,6 +634,22 @@ namespace osu.Game.Screens.Play
             sideContent.Alpha = 0;
             disclaimers.Alpha = 0;
 
+            // Stable's visual settings, out as a map first loads (not on a retry, nor for a replay or a spectated play).
+            bool watching = this is ReplayPlayerLoader || this is SpectatorPlayerLoader;
+
+            if (stableVisualSettings == null)
+            {
+                AddInternal(stableVisualSettings = new LegacyVisualSettings(Beatmap.Value.Storyboard.HasDrawable)
+                {
+                    HideOffscreen = watching,
+                });
+            }
+
+            if (!stableVisualSettingsShown && !watching)
+                stableVisualSettings.Show(extended: true);
+
+            stableVisualSettingsShown = true;
+
             this.TransformBindableTo(volumeAdjustment, 0.4, 500);
             stableSpinner.ShowAfterDelay();
             prepareNewPlayer();
@@ -789,6 +811,15 @@ namespace osu.Game.Screens.Play
                         // By default, we want to load the player and never be returned to.
                         // Note that this may change if the player we load requested a re-run.
                         ValidForResume = false;
+
+                        if (stableVisualSettings != null && consumedPlayer.LoadedBeatmapSuccessfully)
+                        {
+                            // Off the screen as gameplay starts (stable's Hide(true) as its load completes), on into gameplay.
+                            RemoveInternal(stableVisualSettings, false);
+                            stableVisualSettings.Hide(hideOffscreen: true, force: true);
+                            consumedPlayer.StableVisualSettings = stableVisualSettings;
+                            stableVisualSettings = null;
+                        }
 
                         if (consumedPlayer.LoadedBeatmapSuccessfully)
                             this.Push(consumedPlayer);
