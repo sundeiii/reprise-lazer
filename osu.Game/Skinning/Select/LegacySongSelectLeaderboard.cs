@@ -151,13 +151,6 @@ namespace osu.Game.Skinning.Select
         {
             preferNoVideo = config.GetBindable<bool>(OsuSetting.PreferNoVideo);
 
-            AddInternal(loadingSpinner = new osu.Game.Screens.Play.LegacyLoadingSpinner(Color4.White)
-            {
-                Anchor = Anchor.TopLeft,
-                ScaleWithParent = false,
-                Position = new Vector2(118, 200) * 1.6f,
-            });
-
             // Stable 2015's has a blue border and size 14.
             Controls.Add(new LegacySelectBox<LegacyRankingType>(RankingType, ranking_choices, 190 * 1.6f)
             {
@@ -228,6 +221,13 @@ namespace osu.Game.Skinning.Select
                 message = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
+                },
+                // After the children are set (set before, it was removed with them and never seen).
+                loadingSpinner = new osu.Game.Screens.Play.LegacyLoadingSpinner(Color4.White)
+                {
+                    Anchor = Anchor.TopLeft,
+                    ScaleWithParent = false,
+                    Position = new Vector2(118, 200) * 1.6f,
                 },
             };
         }

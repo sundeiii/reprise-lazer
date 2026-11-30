@@ -216,6 +216,13 @@ namespace osu.Game.Screens.Play
             showStoryboards = config.GetBindable<bool>(OsuSetting.ShowStoryboard);
             stableMapStartSetting = config.GetBindable<bool>(OsuSetting.StableMapStart);
 
+            // Reprise: osu!stable's map start: the game's toolbar and back button gone too, as stable's song select is gone at once.
+            if (StableMapStart)
+            {
+                hideOverlays = true;
+                FooterContent.Value = ScreenFooterContent.None;
+            }
+
             const float padding = 25;
 
             InternalChildren = new Drawable[]

@@ -14,6 +14,8 @@ using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Online.API;
+using osu.Game.Online.API.Requests;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Online;
 using osu.Game.Rulesets.Mods;
@@ -83,6 +85,29 @@ namespace osu.Game.Tests.Visual.SongSelect
             });
         }
 
+        // Reprise: once another screen (a map's loading) is on, nothing of song select shows through.
+        [Test]
+        public void TestStableGoneBehindAnotherScreen()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(0);
+            WaitForFiltering();
+
+            AddStep("another screen", () => Stack.Push(new AnotherScreen()));
+            WaitForSuspension();
+            AddWaitStep("past its fade", 10);
+            AddAssert("song select unseen", () => SongSelect.DrawColourInfo.Colour.MaxAlpha, () => Is.EqualTo(0).Within(0.001));
+
+            AddStep("reset", () =>
+            {
+                Config.SetValue(OsuSetting.StableSongSelect, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
         private partial class AnotherScreen : osu.Game.Screens.OsuScreen
         {
         }
@@ -117,6 +142,40 @@ namespace osu.Game.Tests.Visual.SongSelect
 
             AddStep("reset", () =>
             {
+                Config.SetValue(OsuSetting.StableSongSelect, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
+        [Test]
+        public void TestStableLeaderboardSpinner()
+        {
+            AddStep("global ranking", () => Config.SetValue(OsuSetting.BeatmapDetailTab, BeatmapDetailTab.Global));
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            // Scores never come back, as a slow server's.
+            AddStep("scores take a while", () => ((DummyAPIAccess)API).HandleRequest = r => r is GetScoresRequest);
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(set =>
+            {
+                set.OnlineID = 12345;
+                set.Status = BeatmapOnlineStatus.Ranked;
+
+                foreach (var b in set.Beatmaps)
+                {
+                    b.OnlineID = 12345 + b.ID.GetHashCode() % 1000;
+                    b.Status = BeatmapOnlineStatus.Ranked;
+                }
+            }, 1, 0);
+
+            AddUntilStep("spinner shown while scores load", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().SingleOrDefault()?
+                                                                    .ChildrenOfType<osu.Game.Screens.Play.LegacyLoadingSpinner>().Any(sp => sp.Alpha > 0.5f) == true);
+
+            AddStep("reset", () =>
+            {
+                ((DummyAPIAccess)API).HandleRequest = null;
                 Config.SetValue(OsuSetting.StableSongSelect, false);
                 skins.CurrentSkinInfo.SetDefault();
             });

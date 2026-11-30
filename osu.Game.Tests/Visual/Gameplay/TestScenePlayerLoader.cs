@@ -33,6 +33,7 @@ using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Menu;
+using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
 using osu.Game.Skinning;
 using osu.Game.Screens.Play.PlayerSettings;
@@ -220,6 +221,7 @@ namespace osu.Game.Tests.Visual.Gameplay
             });
             AddUntilStep("wait for current", () => loader.IsCurrentScreen());
             AddAssert("nothing of the loading screen", () => loader.ChildrenOfType<BeatmapMetadataDisplay>().All(d => d.Alpha == 0));
+            AddAssert("toolbar and back button hidden", () => loader.HideOverlaysOnEnter && loader.FooterContent.Value == ScreenFooterContent.None);
             AddUntilStep("player loaded", () => player?.LoadState >= LoadState.Ready);
             AddStep("note when", () => enteredAt = Time.Current);
             AddUntilStep("player in", () => player?.IsCurrentScreen() == true);
