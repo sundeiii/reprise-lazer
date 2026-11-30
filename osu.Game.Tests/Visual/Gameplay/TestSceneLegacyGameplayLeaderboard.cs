@@ -96,6 +96,59 @@ namespace osu.Game.Tests.Visual.Gameplay
                                                                   .ChildrenOfType<osu.Framework.Graphics.Sprites.Sprite>().First().Colour.TopLeft.Linear.R > 0.9f);
         }
 
+        // Reprise: the game's own board, kept invisible behind stable's, loaded every entry's avatar as the map started: 100 of them on a
+        // board with osu!'s scores mixed in, a two-to-three-second freeze on every attempt.
+        [Test]
+        public void TestHiddenGameBoardLoadsNoAvatars()
+        {
+            AddStep("the game's board too, hidden", () => ((Container)this.ChildrenOfType<DependencyProvidingContainer>().Single()).Add(new Container
+            {
+                RelativeSizeAxes = Axes.Both,
+                Alpha = 0,
+                AlwaysPresent = true,
+                Child = new DrawableGameplayLeaderboard(),
+            }));
+            AddStep("100 more scores", () =>
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    var score = new GameplayLeaderboardScore(new ScoreInfo
+                    {
+                        User = new APIUser { Username = $"bancho{i}", Id = 1000 + i },
+                        TotalScore = 900_000 - i * 1_000,
+                        MaxCombo = 400,
+                    }, tracked: false, GameplayLeaderboardScore.ComboDisplayMode.Highest);
+                    score.DisplayOrder.Value = 100 + i;
+                    provider.Scores.Add(score);
+                }
+            });
+            AddWaitStep("a few frames", 5);
+            AddAssert("no avatars loaded for the hidden board", () =>
+                this.ChildrenOfType<DrawableGameplayLeaderboard>().Single().ChildrenOfType<osu.Game.Users.Drawables.DrawableAvatar>().Count(), () => Is.Zero);
+        }
+
+        // Reprise: stable's own board loads only the avatars it shows.
+        [Test]
+        public void TestOnlyShownAvatarsLoad()
+        {
+            AddStep("100 more scores", () =>
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    var score = new GameplayLeaderboardScore(new ScoreInfo
+                    {
+                        User = new APIUser { Username = $"bancho{i}", Id = 1000 + i },
+                        TotalScore = 900_000 - i * 1_000,
+                        MaxCombo = 400,
+                    }, tracked: false, GameplayLeaderboardScore.ComboDisplayMode.Highest);
+                    score.DisplayOrder.Value = 100 + i;
+                    provider.Scores.Add(score);
+                }
+            });
+            AddWaitStep("a few frames", 5);
+            AddAssert("only the shown ones' avatars", () => this.ChildrenOfType<osu.Game.Users.Drawables.DrawableAvatar>().Count(), () => Is.LessThanOrEqualTo(8));
+        }
+
         [Test]
         public void TestSkinChangedMidMap()
         {

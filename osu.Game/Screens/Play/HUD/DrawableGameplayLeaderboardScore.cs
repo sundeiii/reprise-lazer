@@ -431,9 +431,18 @@ namespace osu.Game.Screens.Play.HUD
                 };
             }
 
-            protected override void LoadComplete()
+            private bool avatarRequested;
+
+            // Reprise: loaded once it's seen. The board is kept (invisible) behind osu!stable's own one: every entry's avatar loaded as the
+            // map started, 100 of them on a board with osu!'s scores mixed in, a two-to-three-second freeze on every attempt.
+            protected override void Update()
             {
-                base.LoadComplete();
+                base.Update();
+
+                if (avatarRequested || DrawColourInfo.Colour.MaxAlpha <= 0)
+                    return;
+
+                avatarRequested = true;
 
                 LoadComponentAsync(new DrawableAvatar(user), a =>
                 {
