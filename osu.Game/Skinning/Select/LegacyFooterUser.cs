@@ -4,6 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using osu.Framework.Extensions.IEnumerableExtensions;
+using osu.Game.Users;
+using osu.Framework.Extensions;
+using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
@@ -56,6 +60,21 @@ namespace osu.Game.Skinning.Select
         /// The ruleset to show the icon of, instead of the current one.
         /// </summary>
         public RulesetInfo? Ruleset { get; init; }
+
+        /// <summary>
+        /// Reprise: stable's user list panel (its F9, <c>User.DrawAt</c> extended): in its status's colour with its border, "Play Count: N (LvN)"
+        /// for the level, the rank lower, no level bar; where they are and what they're doing instead of the numbers while hovered, and for
+        /// a few seconds when it changes.
+        /// </summary>
+        public bool Extended { get; init; }
+
+        /// <summary>What the player's doing (the user list's colour and status line).</summary>
+        public IBindable<UserPresence?>? Presence { get; init; }
+
+        private Sprite? border;
+        private OsuTextFlowContainer? statusText;
+        private Color4 statusColour = new Color4(10, 29, 75, 255);
+        private string? shownStatus;
 
         [Resolved]
         private IBindable<RulesetInfo> ruleset { get; set; } = null!;
@@ -136,6 +155,101 @@ namespace osu.Game.Skinning.Select
                 },
                 hoverSound = new SkinnableSound(new SampleInfo("click-short")),
             };
+
+            if (Extended)
+            {
+                // Stable's user-bg in the status's colour (alpha 200), user-border over it, no level bar.
+                background.Blending = BlendingParameters.Inherit;
+                background.Colour = statusColour.Opacity(200 / 255f);
+                levelBar.Alpha = 0;
+                InternalChildren.OfType<Sprite>().Where(sp => sp != background && sp != levelBar && sp != rulesetIcon).ForEach(sp => sp.Alpha = 0);
+
+                AddInternal(border = new Sprite
+                {
+                    Texture = skins.DefaultClassicSkin.GetTexture("user-border"),
+                    Position = background.Position,
+                    Colour = darken(statusColour),
+                });
+
+                rankText.Y = 16 * 1.6f;
+
+                AddInternal(statusText = new OsuTextFlowContainer(t => t.Font = StableFont.Like(OsuFont.Default.With(size: 10 * 1.6f)))
+                {
+                    Position = infoText.Position,
+                    Width = 150 * 1.6f,
+                    AutoSizeAxes = Axes.Y,
+                    Alpha = 0,
+                });
+            }
+        }
+
+        private static Color4 darken(Color4 c) => new Color4(c.R * 0.8f, c.G * 0.8f, c.B * 0.8f, 1);
+
+        private static Color4 lighten(Color4 c) => new Color4(Math.Min(1, c.R + 40 / 255f), Math.Min(1, c.G + 40 / 255f), Math.Min(1, c.B + 40 / 255f), c.A);
+
+        // Stable's colours for what a player's doing (User.UpdateStatus), with the word it writes.
+        private static (Color4 Colour, string Status, string? Beatmap) stableStatus(UserPresence? presence)
+        {
+            switch (presence?.Activity)
+            {
+                case UserActivity.InMultiplayerGame game:
+                    return (new Color4(221, 190, 0, 255), "Multiplaying", game.BeatmapDisplayTitle);
+
+                case UserActivity.SpectatingMultiplayerGame game:
+                    return (new Color4(60, 60, 160, 255), "Watching", game.BeatmapDisplayTitle);
+
+                case UserActivity.InGame game:
+                    return (new Color4(140, 160, 160, 255), "Playing", game.BeatmapDisplayTitle);
+
+                case UserActivity.TestingBeatmap edit:
+                    return (new Color4(160, 60, 160, 255), "Testing", edit.BeatmapDisplayTitle);
+
+                case UserActivity.ModdingBeatmap edit:
+                    return (new Color4(60, 160, 60, 255), "Modding", edit.BeatmapDisplayTitle);
+
+                case UserActivity.EditingBeatmap edit:
+                    return (new Color4(160, 60, 60, 255), "Editing", edit.BeatmapDisplayTitle);
+
+                case UserActivity.WatchingReplay watching:
+                    return (new Color4(60, 60, 160, 255), "Watching", watching.BeatmapDisplayTitle);
+
+                case UserActivity.InLobby:
+                case UserActivity.SearchingForLobby:
+                case UserActivity.InDailyChallengeLobby:
+                    return (new Color4(164, 108, 28, 255), "Multiplayer", null);
+            }
+
+            if (presence?.Status == UserStatus.DoNotDisturb)
+                return (new Color4(10, 10, 10, 255), "Afk", null);
+
+            return (new Color4(10, 29, 75, 255), "Idle", null);
+        }
+
+        private void updatePresence(bool showChange)
+        {
+            if (statusText == null)
+                return;
+
+            var (colour, status, beatmap) = stableStatus(Presence?.Value);
+            statusColour = colour;
+
+            // Stable's "{time} @ {location}\n{status} {beatmap}": the time where they are isn't known here.
+            var user = User;
+            string location = user != null && user.CountryCode != CountryCode.Unknown ? user.CountryCode.GetDescription() : string.Empty;
+            string newText = $"{(location.Length > 0 ? $"@ {location}" : string.Empty)}\n{status}{(string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}")}";
+            bool changed = shownStatus != newText;
+            shownStatus = newText;
+            statusText.Text = newText;
+
+            background.FadeColour((IsHovered ? lighten(statusColour) : statusColour).Opacity(200 / 255f), 300);
+            border?.FadeColour(IsHovered ? Color4.White : darken(statusColour), 300);
+
+            // ShowStatusTemporarily: four seconds, then back to the numbers over one.
+            if (showChange && changed && !IsHovered)
+            {
+                infoText.FadeOut(100).Then().Delay(3900).FadeIn(1000);
+                statusText.FadeIn(100).Then().Delay(3900).FadeOut(1000);
+            }
         }
 
         protected override void LoadComplete()
@@ -145,6 +259,8 @@ namespace osu.Game.Skinning.Select
             if (Statistics != null)
             {
                 Statistics.BindValueChanged(_ => updateDisplay(), true);
+                Presence?.BindValueChanged(_ => updatePresence(true));
+                updatePresence(false);
                 return;
             }
 
@@ -190,7 +306,10 @@ namespace osu.Game.Skinning.Select
                 infoText.NewLine();
                 infoText.AddText(string.Create(CultureInfo.InvariantCulture, $"Accuracy:{statistics.Accuracy:0.00}%"));
                 infoText.NewLine();
-                infoText.AddText($"Lv{statistics.Level.Current}");
+                // The user list's: "Play Count: 173752 (Lv104)".
+                infoText.AddText(Extended
+                    ? string.Create(CultureInfo.InvariantCulture, $"Play Count: {statistics.PlayCount} (Lv{statistics.Level.Current})")
+                    : $"Lv{statistics.Level.Current}");
 
                 if (!statistics.GlobalRank.HasValue)
                     rankText.Hide();
@@ -217,7 +336,7 @@ namespace osu.Game.Skinning.Select
                 rulesetIcon.Alpha = 70 / 255f;
                 rulesetIcon.Texture = skins.DefaultClassicSkin.GetTexture($"mode-{shownRuleset.ShortName}-small");
 
-                if (statistics.Level.Progress == 0)
+                if (statistics.Level.Progress == 0 || Extended)
                     levelBar.Hide();
                 else
                 {
@@ -231,8 +350,21 @@ namespace osu.Game.Skinning.Select
 
         protected override bool OnHover(HoverEvent e)
         {
-            background.FadeColour(new Color4(41, 41, 41, 255), 200);
             hoverSound.Play();
+
+            if (Extended)
+            {
+                // Stable's: lighter, a white border, and where they are and what they're doing instead of the numbers.
+                background.FadeColour(lighten(statusColour).Opacity(200 / 255f), 200);
+                border?.FadeColour(Color4.White, 200);
+                infoText.ClearTransforms();
+                infoText.FadeOut(100);
+                statusText?.ClearTransforms();
+                statusText?.FadeIn(100);
+                return true;
+            }
+
+            background.FadeColour(new Color4(41, 41, 41, 255), 200);
             return true;
         }
 
@@ -249,6 +381,16 @@ namespace osu.Game.Skinning.Select
 
         protected override void OnHoverLost(HoverLostEvent e)
         {
+            if (Extended)
+            {
+                background.FadeColour(statusColour.Opacity(200 / 255f), 200);
+                border?.FadeColour(darken(statusColour), 200);
+                infoText.FadeIn(100);
+                statusText?.FadeOut(100);
+                base.OnHoverLost(e);
+                return;
+            }
+
             background.FadeColour(new Color4(1, 1, 1, 255), 200);
             base.OnHoverLost(e);
         }

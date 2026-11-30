@@ -196,6 +196,7 @@ namespace osu.Game.Overlays
                 Alpha = 0,
             });
             stableChatSetting = config.GetBindable<bool>(OsuSetting.StableChat);
+            stableAutoHide = config.GetBindable<bool>(OsuSetting.StableChatAutoHide);
         }
 
         private Drawable[] lazerParts = null!;
@@ -236,6 +237,52 @@ namespace osu.Game.Overlays
                 if (s)
                     legacyChat.ShowChat();
             }
+            else if (s)
+            {
+                // Stable's chat stays on the screen while it's hidden, for its ticker (its own parts out of the way).
+                Y = 0;
+                Alpha = 1;
+            }
+            else
+                Alpha = 0;
+        }
+
+        [Resolved]
+        private OsuGame? game { get; set; }
+
+        private Bindable<bool> stableAutoHide = null!;
+        private bool openWhileAllowed;
+        private bool reopenAfterPlay;
+
+        // Stable's auto-hide: the chat out of the way while playing, and back after.
+        private void updateAutoHide()
+        {
+            if (game == null || !stable)
+                return;
+
+            if (game.OverlayActivationMode.Value == OverlayActivation.All)
+            {
+                if (reopenAfterPlay)
+                {
+                    reopenAfterPlay = false;
+
+                    if (stableAutoHide.Value && State.Value != Visibility.Visible)
+                        Show();
+                }
+
+                openWhileAllowed = State.Value == Visibility.Visible;
+            }
+            else if (openWhileAllowed)
+            {
+                openWhileAllowed = false;
+                reopenAfterPlay = true;
+            }
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            updateAutoHide();
         }
 
         /// <summary>osu!stable's online users above its chat (stable's F9, here Ctrl+F9), even with the game's own chat otherwise.</summary>
@@ -404,11 +451,15 @@ namespace osu.Game.Overlays
             if (stable)
             {
                 legacyChat.HideChat();
-                this.Delay(400).FadeOut().OnComplete(_ =>
+                // Stays on the screen (its ticker); back to the game's chat after showing online users with it.
+                Scheduler.AddDelayed(() =>
                 {
+                    if (State.Value == Visibility.Visible || !stableForUsers)
+                        return;
+
                     stableForUsers = false;
                     updateStableMode();
-                });
+                }, 400);
                 textBar.TextBoxKillFocus();
                 return;
             }

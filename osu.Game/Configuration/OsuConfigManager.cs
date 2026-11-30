@@ -240,6 +240,8 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableNotifications, false);
             SetDefault(OsuSetting.StableMapStart, false);
             SetDefault(OsuSetting.StableChat, false);
+            SetDefault(OsuSetting.StableChatTicker, false);
+            SetDefault(OsuSetting.StableChatAutoHide, true);
             SetDefault(OsuSetting.RelaxTapping, string.Empty);
             SetDefault(OsuSetting.BtmcCounterSkin, osu.Game.Screens.Play.HUD.Counters.BtmcPerformancePointsCounter.BtmcSkin.Default);
             SetDefault(OsuSetting.RelaxCopyTiming, false);
@@ -766,6 +768,8 @@ namespace osu.Game.Configuration
         /// <summary>Reprise: starting a map as osu!stable does (no loading screen), with a legacy skin.</summary>
         StableMapStart,
         StableChat,
+        StableChatTicker,
+        StableChatAutoHide,
 
         /// <summary>Reprise: the player Relax taps like in osu! (a RelaxTappingProfile's name; empty for Relax's own perfect tapping).</summary>
         RelaxTapping,

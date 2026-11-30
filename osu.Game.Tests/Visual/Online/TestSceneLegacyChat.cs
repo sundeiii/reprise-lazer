@@ -121,7 +121,36 @@ namespace osu.Game.Tests.Visual.Online
             AddAssert("gone", () => !legacy.ShowingUsers);
 
             AddStep("hide", () => chatOverlay.Hide());
-            AddUntilStep("gone", () => !chatOverlay.IsPresent);
+            // It stays on the screen (for its ticker), its own parts gone.
+            AddUntilStep("chat hidden", () => !legacy.ChatShown);
+        }
+
+        // Stable's ticker: while the chat's hidden, a new message shows along the bottom for a few seconds (only when it's turned on).
+        [Test]
+        public void TestTicker()
+        {
+            AddStep("ticker off", () => config.SetValue(OsuSetting.StableChatTicker, false));
+            AddStep("show then hide", () =>
+            {
+                chatOverlay.Show();
+                chatOverlay.Hide();
+            });
+            AddUntilStep("hidden", () => !legacy.ChatShown);
+
+            AddStep("a message", () => osuChannel.AddNewMessages(new Message(TestResources.GetNextTestID())
+            {
+                Content = "quiet", ChannelId = osuChannel.Id, Sender = new APIUser { Id = 2, Username = "peppy" }, Timestamp = DateTimeOffset.Now,
+            }));
+            AddWaitStep("wait", 3);
+            AddAssert("not shown", () => !text("peppy: quiet"));
+
+            AddStep("ticker on", () => config.SetValue(OsuSetting.StableChatTicker, true));
+            AddStep("another", () => osuChannel.AddNewMessages(new Message(TestResources.GetNextTestID())
+            {
+                Content = "hello there", ChannelId = osuChannel.Id, Sender = new APIUser { Id = 2, Username = "peppy" }, Timestamp = DateTimeOffset.Now,
+            }));
+            AddUntilStep("along the bottom", () => text("peppy: hello there"));
+            AddStep("ticker off", () => config.SetValue(OsuSetting.StableChatTicker, false));
         }
 
         [Test]
