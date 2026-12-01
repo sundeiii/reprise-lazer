@@ -70,8 +70,10 @@ namespace osu.Game.Rulesets.Osu
         {
             aimCorrectionPosition = screenSpacePosition;
 
-            // Stable Skooter keeps the corrected cursor position for two input updates.
-            aimCorrectionFramesRemaining = 2;
+            // Applied for this frame only. The caller blocks the user's own cursor movement while a glide runs and
+            // re-applies every frame, so there is nothing to hold the position against — and no stale stamp lingers
+            // to fight the user for a frame once control is handed back.
+            aimCorrectionFramesRemaining = 1;
         }
 
         protected override void Update()

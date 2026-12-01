@@ -64,6 +64,12 @@ namespace osu.Game.Rulesets.Osu.UI
         private Vector2 aimCorrectionStart;
         private double aimCorrectionLockTime;
 
+        // While a glide is in progress we block the user's own cursor movement (as Autopilot does), so the glide is the only
+        // thing writing the cursor position. Otherwise the pass-through input manager re-pushes the user's live position every
+        // frame (it requires high-frequency mouse position) and our override has to fight it back each frame — which reads as
+        // constant jitter under raw input, where the user's position diverges fast from the glide.
+        private bool aimCorrectionBlockedMovement;
+
         public DrawableOsuRuleset(
             Ruleset ruleset,
             IBeatmap beatmap,
@@ -312,7 +318,7 @@ namespace osu.Game.Rulesets.Osu.UI
         {
             if (!GameplayOverrides.AimAssist || KeyBindingInputManager.ReplayInputHandler != null)
             {
-                aimCorrectionCircle = null;
+                releaseAimCorrection();
                 return;
             }
 
@@ -326,7 +332,10 @@ namespace osu.Game.Rulesets.Osu.UI
                          .FirstOrDefault();
 
             if (target == null || target is DrawableSpinner)
+            {
+                releaseAimCorrection();
                 return;
+            }
 
             DrawableHitCircle? targetCircle = getJudgementCircle(target);
 
@@ -334,7 +343,10 @@ namespace osu.Game.Rulesets.Osu.UI
                 aimCorrectionCircle = null;
 
             if (targetCircle == null || targetCircle.IsHit)
+            {
+                releaseAimCorrection();
                 return;
+            }
 
             /*
              * Relax clicks at its hit time, so aim at that; otherwise at the object's start.
@@ -347,7 +359,10 @@ namespace osu.Game.Rulesets.Osu.UI
                 : targetCircle.HitObject.StartTime;
 
             if (time < hitTime - aim_correction_lead)
+            {
+                releaseAimCorrection();
                 return;
+            }
 
             Vector2 cursorPosition =
                 Playfield.ToLocalSpace(
@@ -361,7 +376,10 @@ namespace osu.Game.Rulesets.Osu.UI
                  * circle is further than the pull range from where the cursor is now.
                  */
                 if (isCursorOverHittableCircle(cursorPosition, time))
+                {
+                    releaseAimCorrection();
                     return;
+                }
 
                 float correctionRange =
                     GameplayOverrides.AimCorrectionStrength.Value;
@@ -372,11 +390,23 @@ namespace osu.Game.Rulesets.Osu.UI
                 correctionRange = Math.Min(correctionRange, 60f);
 
                 if (Vector2.Distance(cursorPosition, targetCircle.Position) > correctionRange)
+                {
+                    releaseAimCorrection();
                     return;
+                }
 
                 aimCorrectionCircle = targetCircle;
                 aimCorrectionStart = cursorPosition;
                 aimCorrectionLockTime = time;
+            }
+
+            // The glide is the only thing that should move the cursor now; block the user's own movement so the
+            // pass-through input manager stops re-pushing their live position on top of ours every frame (the fight
+            // that reads as jitter under raw input). Restored the moment we stop correcting (releaseAimCorrection).
+            if (!aimCorrectionBlockedMovement)
+            {
+                KeyBindingInputManager.AllowUserCursorMovement = false;
+                aimCorrectionBlockedMovement = true;
             }
 
             // Ease from where the cursor was when the pull locked on to the circle, reaching it by the hit — so a late
@@ -387,6 +417,18 @@ namespace osu.Game.Rulesets.Osu.UI
             Vector2 glided = aimCorrectionStart + (targetCircle.Position - aimCorrectionStart) * eased;
 
             KeyBindingInputManager.ApplyAimCorrection(Playfield.ToScreenSpace(glided));
+        }
+
+        // Gives the player back control of the cursor whenever no glide is in progress.
+        private void releaseAimCorrection()
+        {
+            aimCorrectionCircle = null;
+
+            if (aimCorrectionBlockedMovement)
+            {
+                KeyBindingInputManager.AllowUserCursorMovement = true;
+                aimCorrectionBlockedMovement = false;
+            }
         }
 
         private bool isCursorOverHittableCircle(
