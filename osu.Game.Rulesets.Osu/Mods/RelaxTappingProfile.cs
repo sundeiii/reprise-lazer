@@ -83,6 +83,64 @@ namespace osu.Game.Rulesets.Osu.Mods
         [JsonProperty("sliderRelease")]
         public double[]? SliderRelease { get; set; }
 
+        /// <summary>
+        /// Reprise: how this player's cursor moves onto a circle, measured from their replays (Tools/relax-tapping/analyse_aim.py),
+        /// for the companion's aim correction to glide like them instead of a maths ease that dead-stops on every note. Null for a
+        /// profile measured before aim was added.
+        /// </summary>
+        [JsonProperty("aim")]
+        public AimMovement? Aim { get; set; }
+
+        public class AimMovement
+        {
+            /// <summary>
+            /// Their normalized closing curve: the fraction of the start distance covered at each point through the approach
+            /// (evenly spaced in time, 0 at the start, 1 at the hit). This is the velocity-profile shape, and it is rate-invariant.
+            /// </summary>
+            [JsonProperty("curve")]
+            public double[]? Curve { get; set; }
+
+            /// <summary>How long their approach takes (real milliseconds), by how far out it started.</summary>
+            [JsonProperty("approach")]
+            public ApproachBucket[] Approach { get; set; } = Array.Empty<ApproachBucket>();
+
+            public class ApproachBucket
+            {
+                /// <summary>The farthest start distance (osu! px) this covers; null for any farther.</summary>
+                [JsonProperty("maxDist")]
+                public double? MaxDist { get; set; }
+
+                [JsonProperty("ms")]
+                public double? Ms { get; set; }
+            }
+
+            /// <summary>Their closing fraction at normalized progress <paramref name="progress"/> (0..1); a smoothstep without a measured curve.</summary>
+            public double Closing(double progress)
+            {
+                progress = Math.Clamp(progress, 0, 1);
+
+                if (Curve == null || Curve.Length < 2)
+                    return progress * progress * (3 - 2 * progress);
+
+                double position = progress * (Curve.Length - 1);
+                int lower = (int)Math.Floor(position);
+                int upper = Math.Min(lower + 1, Curve.Length - 1);
+                return Curve[lower] + (Curve[upper] - Curve[lower]) * (position - lower);
+            }
+
+            /// <summary>Their approach duration (real milliseconds) for a pull starting <paramref name="distance"/> osu! px out; null without a measure.</summary>
+            public double? ApproachMs(double distance)
+            {
+                foreach (var bucket in Approach)
+                {
+                    if (bucket.MaxDist == null || distance < bucket.MaxDist)
+                        return bucket.Ms;
+                }
+
+                return Approach.Length > 0 ? Approach[^1].Ms : null;
+            }
+        }
+
         public class Bucket
         {
             /// <summary>The longest gap before a note (real ms) this covers; null for any longer.</summary>

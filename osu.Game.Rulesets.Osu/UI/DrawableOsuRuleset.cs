@@ -59,10 +59,19 @@ namespace osu.Game.Rulesets.Osu.UI
         private bool overrideCopyTiming;
 
         // Aim correction glides the cursor onto this circle, from where it was when the pull locked on, reaching it by the hit.
-        private const double aim_correction_lead = 35;
+        // How long before the hit the glide begins, and the ease it follows, come from the picked player's measured aim
+        // (RelaxTappingProfile.AimMovement, from their replays) so it moves like them; without one, this short window and a smoothstep.
+        private const double aim_correction_lead_fallback = 35;
+
+        // The farthest a pull ever covers (AimCorrectionStrength caps at 60): the start distance the player's approach timing is read at.
+        private const double aim_pull_cap = 60;
+
         private DrawableHitCircle? aimCorrectionCircle;
         private Vector2 aimCorrectionStart;
         private double aimCorrectionLockTime;
+
+        private string aimProfileName = string.Empty;
+        private RelaxTappingProfile.AimMovement? aimMovement;
 
         // While a glide is in progress we block the user's own cursor movement (as Autopilot does), so the glide is the only
         // thing writing the cursor position. Otherwise the pass-through input manager re-pushes the user's live position every
@@ -322,6 +331,15 @@ namespace osu.Game.Rulesets.Osu.UI
                 return;
             }
 
+            // The aim movement follows the same picked player as the tapping (RelaxTappingProfileName).
+            string profileName = GameplayOverrides.RelaxTappingProfileName;
+
+            if (profileName != aimProfileName)
+            {
+                aimProfileName = profileName;
+                aimMovement = RelaxTappingProfile.Load(profileName)?.Aim;
+            }
+
             double time = Playfield.Clock.CurrentTime;
 
             DrawableOsuHitObject? target =
@@ -358,7 +376,12 @@ namespace osu.Game.Rulesets.Osu.UI
                 ? getRelaxHitTime(targetCircle.HitObject)
                 : targetCircle.HitObject.StartTime;
 
-            if (time < hitTime - aim_correction_lead)
+            // When the glide may begin: the player's own approach duration (real ms), converted to the gameplay clock (map ms,
+            // which runs rate times faster), so a DT play glides over the same real time they did. A snappy fallback without a profile.
+            double leadReal = aimMovement?.ApproachMs(aim_pull_cap) ?? aim_correction_lead_fallback;
+            double lead = Math.Clamp(leadReal, 25, 150) * overrideRelaxRate();
+
+            if (time < hitTime - lead)
             {
                 releaseAimCorrection();
                 return;
@@ -410,10 +433,12 @@ namespace osu.Game.Rulesets.Osu.UI
             }
 
             // Ease from where the cursor was when the pull locked on to the circle, reaching it by the hit — so a late
-            // lock (the cursor only just came into range) still lands on time, just over a shorter, quicker glide.
+            // lock (the cursor only just came into range) still lands on time, just over a shorter, quicker glide. The ease
+            // is the player's measured closing curve (their velocity profile), so it flows on like them instead of the
+            // maths smoothstep that decelerated to a dead stop on every circle; a smoothstep still stands in without a profile.
             double span = hitTime - aimCorrectionLockTime;
             double progress = span > 0 ? Math.Clamp((time - aimCorrectionLockTime) / span, 0, 1) : 1;
-            float eased = (float)(progress * progress * (3 - 2 * progress));
+            float eased = (float)(aimMovement?.Closing(progress) ?? progress * progress * (3 - 2 * progress));
             Vector2 glided = aimCorrectionStart + (targetCircle.Position - aimCorrectionStart) * eased;
 
             KeyBindingInputManager.ApplyAimCorrection(Playfield.ToScreenSpace(glided));
