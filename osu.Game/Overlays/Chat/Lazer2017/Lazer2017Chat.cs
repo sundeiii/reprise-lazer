@@ -8,6 +8,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -130,10 +131,10 @@ namespace osu.Game.Overlays.Chat.Lazer2017
                                                 Left = ChatLine.LEFT_PADDING + padding * 2,
                                                 Right = padding * 2,
                                             },
-                                            Child = textBox = new FocusedTextBox
+                                            Child = textBox = new OlderChatTextBox
                                             {
                                                 RelativeSizeAxes = Axes.Both,
-                                                PlaceholderText = Resources.Localisation.Web.ChatStrings.InputPlaceholder,
+                                                PlaceholderText = @"type your message",
                                                 ReleaseFocusOnCommit = false,
                                                 HoldFocus = true,
                                             }

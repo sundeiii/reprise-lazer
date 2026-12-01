@@ -8,6 +8,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -130,7 +131,7 @@ namespace osu.Game.Overlays.Chat.Lazer2018
                                                 Left = ChatLine.LEFT_PADDING + padding * 2,
                                                 Right = padding * 2,
                                             },
-                                            Child = textBox = new FocusedTextBox
+                                            Child = textBox = new OlderChatTextBox
                                             {
                                                 RelativeSizeAxes = Axes.Both,
                                                 PlaceholderText = Resources.Localisation.Web.ChatStrings.InputPlaceholder,
@@ -152,9 +153,10 @@ namespace osu.Game.Overlays.Chat.Lazer2018
                                     RelativeSizeAxes = Axes.Both,
                                     Colour = Color4.Black,
                                 },
-                                new Sprite
+                                // The chat's icon (its hexacon picture then: the game has only the icon now).
+                                new SpriteIcon
                                 {
-                                    Texture = textures.Get(@"Icons/Hexacons/messaging"),
+                                    Icon = OsuIcon.Chat,
                                     Anchor = Anchor.CentreLeft,
                                     Origin = Anchor.CentreLeft,
                                     Size = new Vector2(OverlayTitle.ICON_SIZE),
