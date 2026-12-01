@@ -235,9 +235,9 @@ namespace osu.Game.Users
             {
                 TooltipText = getClientTooltip(client);
 
-                Size = new Vector2(getClientBadgeWidth(client), 24);
+                Size = new Vector2(getClientBadgeWidth(client), 16);
                 Masking = true;
-                CornerRadius = 7;
+                CornerRadius = 8;
 
                 Children = new Drawable[]
                 {
@@ -257,7 +257,7 @@ namespace osu.Game.Users
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
                         Text = getClientShortName(client),
-                        Font = OsuFont.GetFont(size: 13, weight: FontWeight.Bold),
+                        Font = OsuFont.GetFont(size: 10, weight: FontWeight.Bold),
                         Colour = Colour4.White,
                     }
                 };
@@ -265,10 +265,10 @@ namespace osu.Game.Users
 
             private static float getClientBadgeWidth(string client) => client switch
             {
-                "stable" => 72,
-                "lazer" => 62,
-                "web" => 50,
-                _ => 70
+                "stable" => 50,
+                "lazer" => 42,
+                "web" => 34,
+                _ => 48
             };
 
             protected override bool OnHover(osu.Framework.Input.Events.HoverEvent e) => true;
