@@ -70,8 +70,11 @@ namespace osu.Game.Rulesets.Osu.UI
         private Vector2 aimCorrectionStart;
         private double aimCorrectionLockTime;
 
-        private string aimProfileName = string.Empty;
-        private RelaxTappingProfile.AimMovement? aimMovement;
+        // The aim correction moves like xootynator by default — you don't have to pick her as the companion player. If the picked
+        // player has their own measured aim, it uses theirs instead; otherwise (anyone, or no one, picked) it stays xootynator's.
+        private static readonly RelaxTappingProfile.AimMovement? default_aim_movement = RelaxTappingProfile.Load("xootynator")?.Aim;
+        private string? aimProfileName;
+        private RelaxTappingProfile.AimMovement? aimMovement = default_aim_movement;
 
         // While a glide is in progress we block the user's own cursor movement (as Autopilot does), so the glide is the only
         // thing writing the cursor position. Otherwise the pass-through input manager re-pushes the user's live position every
@@ -331,13 +334,13 @@ namespace osu.Game.Rulesets.Osu.UI
                 return;
             }
 
-            // The aim movement follows the same picked player as the tapping (RelaxTappingProfileName).
+            // Default to xootynator's aim; a picked player with their own measured aim uses theirs instead.
             string profileName = GameplayOverrides.RelaxTappingProfileName;
 
             if (profileName != aimProfileName)
             {
                 aimProfileName = profileName;
-                aimMovement = RelaxTappingProfile.Load(profileName)?.Aim;
+                aimMovement = RelaxTappingProfile.Load(profileName)?.Aim ?? default_aim_movement;
             }
 
             double time = Playfield.Clock.CurrentTime;
