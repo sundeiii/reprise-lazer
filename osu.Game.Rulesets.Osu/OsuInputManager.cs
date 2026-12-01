@@ -42,8 +42,15 @@ namespace osu.Game.Rulesets.Osu
         /// </summary>
         public bool AllowUserCursorMovement { get; set; } = true;
 
-        private Vector2? aimCorrectionPosition;
-        private int aimCorrectionFramesRemaining;
+        private Vector2? aimMagnetTarget;
+        private float aimMagnetStrength;
+        private int aimMagnetFramesRemaining;
+
+        /// <summary>
+        /// The player's live hand position (screen space), read from the parent input manager — so it stays valid even while this
+        /// manager's own cursor movement is blocked (<see cref="AllowUserCursorMovement"/>) for the aim magnet and its own state is frozen.
+        /// </summary>
+        public Vector2 HandScreenPosition => GetContainingInputManager()?.CurrentState.Mouse.Position ?? CurrentState.Mouse.Position;
 
         protected override KeyBindingContainer<OsuAction> CreateKeyBindingContainer(RulesetInfo ruleset, int variant, SimultaneousBindingMode unique)
             => new OsuKeyBindingContainer(ruleset, variant, unique);
@@ -66,32 +73,35 @@ namespace osu.Game.Rulesets.Osu
             Add(new OsuTouchInputMapper(this) { RelativeSizeAxes = Axes.Both });
         }
 
-        public void ApplyAimCorrection(Vector2 screenSpacePosition)
+        /// <summary>
+        /// Pull the cursor a fraction (<paramref name="strength"/>, 0..1) of the way from the player's live hand position toward
+        /// <paramref name="screenSpaceTarget"/> this frame — an offset on top of their own movement, not a destination. At strength 0
+        /// the cursor is exactly the hand, so as the caller's envelope fades to nothing the pull vanishes with no jump. Applied for
+        /// one frame; the caller re-applies each frame a pull is wanted.
+        /// </summary>
+        public void ApplyAimMagnet(Vector2 screenSpaceTarget, float strength)
         {
-            aimCorrectionPosition = screenSpacePosition;
-
-            // Applied for this frame only. The caller blocks the user's own cursor movement while a glide runs and
-            // re-applies every frame, so there is nothing to hold the position against — and no stale stamp lingers
-            // to fight the user for a frame once control is handed back.
-            aimCorrectionFramesRemaining = 1;
+            aimMagnetTarget = screenSpaceTarget;
+            aimMagnetStrength = strength;
+            aimMagnetFramesRemaining = 1;
         }
 
         protected override void Update()
         {
             base.Update();
 
-            if (aimCorrectionPosition == null)
+            if (aimMagnetTarget == null)
                 return;
+
+            Vector2 hand = HandScreenPosition;
 
             new MousePositionAbsoluteInput
             {
-                Position = aimCorrectionPosition.Value
+                Position = hand + (aimMagnetTarget.Value - hand) * aimMagnetStrength
             }.Apply(CurrentState, this);
 
-            aimCorrectionFramesRemaining--;
-
-            if (aimCorrectionFramesRemaining <= 0)
-                aimCorrectionPosition = null;
+            if (--aimMagnetFramesRemaining <= 0)
+                aimMagnetTarget = null;
         }
 
         protected override bool Handle(UIEvent e)

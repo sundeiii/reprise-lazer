@@ -58,29 +58,25 @@ namespace osu.Game.Rulesets.Osu.UI
         private RelaxTappingProfile? overrideProfile;
         private bool overrideCopyTiming;
 
-        // Aim correction glides the cursor onto this circle, from where it was when the pull locked on, reaching it by the hit.
-        // How long before the hit the glide begins, and the ease it follows, come from the picked player's measured aim
-        // (RelaxTappingProfile.AimMovement, from their replays) so it moves like them; without one, this short window and a smoothstep.
-        private const double aim_correction_lead_fallback = 35;
+        // Aim correction is a soft magnet, not a lock. Each frame the cursor is set to the player's live hand position plus a
+        // fraction of the way toward the next circle — an offset on top of their own movement, never a fixed destination. It stays
+        // glued to the hand (smooth under raw input, no snap-back), and the fraction (the envelope) ramps in before the hit and
+        // fades out after, so blocking the child's own movement to avoid a double-sampled trail never causes a jump.
+        private const double aim_pull_fallback_lead = 90; // real ms the magnet ramps over before the hit, with no measured profile
+        private const double aim_pull_tail = 40;          // real ms the magnet fades out over after the hit
+        private const float aim_pull_strength = 0.85f;    // peak fraction toward the centre at the hit (lands within the circle, not dead centre)
+        private const double aim_pull_cap = 60;           // AimCorrectionStrength caps the range here; the approach timing is read at this distance
 
-        // The farthest a pull ever covers (AimCorrectionStrength caps at 60): the start distance the player's approach timing is read at.
-        private const double aim_pull_cap = 60;
-
-        private DrawableHitCircle? aimCorrectionCircle;
-        private Vector2 aimCorrectionStart;
-        private double aimCorrectionLockTime;
+        private DrawableHitCircle? aimPullCircle;          // the circle currently magnetised toward (kept through its post-hit fade)
+        private Vector2 aimPullPosition;                   // its playfield position, remembered so the fade continues after it is hit or gone
+        private double aimPullHitTime;
+        private bool aimMagnetBlocking;
 
         // The aim correction moves like xootynator by default — you don't have to pick her as the companion player. If the picked
         // player has their own measured aim, it uses theirs instead; otherwise (anyone, or no one, picked) it stays xootynator's.
         private static readonly RelaxTappingProfile.AimMovement? default_aim_movement = RelaxTappingProfile.Load("xootynator")?.Aim;
         private string? aimProfileName;
         private RelaxTappingProfile.AimMovement? aimMovement = default_aim_movement;
-
-        // While a glide is in progress we block the user's own cursor movement (as Autopilot does), so the glide is the only
-        // thing writing the cursor position. Otherwise the pass-through input manager re-pushes the user's live position every
-        // frame (it requires high-frequency mouse position) and our override has to fight it back each frame — which reads as
-        // constant jitter under raw input, where the user's position diverges fast from the glide.
-        private bool aimCorrectionBlockedMovement;
 
         public DrawableOsuRuleset(
             Ruleset ruleset,
@@ -330,7 +326,7 @@ namespace osu.Game.Rulesets.Osu.UI
         {
             if (!GameplayOverrides.AimAssist || KeyBindingInputManager.ReplayInputHandler != null)
             {
-                releaseAimCorrection();
+                stopAimMagnet();
                 return;
             }
 
@@ -344,156 +340,113 @@ namespace osu.Game.Rulesets.Osu.UI
             }
 
             double time = Playfield.Clock.CurrentTime;
+            double rate = overrideRelaxRate();
 
-            DrawableOsuHitObject? target =
-                Playfield.HitObjectContainer.AliveObjects
-                         .OfType<DrawableOsuHitObject>()
-                         .Where(drawable => !drawable.IsHit)
-                         .OrderBy(drawable => drawable.HitObject.StartTime)
-                         .FirstOrDefault();
+            // How early the magnet ramps, from the player's measured approach duration (real ms) on the gameplay clock (map ms, which
+            // runs rate times faster), and how long it fades out after the hit.
+            double lead = Math.Clamp(aimMovement?.ApproachMs(aim_pull_cap) ?? aim_pull_fallback_lead, 25, 150) * rate;
+            double tail = aim_pull_tail * rate;
 
-            if (target == null || target is DrawableSpinner)
+            // Let the current pull fade out fully, then release it (kept through the hit so control returns smoothly, not abruptly).
+            if (aimPullCircle != null && time > aimPullHitTime + tail)
+                aimPullCircle = null;
+
+            // Acquire the next circle once free: the nearest un-hit circle or slider head whose hit is now within a lead.
+            if (aimPullCircle == null)
             {
-                releaseAimCorrection();
-                return;
-            }
+                DrawableOsuHitObject? target =
+                    Playfield.HitObjectContainer.AliveObjects
+                             .OfType<DrawableOsuHitObject>()
+                             .Where(drawable => !drawable.IsHit)
+                             .OrderBy(drawable => drawable.HitObject.StartTime)
+                             .FirstOrDefault();
 
-            DrawableHitCircle? targetCircle = getJudgementCircle(target);
+                DrawableHitCircle? targetCircle = target is null or DrawableSpinner ? null : getJudgementCircle(target);
 
-            if (aimCorrectionCircle?.IsHit == true)
-                aimCorrectionCircle = null;
-
-            if (targetCircle == null || targetCircle.IsHit)
-            {
-                releaseAimCorrection();
-                return;
-            }
-
-            /*
-             * Relax clicks at its hit time, so aim at that; otherwise at the object's start.
-             * Rather than stable Skooter's instant jump to the circle (held for a couple of
-             * updates), glide the cursor onto it over a short window before the hit, from where
-             * the cursor was when the window opened, so it arrives there smoothly by the hit.
-             */
-            double hitTime = GameplayOverrides.Relax
-                ? getRelaxHitTime(targetCircle.HitObject)
-                : targetCircle.HitObject.StartTime;
-
-            // When the glide may begin: the player's own approach duration (real ms), converted to the gameplay clock (map ms,
-            // which runs rate times faster), so a DT play glides over the same real time they did. A snappy fallback without a profile.
-            double leadReal = aimMovement?.ApproachMs(aim_pull_cap) ?? aim_correction_lead_fallback;
-            double lead = Math.Clamp(leadReal, 25, 150) * overrideRelaxRate();
-
-            if (time < hitTime - lead)
-            {
-                releaseAimCorrection();
-                return;
-            }
-
-            Vector2 cursorPosition =
-                Playfield.ToLocalSpace(
-                    KeyBindingInputManager.CurrentState.Mouse.Position);
-
-            if (targetCircle != aimCorrectionCircle)
-            {
-                /*
-                 * Starting on a new circle: not if the cursor is already over a hittable one
-                 * (stable's FindCircleAt(..., hittableRangeOnly: true) == null), nor if the
-                 * circle is further than the pull range from where the cursor is now.
-                 */
-                if (isCursorOverHittableCircle(cursorPosition, time))
+                if (targetCircle == null || targetCircle.IsHit)
                 {
-                    releaseAimCorrection();
+                    stopAimMagnet();
                     return;
                 }
 
-                float correctionRange =
-                    GameplayOverrides.AimCorrectionStrength.Value;
+                // Relax clicks at its hit time, so aim at that; otherwise at the object's start.
+                double hitTime = GameplayOverrides.Relax
+                    ? getRelaxHitTime(targetCircle.HitObject)
+                    : targetCircle.HitObject.StartTime;
 
-                if (GameplayOverrides.AimCorrectionRelative)
-                    correctionRange += (float)targetCircle.HitObject.Radius + 1;
-
-                correctionRange = Math.Min(correctionRange, 60f);
-
-                if (Vector2.Distance(cursorPosition, targetCircle.Position) > correctionRange)
+                if (time < hitTime - lead)
                 {
-                    releaseAimCorrection();
+                    stopAimMagnet();
                     return;
                 }
 
-                aimCorrectionCircle = targetCircle;
-                aimCorrectionStart = cursorPosition;
-                aimCorrectionLockTime = time;
+                aimPullCircle = targetCircle;
+                aimPullPosition = targetCircle.Position;
+                aimPullHitTime = hitTime;
             }
 
-            // The glide is the only thing that should move the cursor now; block the user's own movement so the
-            // pass-through input manager stops re-pushing their live position on top of ours every frame (the fight
-            // that reads as jitter under raw input). Restored the moment we stop correcting (releaseAimCorrection).
-            if (!aimCorrectionBlockedMovement)
+            // The envelope: the fraction of the way the cursor is pulled toward the centre. It ramps up over the lead following the
+            // player's measured closing curve (their velocity profile — this is where their feel lives), peaks at the hit so the
+            // relax tap lands, then eases back to zero over the tail so the cursor flows off the circle instead of releasing abruptly.
+            double timeToHit = aimPullHitTime - time;
+            double envelope = timeToHit >= 0
+                ? aimMovement?.Closing(Math.Clamp(1 - timeToHit / lead, 0, 1)) ?? smoothstep(1 - timeToHit / lead)
+                : (aimMovement?.Closing(1) ?? 1) * Math.Clamp(1 + timeToHit / tail, 0, 1);
+
+            // How far the magnet reaches (osu! px): the AimCorrectionStrength setting, optionally plus the circle's radius, capped.
+            float range = GameplayOverrides.AimCorrectionStrength.Value;
+
+            if (GameplayOverrides.AimCorrectionRelative)
+                range += (float)aimPullCircle.HitObject.Radius + 1;
+
+            range = Math.Min(range, 60f);
+
+            if (range < 1f)
+            {
+                stopAimMagnet();
+                return;
+            }
+
+            // The player's live hand position (read through the input manager from its parent, so it is valid even while blocked).
+            Vector2 hand = Playfield.ToLocalSpace(KeyBindingInputManager.HandScreenPosition);
+
+            // Spatial falloff: full pull when comfortably within range, fading to nothing at its edge so nothing distant tugs.
+            float distance = Vector2.Distance(hand, aimPullPosition);
+            float spaceGate = Math.Clamp((range - distance) / (range * 0.25f), 0, 1);
+
+            float strength = (float)(aim_pull_strength * envelope * spaceGate);
+
+            if (strength <= 0.0001f)
+            {
+                stopAimMagnet();
+                return;
+            }
+
+            // Block the child's own cursor movement so the trail is not sampled twice a frame (hand, then hand + offset), which would
+            // jitter it under raw input. The hand position still comes through from the parent, so the magnet keeps tracking it.
+            if (!aimMagnetBlocking)
             {
                 KeyBindingInputManager.AllowUserCursorMovement = false;
-                aimCorrectionBlockedMovement = true;
+                aimMagnetBlocking = true;
             }
 
-            // Ease from where the cursor was when the pull locked on to the circle, reaching it by the hit — so a late
-            // lock (the cursor only just came into range) still lands on time, just over a shorter, quicker glide. The ease
-            // is the player's measured closing curve (their velocity profile), so it flows on like them instead of the
-            // maths smoothstep that decelerated to a dead stop on every circle; a smoothstep still stands in without a profile.
-            double span = hitTime - aimCorrectionLockTime;
-            double progress = span > 0 ? Math.Clamp((time - aimCorrectionLockTime) / span, 0, 1) : 1;
-            float eased = (float)(aimMovement?.Closing(progress) ?? progress * progress * (3 - 2 * progress));
-            Vector2 glided = aimCorrectionStart + (targetCircle.Position - aimCorrectionStart) * eased;
-
-            KeyBindingInputManager.ApplyAimCorrection(Playfield.ToScreenSpace(glided));
+            KeyBindingInputManager.ApplyAimMagnet(Playfield.ToScreenSpace(aimPullPosition), strength);
         }
 
-        // Gives the player back control of the cursor whenever no glide is in progress.
-        private void releaseAimCorrection()
+        private static double smoothstep(double t)
         {
-            aimCorrectionCircle = null;
+            t = Math.Clamp(t, 0, 1);
+            return t * t * (3 - 2 * t);
+        }
 
-            if (aimCorrectionBlockedMovement)
+        // Hands cursor control back to the player whenever the magnet is not pulling.
+        private void stopAimMagnet()
+        {
+            if (aimMagnetBlocking)
             {
                 KeyBindingInputManager.AllowUserCursorMovement = true;
-                aimCorrectionBlockedMovement = false;
+                aimMagnetBlocking = false;
             }
-        }
-
-        private bool isCursorOverHittableCircle(
-            Vector2 cursorPosition,
-            double currentTime)
-        {
-            foreach (DrawableOsuHitObject drawable in
-                     Playfield.HitObjectContainer
-                              .AliveObjects
-                              .OfType<DrawableOsuHitObject>())
-            {
-                DrawableHitCircle? circle =
-                    getJudgementCircle(drawable);
-
-                if (circle == null)
-                    continue;
-
-                if (!isCircleHittable(
-                        circle,
-                        currentTime))
-                {
-                    continue;
-                }
-
-                float distance =
-                    Vector2.Distance(
-                        cursorPosition,
-                        circle.Position);
-
-                if (distance <=
-                    circle.HitObject.Radius)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private static DrawableHitCircle?
@@ -511,23 +464,6 @@ namespace osu.Game.Rulesets.Osu.UI
 
                 _ => null,
             };
-        }
-
-        private static bool isCircleHittable(
-            DrawableHitCircle circle,
-            double currentTime)
-        {
-            if (circle.IsHit)
-                return false;
-
-            if (circle.HitObject.HitWindows == null)
-                return false;
-
-            return circle.HitObject
-                         .HitWindows
-                         .CanBeHit(
-                             currentTime -
-                             circle.HitObject.StartTime);
         }
 
         private void enableOverrideRelax()
