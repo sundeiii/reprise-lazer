@@ -410,11 +410,26 @@ namespace osu.Game.Rulesets.Osu.UI
             // The player's live hand position (read through the input manager from its parent, so it is valid even while blocked).
             Vector2 hand = Playfield.ToLocalSpace(KeyBindingInputManager.HandScreenPosition);
 
-            // Spatial falloff: full pull when comfortably within range, fading to nothing at its edge so nothing distant tugs.
+            // Already sitting on a different circle they could hit — on the notes, playing accurately. Don't pull toward the next one:
+            // that tug while the hand rests on a note is the wobble on good play. (The target circle itself is handled by the near-gate
+            // below, which fades the pull out as they land on it rather than cutting it, so the assist stays smooth.)
+            if (handOverHittableCircle(hand, time, aimPullCircle))
+            {
+                stopAimMagnet();
+                return;
+            }
+
             float distance = Vector2.Distance(hand, aimPullPosition);
+
+            // Spatial falloff: full pull when comfortably within range, fading to nothing at its edge so nothing distant tugs.
             float spaceGate = Math.Clamp((range - distance) / (range * 0.25f), 0, 1);
 
-            float strength = (float)(aim_pull_strength * envelope * spaceGate);
+            // Near-gate: fade the pull to nothing over the last half-radius into the circle, so the assist lets go smoothly as the hand
+            // lands on it and never nudges a cursor that is already on the note.
+            float radius = (float)aimPullCircle.HitObject.Radius;
+            float nearGate = Math.Clamp((distance - radius) / (radius * 0.5f), 0, 1);
+
+            float strength = (float)(aim_pull_strength * envelope * spaceGate * nearGate);
 
             if (strength <= 0.0001f)
             {
@@ -447,6 +462,27 @@ namespace osu.Game.Rulesets.Osu.UI
                 KeyBindingInputManager.AllowUserCursorMovement = true;
                 aimMagnetBlocking = false;
             }
+        }
+
+        // Whether the hand is already inside a circle it could hit right now, other than <paramref name="except"/> (the magnet's own
+        // target, faded by the near-gate instead): the player is on the notes, so the magnet should keep off.
+        private bool handOverHittableCircle(Vector2 hand, double time, DrawableHitCircle? except)
+        {
+            foreach (var drawable in Playfield.HitObjectContainer.AliveObjects.OfType<DrawableOsuHitObject>())
+            {
+                DrawableHitCircle? circle = getJudgementCircle(drawable);
+
+                if (circle == null || circle == except || circle.IsHit || circle.HitObject.HitWindows == null)
+                    continue;
+
+                if (!circle.HitObject.HitWindows.CanBeHit(time - circle.HitObject.StartTime))
+                    continue;
+
+                if (Vector2.Distance(hand, circle.Position) <= circle.HitObject.Radius)
+                    return true;
+            }
+
+            return false;
         }
 
         private static DrawableHitCircle?
