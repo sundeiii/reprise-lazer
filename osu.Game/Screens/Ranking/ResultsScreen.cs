@@ -646,6 +646,14 @@ namespace osu.Game.Screens.Ranking
         {
             stablePerformanceCancellation?.Cancel();
 
+            // Reprise: a map that gives no pp (loved, qualified, pending...) has none to show, "-" (as the game's own results screen): worked
+            // out here, a loved play showed hundreds the server never gives it.
+            if (score.BeatmapInfo?.Status.GrantsPerformancePoints() != true)
+            {
+                stablePerformance.Value = null;
+                return;
+            }
+
             // Reprise: a saved 0 is no pp worked out either (as on a replay imported or saved before it was): worked out here then.
             if (score.PP is double pp && pp > 0)
             {

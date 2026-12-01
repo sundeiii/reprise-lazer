@@ -169,6 +169,10 @@ namespace osu.Game.Skinning.Ranking
             }
 
             changeShown = true;
+
+            // Back to the numbers before the play without showing that as a change (the current ones, already the new ones, to the old
+            // ones: the changes slid off reversed, under the real ones): the panel shows changes only between two sets of numbers.
+            cardStatistics.Value = null;
             cardStatistics.Value = update.Before;
             Scheduler.AddDelayed(() => cardStatistics.Value = update.After, 500);
         }

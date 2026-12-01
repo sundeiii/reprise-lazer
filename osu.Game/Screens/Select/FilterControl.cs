@@ -70,6 +70,7 @@ namespace osu.Game.Screens.Select
         private RealmAccess realm { get; set; } = null!;
 
         private IBindable<APIUser> localUser = null!;
+        private HashSet<int>? shownFavourites;
         private readonly IBindableList<int> localUserFavouriteBeatmapSets = new BindableList<int>();
 
         public LocalisableString StatusText
@@ -270,8 +271,24 @@ namespace osu.Game.Screens.Select
                     updateCriteria();
             });
 
-            localUser.BindValueChanged(_ => updateCriteria());
-            localUserFavouriteBeatmapSets.BindCollectionChanged((_, _) => updateCriteria());
+            // Reprise: only when who's logged in or their favourites really change. The game asks the server for the player once a minute
+            // (for a restriction), which sets the user and their favourites again even when nothing changed: the whole list was filtered
+            // again every minute, moving it under the player mid-search.
+            localUser.BindValueChanged(e =>
+            {
+                if (e.OldValue?.Id != e.NewValue?.Id || e.OldValue?.Username != e.NewValue?.Username)
+                    updateCriteria();
+            });
+            localUserFavouriteBeatmapSets.BindCollectionChanged((_, _) =>
+            {
+                var favourites = localUserFavouriteBeatmapSets.ToHashSet();
+
+                if (shownFavourites != null && shownFavourites.SetEquals(favourites))
+                    return;
+
+                shownFavourites = favourites;
+                updateCriteria();
+            });
             ScopedBeatmapSet.BindValueChanged(_ => updateCriteria(clearScopedSet: false));
 
             updateCriteria();
