@@ -52,7 +52,17 @@ namespace osu.Game.Rulesets.Osu.UI
         private bool relaxWasLeft;
         private double relaxLastStateChangeTime;
 
-        private DrawableHitCircle? lastAimCorrectedCircle;
+        // Companion Relax tapping like a real player (GameplayOverrides.RelaxTappingProfileName); null for perfect tapping.
+        private RelaxTapper? overrideTapper;
+        private string overrideProfileName = string.Empty;
+        private RelaxTappingProfile? overrideProfile;
+        private bool overrideCopyTiming;
+
+        // Aim correction glides the cursor onto this circle, from where it was when the pull locked on, reaching it by the hit.
+        private const double aim_correction_lead = 35;
+        private DrawableHitCircle? aimCorrectionCircle;
+        private Vector2 aimCorrectionStart;
+        private double aimCorrectionLockTime;
 
         public DrawableOsuRuleset(
             Ruleset ruleset,
@@ -138,6 +148,39 @@ namespace osu.Game.Rulesets.Osu.UI
 
             if (!enabled)
                 return;
+
+            /*
+             * Reprise: a picked tapping profile taps like that player; otherwise the simple alternating press below.
+             */
+            string profileName = GameplayOverrides.RelaxTappingProfileName;
+
+            if (profileName != overrideProfileName)
+            {
+                overrideProfileName = profileName;
+                overrideProfile = RelaxTappingProfile.Load(string.IsNullOrEmpty(profileName) ? null : profileName);
+                overrideTapper?.ReleaseAll();
+                overrideTapper = null;
+            }
+
+            if (overrideProfile != null)
+            {
+                if (overrideTapper == null || overrideCopyTiming != GameplayOverrides.RelaxCopyTiming)
+                {
+                    releaseRelaxInput();
+                    overrideTapper?.ReleaseAll();
+                    overrideCopyTiming = GameplayOverrides.RelaxCopyTiming;
+                    overrideTapper = new RelaxTapper(KeyBindingInputManager, Beatmap.HitObjects, overrideRelaxRate(), overrideProfile, overrideCopyTiming);
+                }
+
+                overrideTapper.Update(Playfield);
+                return;
+            }
+
+            if (overrideTapper != null)
+            {
+                overrideTapper.ReleaseAll();
+                overrideTapper = null;
+            }
 
             bool requiresHold = false;
             bool requiresHit = false;
@@ -254,6 +297,9 @@ namespace osu.Game.Rulesets.Osu.UI
                 GameplayOverrides.RelaxOffset,
                 GameplayOverrides.RelaxJitter);
 
+        private double overrideRelaxRate() =>
+            Mods.OfType<IApplicableToRate>().Aggregate(1.0, (r, m) => m.ApplyToRate(0, r));
+
         private void forgetRelaxTiming(DrawableOsuHitObject drawable)
         {
             relaxTiming.Forget(drawable.HitObject);
@@ -264,15 +310,9 @@ namespace osu.Game.Rulesets.Osu.UI
 
         private void updateOverrideAimCorrection()
         {
-            if (!GameplayOverrides.AimAssist)
+            if (!GameplayOverrides.AimAssist || KeyBindingInputManager.ReplayInputHandler != null)
             {
-                lastAimCorrectedCircle = null;
-                return;
-            }
-
-            if (KeyBindingInputManager.ReplayInputHandler != null)
-            {
-                lastAimCorrectedCircle = null;
+                aimCorrectionCircle = null;
                 return;
             }
 
@@ -290,68 +330,63 @@ namespace osu.Game.Rulesets.Osu.UI
 
             DrawableHitCircle? targetCircle = getJudgementCircle(target);
 
-            if (lastAimCorrectedCircle?.IsHit == true)
-                lastAimCorrectedCircle = null;
+            if (aimCorrectionCircle?.IsHit == true)
+                aimCorrectionCircle = null;
 
             if (targetCircle == null || targetCircle.IsHit)
                 return;
 
-            if (targetCircle == lastAimCorrectedCircle)
-                return;
-
             /*
-             * Stable Skooter performs correction immediately around the hit time,
-             * rather than throughout the complete early hittable window.
+             * Relax clicks at its hit time, so aim at that; otherwise at the object's start.
+             * Rather than stable Skooter's instant jump to the circle (held for a couple of
+             * updates), glide the cursor onto it over a short window before the hit, from where
+             * the cursor was when the window opened, so it arrives there smoothly by the hit.
              */
-            /*
-             * The correction is only held for a couple of input updates.
-             * Relax doesn't click until its hit time, so start the correction
-             * then, otherwise it would already have expired by the time Relax clicks.
-             */
-            bool tooEarly =
-                GameplayOverrides.Relax
-                    ? time <
-                      getRelaxHitTime(targetCircle.HitObject)
-                    : targetCircle.HitObject.StartTime - time >= 12;
+            double hitTime = GameplayOverrides.Relax
+                ? getRelaxHitTime(targetCircle.HitObject)
+                : targetCircle.HitObject.StartTime;
 
-            if (tooEarly)
+            if (time < hitTime - aim_correction_lead)
                 return;
 
             Vector2 cursorPosition =
                 Playfield.ToLocalSpace(
                     KeyBindingInputManager.CurrentState.Mouse.Position);
 
-            /*
-             * Equivalent to stable's:
-             *
-             * FindCircleAt(x, y, hittableRangeOnly: true) == null
-             *
-             * Do not correct if the cursor is already over a hittable circle.
-             */
-            if (isCursorOverHittableCircle(cursorPosition, time))
-                return;
-
-            float correctionRange =
-                GameplayOverrides.AimCorrectionStrength.Value;
-
-            if (GameplayOverrides.AimCorrectionRelative)
+            if (targetCircle != aimCorrectionCircle)
             {
-                correctionRange +=
-                    (float)targetCircle.HitObject.Radius + 1;
+                /*
+                 * Starting on a new circle: not if the cursor is already over a hittable one
+                 * (stable's FindCircleAt(..., hittableRangeOnly: true) == null), nor if the
+                 * circle is further than the pull range from where the cursor is now.
+                 */
+                if (isCursorOverHittableCircle(cursorPosition, time))
+                    return;
+
+                float correctionRange =
+                    GameplayOverrides.AimCorrectionStrength.Value;
+
+                if (GameplayOverrides.AimCorrectionRelative)
+                    correctionRange += (float)targetCircle.HitObject.Radius + 1;
+
+                correctionRange = Math.Min(correctionRange, 60f);
+
+                if (Vector2.Distance(cursorPosition, targetCircle.Position) > correctionRange)
+                    return;
+
+                aimCorrectionCircle = targetCircle;
+                aimCorrectionStart = cursorPosition;
+                aimCorrectionLockTime = time;
             }
 
-            correctionRange = Math.Min(correctionRange, 60f);
+            // Ease from where the cursor was when the pull locked on to the circle, reaching it by the hit — so a late
+            // lock (the cursor only just came into range) still lands on time, just over a shorter, quicker glide.
+            double span = hitTime - aimCorrectionLockTime;
+            double progress = span > 0 ? Math.Clamp((time - aimCorrectionLockTime) / span, 0, 1) : 1;
+            float eased = (float)(progress * progress * (3 - 2 * progress));
+            Vector2 glided = aimCorrectionStart + (targetCircle.Position - aimCorrectionStart) * eased;
 
-            if (Vector2.Distance(cursorPosition, targetCircle.Position) >
-                correctionRange)
-            {
-                return;
-            }
-
-            lastAimCorrectedCircle = targetCircle;
-
-            KeyBindingInputManager.ApplyAimCorrection(
-                Playfield.ToScreenSpace(targetCircle.Position));
+            KeyBindingInputManager.ApplyAimCorrection(Playfield.ToScreenSpace(glided));
         }
 
         private bool isCursorOverHittableCircle(
@@ -448,6 +483,11 @@ namespace osu.Game.Rulesets.Osu.UI
              * normal tapping.
              */
             releaseRelaxInput();
+
+            overrideTapper?.ReleaseAll();
+            overrideTapper = null;
+            overrideProfileName = string.Empty;
+            overrideProfile = null;
 
             KeyBindingInputManager.AllowGameplayInputs =
                 true;

@@ -73,6 +73,8 @@ namespace osu.Game.IPC
             GameplayOverrides.Relax = s.Relax;
             GameplayOverrides.RelaxOffset = Math.Clamp(s.RelaxOffset, -12, 12);
             GameplayOverrides.RelaxJitter = Math.Clamp(s.RelaxJitter, 0, 10);
+            GameplayOverrides.RelaxTappingProfileName = s.RelaxTappingProfile;
+            GameplayOverrides.RelaxCopyTiming = s.RelaxCopyTiming;
             GameplayOverrides.RemoveHidden = s.RemoveHidden;
             GameplayOverrides.TimewarpRate.Value = s.TimewarpRate;
             GameplayOverrides.TimewarpEnabled = s.TimewarpEnabled;
@@ -210,16 +212,16 @@ namespace osu.Game.IPC
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 
         private sealed record Setup(
-            bool Relax, double RelaxOffset, double RelaxJitter,
+            bool Relax, double RelaxOffset, double RelaxJitter, string RelaxTappingProfile, bool RelaxCopyTiming,
             bool RemoveHidden,
             bool TimewarpEnabled, double TimewarpRate,
             bool ApproachRateEnabled, double ApproachRate,
             bool AimAssist, int AimCorrectionStrength, bool AimCorrectionRelative)
         {
-            public static readonly Setup OFF = new Setup(false, 0, 0, false, false, 1, false, 9, false, 30, false);
+            public static readonly Setup OFF = new Setup(false, 0, 0, string.Empty, false, false, false, 1, false, 9, false, 30, false);
 
             public static Setup From(JsonElement s) => new Setup(
-                flag(s, "relax"), num(s, "relax_offset", 0), num(s, "relax_jitter", 0),
+                flag(s, "relax"), num(s, "relax_offset", 0), num(s, "relax_jitter", 0), str(s, "relax_tapping_profile") ?? string.Empty, flag(s, "relax_copy_timing"),
                 flag(s, "remove_hidden"),
                 flag(s, "timewarp_enabled"), num(s, "timewarp_rate", 1),
                 flag(s, "approach_rate_enabled"), num(s, "approach_rate", 9),

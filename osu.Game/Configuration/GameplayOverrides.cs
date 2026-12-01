@@ -25,6 +25,15 @@ namespace osu.Game.Configuration
         /// </summary>
         public static double RelaxJitter { get; set; }
 
+        /// <summary>
+        /// The name of the tapping profile Relax plays with (a player's name the Osu ruleset has a profile of), or empty for Relax's
+        /// own perfect tapping. Kept as a plain string here, since the profile data lives in the Osu ruleset.
+        /// </summary>
+        public static string RelaxTappingProfileName { get; set; } = string.Empty;
+
+        /// <summary>With a tapping profile, whether to also copy how early or late that player hits, not just which keys.</summary>
+        public static bool RelaxCopyTiming { get; set; }
+
         public static bool RemoveHidden { get; set; }
 
         private static readonly BindableBool timewarp_enabled = new BindableBool();
