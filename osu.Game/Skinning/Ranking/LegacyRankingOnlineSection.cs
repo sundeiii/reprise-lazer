@@ -148,7 +148,37 @@ namespace osu.Game.Skinning.Ranking
                     foreach (var header in c.Children.OfType<OsuSpriteText>())
                         header.Alpha = decorated ? 1 : 0;
                 }),
+                // Stable's, while the server's reply to the play is awaited: in the middle of the rows, faded out once it comes.
+                loadingText = new OsuSpriteText
+                {
+                    Anchor = Anchor.TopCentre,
+                    Origin = Anchor.Centre,
+                    Y = row_y + (row_spacing + row_height) / 2,
+                    Text = "Loading results...",
+                    Font = StableFont.Like(OsuFont.GetFont(size: 22)),
+                    Shadow = true,
+                    Alpha = 0,
+                },
             };
+        }
+
+        private OsuSpriteText loadingText = null!;
+
+        private void setWaiting(bool waiting)
+        {
+            if (waiting == waitingForServer)
+                return;
+
+            waitingForServer = waiting;
+
+            if (waiting)
+            {
+                // Stable's: in over 200ms, growing to 1.2 and settling.
+                loadingText.FadeIn(200, Easing.Out);
+                loadingText.ScaleTo(0).ScaleTo(1.2f, 200, Easing.Out).Then().ScaleTo(1, 1000, Easing.Out);
+            }
+            else
+                loadingText.FadeOut(500);
         }
 
         private Sprite modeIcon = null!;
@@ -174,20 +204,20 @@ namespace osu.Game.Skinning.Ranking
 
             // Stable's numbers come with the server's reply to the play: for a play just finished, nothing until then (or for a while at
             // most), rather than the player's numbers from before it and then, redrawn, the new ones.
-            waitingForServer = details.StatisticsUpdateExpected && details.StatisticsUpdate.Value == null;
+            setWaiting(details.StatisticsUpdateExpected && details.StatisticsUpdate.Value == null);
 
             if (waitingForServer)
             {
                 Scheduler.AddDelayed(() =>
                 {
-                    waitingForServer = false;
+                    setWaiting(false);
                     showCells();
                 }, server_wait);
             }
 
             details.StatisticsUpdate.BindValueChanged(_ =>
             {
-                waitingForServer = false;
+                setWaiting(false);
                 showCells();
             });
             details.UserBestPosition.BindValueChanged(_ => showCells());

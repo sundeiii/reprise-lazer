@@ -183,7 +183,9 @@ namespace osu.Game.Skinning.Ranking
             // ones: the changes slid off reversed, under the real ones): the panel shows changes only between two sets of numbers.
             cardStatistics.Value = null;
             cardStatistics.Value = update.Before;
-            Scheduler.AddDelayed(() => cardStatistics.Value = update.After, 500);
+            // Stable's panel takes its new numbers about 1.3s after the table shows the server's (measured on a recording: it asks for them
+            // again then).
+            Scheduler.AddDelayed(() => cardStatistics.Value = update.After, 1300);
         }
 
         /// <summary>
