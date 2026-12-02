@@ -216,6 +216,27 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddUntilStep("shown again", () => this.ChildrenOfType<LegacyGameplayLeaderboard>().Single().Alpha == 1);
         }
 
+        // Reprise: the board's scores coming after it showed the player's own alone (a replay's, as its board loads): each appears at its
+        // place, not sliding in from the top corner.
+        [Test]
+        public void TestBoardArrivingLate()
+        {
+            GameplayLeaderboardScore[] others = null!;
+
+            AddStep("only the own score", () =>
+            {
+                others = provider.Scores.Where(s => !s.Tracked).ToArray();
+                provider.Scores.RemoveAll(s => !s.Tracked);
+            });
+            AddUntilStep("own score shown", () => entryAlpha("player7") == 1);
+
+            AddStep("the board comes", () => provider.Scores.AddRange(others));
+            AddUntilStep("the #1 there", () => this.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == "player0"));
+            AddAssert("not sliding there", () => this.ChildrenOfType<OsuSpriteText>().Single(t => t.Text.ToString() == "player0").Parent!
+                                                     .Transforms.Any(t => t.TargetMember == nameof(Drawable.Position)), () => Is.False);
+            AddAssert("at its place", () => this.ChildrenOfType<OsuSpriteText>().Single(t => t.Text.ToString() == "player0").Parent!.Y, () => Is.GreaterThan(100));
+        }
+
         private float entryAlpha(string name) => this.ChildrenOfType<OsuSpriteText>().Single(t => t.Text.ToString() == name).Parent!.Alpha;
 
         private class TestProvider : IGameplayLeaderboardProvider

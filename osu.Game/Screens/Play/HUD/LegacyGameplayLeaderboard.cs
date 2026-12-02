@@ -213,6 +213,7 @@ namespace osu.Game.Screens.Play.HUD
                 var entry = addEntry(score);
                 entry.Position = old.Position;
                 entry.Alpha = old.Alpha;
+                entry.Placed = old.Placed;
                 entry.Place.Value = old.Place.Value;
             }
 
@@ -288,6 +289,16 @@ namespace osu.Game.Screens.Play.HUD
                 {
                     entry.Position = target;
                     entry.Alpha = alpha;
+                    entry.Placed = true;
+                }
+                else if (!entry.Placed)
+                {
+                    // Reprise: one that has just come (the board's scores, after the player's own showed alone, as a replay's board
+                    // loads) appears at its place, fading in: it slid in from the top corner, where a new entry starts.
+                    entry.Position = target;
+                    entry.Alpha = 0;
+                    entry.FadeTo(alpha, move_duration, Easing.Out);
+                    entry.Placed = true;
                 }
                 else
                 {
@@ -395,6 +406,9 @@ namespace osu.Game.Screens.Play.HUD
             public readonly GameplayLeaderboardScore Score;
             public readonly EntryKind Kind;
             public readonly Bindable<int?> Place = new Bindable<int?>();
+
+            /// <summary>Whether it has been put at a place on the board yet (a new one is put there at once).</summary>
+            public bool Placed;
 
             private readonly TruncatingSpriteText name;
             private readonly LegacySpriteText scoreText;
