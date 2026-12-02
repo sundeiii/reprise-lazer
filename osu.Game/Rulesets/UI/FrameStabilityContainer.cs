@@ -29,6 +29,15 @@ namespace osu.Game.Rulesets.UI
         private int invalidBassTimeLogCount;
 
         /// <summary>
+        /// Reprise: how long (real time) the audio's time has been refused as invalid in a row. A BASS glitch is a moment;
+        /// audio that stays this far ahead is real (the game fell behind over several slow frames, e.g. a skin's textures
+        /// reloading after the skin editor), and refusing it forever froze gameplay while the song played on.
+        /// </summary>
+        private readonly Stopwatch invalidBassTimeStopwatch = new Stopwatch();
+
+        private const double max_invalid_bass_time_milliseconds = 250;
+
+        /// <summary>
         /// The number of CPU milliseconds to spend at most during seek catch-up.
         /// </summary>
         private const double max_catchup_milliseconds = 10;
@@ -175,6 +184,19 @@ namespace osu.Game.Rulesets.UI
             // Double-checking against the parent clock ensures we don't accidentally freeze time when the game stutters due to a long running frame.
             if (!allowReferenceClockSeeks && Math.Abs(proposedTime - referenceClock.CurrentTime) > 500 && game?.Clock.ElapsedFrameTime <= 500)
             {
+                if (!invalidBassTimeStopwatch.IsRunning)
+                    invalidBassTimeStopwatch.Restart();
+
+                if (invalidBassTimeStopwatch.ElapsedMilliseconds > max_invalid_bass_time_milliseconds)
+                {
+                    Logger.Log($"Audio time has stayed ahead for {invalidBassTimeStopwatch.ElapsedMilliseconds} ms: taking it ({referenceClock.CurrentTime:N2}) instead of waiting at {proposedTime:N2}");
+                    invalidBassTimeStopwatch.Reset();
+                    invalidBassTimeLogCount = 0;
+                    firstConsumption = true; // the next frame seeks straight there
+                    state = PlaybackState.NotValid;
+                    return;
+                }
+
                 if (invalidBassTimeLogCount < 10)
                 {
                     invalidBassTimeLogCount++;
@@ -188,6 +210,7 @@ namespace osu.Game.Rulesets.UI
             }
 
             invalidBassTimeLogCount = 0;
+            invalidBassTimeStopwatch.Reset();
 
             // if the proposed time is the same as the current time, assume that the clock will continue progressing in the same direction as previously.
             // this avoids spurious flips in direction from -1 to 1 during rewinds.
