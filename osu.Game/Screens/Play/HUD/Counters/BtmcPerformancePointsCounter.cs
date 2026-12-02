@@ -252,7 +252,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                 hit(0, oks = count(), hundred),
                                 hit(1, mehs = count(), fifty),
                                 hit(2, misses = count(), miss),
-                                ppText(499.65f - box_x, 60, pp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT), TosuFonts.BalooBold(16),
+                                ppText(499.65f - box_x, 60, pp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT) { Counts = true }, TosuFonts.BalooBold(16),
                                     TosuFonts.BALOO_BOLD_LINE_HEIGHT),
                                 place(text(16).With(t =>
                                 {
@@ -261,7 +261,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                     t.Origin = Anchor.TopCentre;
                                     t.X = 555.1f - box_x;
                                 }), 60.1f, 16, 16, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
-                                ppText(610.55f - box_x, 60, fullComboPp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT), TosuFonts.BalooBold(16),
+                                ppText(610.55f - box_x, 60, fullComboPp = new OdometerText(TosuFonts.BalooBold(16), TosuFonts.BALOO_BOLD_LINE_HEIGHT) { Counts = true }, TosuFonts.BalooBold(16),
                                     TosuFonts.BALOO_BOLD_LINE_HEIGHT),
                             },
                         },
@@ -360,14 +360,14 @@ namespace osu.Game.Screens.Play.HUD.Counters
                     Size = new Vector2(208 * 0.95f, 208 * 0.95f * 19 / 198),
                     Texture = textures.Get(@"Btmc/FreedomDive/fd-hitcounters"),
                 },
-                ppText(496.15f, 61.6f, pp = new OdometerText(TosuFonts.Yuruka(12.8f), lh), TosuFonts.Yuruka(12.8f), lh),
+                ppText(496.15f, 61.6f, pp = new OdometerText(TosuFonts.Yuruka(12.8f), lh) { Counts = true }, TosuFonts.Yuruka(12.8f), lh),
                 place(yuruka(12.8f).With(t =>
                 {
                     t.Text = @"/";
                     t.Origin = Anchor.TopCentre;
                     t.X = 558.5f;
                 }), 62.6f, 12.8f, 12.8f, lh),
-                ppText(620.9f, 61.6f, fullComboPp = new OdometerText(TosuFonts.Yuruka(12.8f), lh), TosuFonts.Yuruka(12.8f), lh),
+                ppText(620.9f, 61.6f, fullComboPp = new OdometerText(TosuFonts.Yuruka(12.8f), lh) { Counts = true }, TosuFonts.Yuruka(12.8f), lh),
             });
         }
 

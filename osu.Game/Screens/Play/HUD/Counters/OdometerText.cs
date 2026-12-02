@@ -2,33 +2,38 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using System.Globalization;
 using System.Collections.Generic;
-using System.Linq;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Utils;
 using osu.Game.Graphics.Sprites;
 
 namespace osu.Game.Screens.Play.HUD.Counters
 {
     /// <summary>
     /// Reprise: a whole number whose digits roll to their new values, as HubSpot's odometer.js (tosu overlays) does: each digit runs through the
-    /// values between (228 → 231 rolls its last digit 8, 9, 0, 1), up for a rise and down for a fall, in 300ms; thousands are set apart with commas.
-    /// Each digit shows in a box a line (1em) tall, its glyph set in it as CSS sets a line (the font's own line height centred on it).
+    /// values between (228 → 231 rolls its last digit 8, 9, 0, 1 and its tens 2 to 3), up for a rise and down for a fall, in 300ms; thousands are
+    /// set apart with commas. Each digit shows in a box a line (1em) tall, its glyph set in it as CSS sets a line (the font's own line height
+    /// centred on it).
     /// </summary>
+    /// <remarks>
+    /// A new value while the digits are still rolling carries on from where each one is. Before, each change started again from the last
+    /// value, so the digits snapped to it first: pp changes on every judgement, so on a stream it snapped every few dozen milliseconds.
+    /// </remarks>
     public partial class OdometerText : FillFlowContainer
     {
         public const double DURATION = 300;
 
-        // odometer.js: at most (2000ms / (1000 / 30fps)) / 2 values a digit runs through; further, it skips evenly.
-        private const int max_values = 30;
-
         private readonly FontUsage font;
         private readonly float lineHeight;
+
+        // The digits, units first (column i is the number's 10^i place).
+        private readonly List<DigitColumn> columns = new List<DigitColumn>();
+
         private long value;
         private bool shown;
-        private int version;
+        private int shownColumns = -1;
 
         /// <param name="font">The font.</param>
         /// <param name="lineHeight">The font's line height, in ems (as baked).</param>
@@ -41,90 +46,144 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Direction = FillDirection.Horizontal;
         }
 
+        /// <summary>The time a count takes, as lazer's Triangles pp counter.</summary>
+        public const double COUNT_DURATION = 500;
+
+        /// <summary>
+        /// Counts through the values between instead of rolling each digit, as lazer's Triangles pp counter does (500ms, easing out, from
+        /// the number shown when a new value comes): pp changes on every judgement, and counting keeps going smoothly through them.
+        /// </summary>
+        public bool Counts { get; init; }
+
+        private double displayedCount;
+
+        /// <summary>The number shown while counting.</summary>
+        public double DisplayedCount
+        {
+            get => displayedCount;
+            set
+            {
+                displayedCount = value;
+                showCount((long)Math.Round(value));
+            }
+        }
+
+        private void showCount(long number)
+        {
+            int needed = digitCount(number);
+
+            while (columns.Count < needed)
+                columns.Add(new DigitColumn(this));
+
+            if (columns.Count > needed)
+                columns.RemoveRange(needed, columns.Count - needed);
+
+            for (int i = 0; i < columns.Count; i++)
+                columns[i].Set(number / pow10(i));
+
+            layout();
+        }
+
         /// <summary>Rolls to a value (at once, the first time or if <paramref name="instant"/>).</summary>
         public void RollTo(long newValue, bool instant = false)
         {
             if (shown && newValue == value && !instant)
                 return;
 
-            long old = value;
+            bool jump = !shown || instant;
+
+            shown = true;
             value = newValue;
 
-            if (!shown || instant || old == newValue)
+            if (Counts)
             {
-                shown = true;
-                showStatic(newValue);
+                if (jump)
+                {
+                    ClearTransforms(targetMember: nameof(DisplayedCount));
+                    DisplayedCount = newValue;
+                }
+                else
+                    this.TransformTo(nameof(DisplayedCount), (double)newValue, COUNT_DURATION, Easing.OutQuad);
+
                 return;
             }
 
-            roll(old, newValue);
-        }
+            int needed = digitCount(newValue);
 
-        private void showStatic(long number)
-        {
-            version++;
-            Clear();
+            while (columns.Count < needed)
+                columns.Add(new DigitColumn(this));
 
-            string text = number.ToString("#,0", CultureInfo.InvariantCulture);
-            foreach (char c in text)
-                Add(c == ',' ? mark(",") : column(new[] { c - '0' }, true));
-        }
+            double now = Time.Current;
 
-        private void roll(long from, long to)
-        {
-            int thisVersion = ++version;
-            Clear();
-
-            bool up = to > from;
-            int digits = Math.Max(digitCount(from), digitCount(to));
-
-            for (int i = 0; i < digits; i++)
+            for (int i = 0; i < columns.Count; i++)
             {
-                long scale = (long)Math.Pow(10, digits - i - 1);
-                long start = from / scale;
-                long end = to / scale;
+                // The number of tens (hundreds...) in the value: this digit's place on its ribbon.
+                long end = newValue / pow10(i);
 
-                var frames = framesBetween(start, end).Select(f => (int)Math.Abs(f % 10)).ToList();
-                if (!up)
-                    frames.Reverse();
+                if (jump)
+                    columns[i].Set(end);
+                else
+                    columns[i].RollTo(end, now);
+            }
 
-                // Thousands: a comma before every third digit from the right.
-                if (i > 0 && (digits - i) % 3 == 0)
+            if (jump)
+                trimLeading();
+
+            layout();
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            if (!shown || Counts)
+                return;
+
+            bool rolling = false;
+
+            foreach (var c in columns)
+                rolling |= c.Update(Time.Current);
+
+            // Done: a leading digit no longer needed (the number fell under a power of ten) goes.
+            if (!rolling && trimLeading())
+                layout();
+        }
+
+        private bool trimLeading()
+        {
+            int needed = digitCount(value);
+
+            if (columns.Count <= needed)
+                return false;
+
+            columns.RemoveRange(needed, columns.Count - needed);
+            return true;
+        }
+
+        // The columns, the highest first, with a comma before every third digit from the right.
+        private void layout()
+        {
+            if (shownColumns == columns.Count)
+                return;
+
+            shownColumns = columns.Count;
+            Clear(false);
+
+            for (int i = columns.Count - 1; i >= 0; i--)
+            {
+                Add(columns[i].Drawable);
+
+                if (i > 0 && i % 3 == 0)
                     Add(mark(","));
-
-                Add(column(frames, up));
             }
-
-            // Then the plain number (a digit fewer, when it fell under a power of ten).
-            Scheduler.AddDelayed(() =>
-            {
-                if (version == thisVersion)
-                    showStatic(value);
-            }, DURATION);
         }
 
-        private static List<long> framesBetween(long start, long end)
+        private static long pow10(int power)
         {
-            long dist = end - start;
-            var frames = new List<long>();
-
-            if (Math.Abs(dist) > max_values)
-            {
-                double step = dist / (double)max_values;
-
-                for (double cur = start; dist > 0 ? cur < end : cur > end; cur += step)
-                    frames.Add((long)Math.Round(cur));
-
-                if (frames[^1] != end)
-                    frames.Add(end);
-
-                return frames;
-            }
-
-            for (long f = start; start <= end ? f <= end : f >= end; f += start <= end ? 1 : -1)
-                frames.Add(f);
-
-            return frames;
+            long result = 1;
+            for (int i = 0; i < power; i++)
+                result *= 10;
+            return result;
         }
 
         private static int digitCount(long number) => Math.Max(1, Math.Abs(number).ToString().Length);
@@ -146,50 +205,135 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Child = glyph(text),
         };
 
-        // A digit's box: as wide as the digit it ends on, its ribbon of digits rolling through it.
-        private Drawable column(IReadOnlyList<int> frames, bool up)
+        /// <summary>
+        /// One digit's box: as wide as the digit it ends on, its digit at its place on the ribbon (part of the way to the next one, while
+        /// rolling) and the next one under it.
+        /// </summary>
+        private class DigitColumn
         {
-            int last = up ? frames[^1] : frames[0];
+            public readonly Container Drawable;
 
-            var ribbon = new FillFlowContainer
+            private readonly OdometerText owner;
+            private readonly OsuSpriteText sizing;
+            private readonly OsuSpriteText current;
+            private readonly OsuSpriteText next;
+            private readonly Container ribbon;
+
+            // Where the ribbon is (in values: 22.4 is the 2 rolled four tenths of the way to the 3), and where it's going.
+            private double position;
+            private double start;
+            private long end;
+            private double startTime;
+            private bool rolling;
+
+            private long shownWhole = long.MinValue;
+
+            public DigitColumn(OdometerText owner)
             {
-                AutoSizeAxes = Axes.Both,
-                Direction = FillDirection.Vertical,
-                Children = frames.Select(f => new Container
+                this.owner = owner;
+
+                Drawable = new Container
                 {
                     AutoSizeAxes = Axes.X,
-                    Height = boxHeight,
-                    Child = glyph(f.ToString()),
-                }).ToArray(),
-            };
-
-            float travel = (frames.Count - 1) * boxHeight;
-
-            if (frames.Count > 1)
-            {
-                ribbon.Y = up ? 0 : -travel;
-                ribbon.MoveToY(up ? -travel : 0, DURATION, Easing.Out);
+                    Height = owner.boxHeight,
+                    Masking = true,
+                    Children = new Drawable[]
+                    {
+                        // Sized by the digit it ends on.
+                        new Container
+                        {
+                            AutoSizeAxes = Axes.X,
+                            Height = owner.boxHeight,
+                            Alpha = 0,
+                            AlwaysPresent = true,
+                            Child = sizing = owner.glyph("0"),
+                        },
+                        ribbon = new Container
+                        {
+                            RelativeSizeAxes = Axes.X,
+                            Height = owner.boxHeight * 2,
+                            Children = new Drawable[]
+                            {
+                                new Container
+                                {
+                                    Anchor = Anchor.TopCentre,
+                                    Origin = Anchor.TopCentre,
+                                    AutoSizeAxes = Axes.X,
+                                    Height = owner.boxHeight,
+                                    Child = current = owner.glyph("0"),
+                                },
+                                new Container
+                                {
+                                    Anchor = Anchor.TopCentre,
+                                    Origin = Anchor.TopCentre,
+                                    Y = owner.boxHeight,
+                                    AutoSizeAxes = Axes.X,
+                                    Height = owner.boxHeight,
+                                    Child = next = owner.glyph("1"),
+                                },
+                            }
+                        },
+                    },
+                };
             }
 
-            return new Container
+            public void Set(long target)
             {
-                AutoSizeAxes = Axes.X,
-                Height = boxHeight,
-                Masking = true,
-                Children = new Drawable[]
+                end = target;
+                position = target;
+                rolling = false;
+                sizing.Text = digit(target).ToString();
+                show();
+            }
+
+            public void RollTo(long target, double now)
+            {
+                if (target == end)
+                    return;
+
+                end = target;
+                start = position;
+                startTime = now;
+                rolling = true;
+                sizing.Text = digit(target).ToString();
+            }
+
+            /// <returns>Whether it's still rolling.</returns>
+            public bool Update(double now)
+            {
+                if (rolling)
                 {
-                    // Sized by the digit it ends on.
-                    new Container
+                    double progress = Math.Clamp((now - startTime) / DURATION, 0, 1);
+                    position = Interpolation.ValueAt(progress, start, (double)end, 0, 1, Easing.Out);
+
+                    if (progress >= 1)
                     {
-                        AutoSizeAxes = Axes.X,
-                        Height = boxHeight,
-                        Alpha = 0,
-                        AlwaysPresent = true,
-                        Child = glyph(last.ToString()),
-                    },
-                    ribbon,
-                },
-            };
+                        position = end;
+                        rolling = false;
+                    }
+                }
+
+                show();
+                return rolling;
+            }
+
+            private void show()
+            {
+                long whole = (long)Math.Floor(position);
+                double fraction = position - whole;
+
+                if (whole != shownWhole)
+                {
+                    shownWhole = whole;
+                    current.Text = digit(whole).ToString();
+                    next.Text = digit(whole + 1).ToString();
+                }
+
+                // Rising, the next digit comes up from below; falling, the same ribbon runs back down.
+                ribbon.Y = -(float)fraction * owner.boxHeight;
+            }
+
+            private static long digit(long value) => ((value % 10) + 10) % 10;
         }
     }
 }
