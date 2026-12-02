@@ -52,7 +52,8 @@ namespace osu.Game.Skinning.Select
 
         public LegacySelectBox(Bindable<T> current, (string Text, T Value)[] choices, float width = 192)
         {
-            this.current = current;
+            // A copy: a drawable unbinds the bindables it holds when it goes (the caller's would stop working).
+            this.current = current.GetBoundCopy();
             this.choices = choices;
 
             Size = new Vector2(width, 22);

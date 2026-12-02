@@ -88,6 +88,27 @@ namespace osu.Game.Tests.Visual.SongSelect
             });
         }
 
+        // Reprise: a search still filters the list once osu!stable's top bar has gone (it took song select's search with it: the box showed
+        // what was typed and the whole list stayed).
+        [Test]
+        public void TestSearchAfterStableTopGone()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, true));
+
+            LoadSongSelect();
+            ImportBeatmapForRuleset(0);
+            WaitForFiltering();
+
+            AddStep("stop using stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, false));
+            AddWaitStep("settle", 3);
+
+            AddStep("type a search", () => SongSelect.ChildrenOfType<SearchTextBox>().First().Text = "ano band");
+            AddUntilStep("list filtered by it", () => SongSelect.ChildrenOfType<BeatmapCarousel>().Single().Criteria?.SearchText, () => Is.EqualTo("ano band"));
+
+            AddStep("reset", () => skins.CurrentSkinInfo.SetDefault());
+        }
+
         // Reprise: once another screen (a map's loading) is on, nothing of song select shows through.
         [Test]
         public void TestStableGoneBehindAnotherScreen()

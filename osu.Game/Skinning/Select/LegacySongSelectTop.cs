@@ -173,7 +173,9 @@ namespace osu.Game.Skinning.Select
 
         public LegacySongSelectTop(IBindable<string> searchText)
         {
-            this.searchText = searchText;
+            // A copy: a drawable unbinds the bindables it holds when it goes, and song select's own was cut off from the list then (searches
+            // stopped filtering until song select was entered again).
+            this.searchText = searchText.GetBoundCopy();
 
             RelativeSizeAxes = Axes.X;
             Height = HEIGHT;
