@@ -132,7 +132,7 @@ namespace osu.Game.Screens.SelectV1.Carousel
 
             updateConfirmed = false;
 
-            beatmapDownloader.DownloadAsUpdate(beatmapSetInfo, preferNoVideo.Value);
+            beatmapDownloader.DownloadAsUpdate(beatmapSetInfo);
             attachExistingDownload();
         }
 

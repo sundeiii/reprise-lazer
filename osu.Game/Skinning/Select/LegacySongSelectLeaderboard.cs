@@ -369,7 +369,7 @@ namespace osu.Game.Skinning.Select
 
             if (set != null && set.OnlineID > 0 && !set.AllBeatmapsUpToDate && beatmapDownloader != null)
             {
-                showPicture(@"selection-update", () => beatmapDownloader.DownloadAsUpdate(set, preferNoVideo.Value));
+                showPicture(@"selection-update", () => beatmapDownloader.DownloadAsUpdate(set));
                 return;
             }
 

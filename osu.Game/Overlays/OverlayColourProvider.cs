@@ -70,6 +70,7 @@ namespace osu.Game.Overlays
         public Color4 Colour4 => getAccentColour(0.4f, 0.3f);
 
         public Color4 Highlight1 => getAccentColour(1, 0.7f);
+        public Color4 Highlight2 => getAccentColour(0.5f, 0.45f);
         public Color4 Light1 => getAccentColour(0.4f, 0.8f);
         public Color4 Light2 => getAccentColour(0.4f, 0.75f);
         public Color4 Light3 => getAccentColour(0.4f, 0.7f);

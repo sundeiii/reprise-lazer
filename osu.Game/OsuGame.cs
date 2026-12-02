@@ -1199,6 +1199,9 @@ namespace osu.Game
             BeatmapManager.PostNotification = n => Notifications.Post(n);
             BeatmapManager.PresentImport = items => PresentBeatmap(items.First().Value);
 
+            BeatmapDownloader.PresentDialog = d => dialogOverlay.Push(d);
+            LocalConfig.BindWith(OsuSetting.PreferNoVideo, BeatmapDownloader.PreferNoVideo);
+
             BeatmapDownloader.PostNotification = n => Notifications.Post(n);
             ScoreDownloader.PostNotification = n => Notifications.Post(n);
 
@@ -1311,7 +1314,10 @@ namespace osu.Game
             LocalUserStatisticsProvider statisticsProvider;
 
             if (RuntimeInfo.IsDesktop)
+            {
                 Add(new OverridesLink());
+                Add(new BroadcastServer());
+            }
 
             loadComponentSingleFile(statisticsProvider = new LocalUserStatisticsProvider(), Add, true);
             loadComponentSingleFile(difficultyRecommender = new DifficultyRecommender(statisticsProvider), Add, true);
@@ -1622,6 +1628,10 @@ namespace osu.Game
                 LocalConfig.SetValue<float>(OsuSetting.MenuParallaxScale, LocalConfig.Get<bool>(OsuSetting.MenuParallax) ? 1 : 0);
 #pragma warning restore CS0612 // Type or member is obsolete
             }
+
+            // Hitsound volume should be set to the same user setting that they previously had for effect volume.
+            if (combined < 20261117 && LocalConfig.Get<double>(OsuSetting.HitsoundVolume) == 0.6)
+                LocalConfig.SetValue(OsuSetting.HitsoundVolume, frameworkConfig.Get<double>(FrameworkSetting.VolumeEffect));
         }
 
         private void handleBackButton()

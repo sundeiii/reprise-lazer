@@ -87,6 +87,8 @@ namespace osu.Game.Tests.Skins
             "Archives/modified-classic-20260806.osk",
             // Covers attempt counter
             "Archives/modified-argon-20260922.osk",
+            // Covers flow key counter display
+            "Archives/modified-argon-20260904.osk",
             // Covers results screen components
             "Archives/modified-argon-20261109.osk",
             "Archives/modified-classic-20261028.osk",

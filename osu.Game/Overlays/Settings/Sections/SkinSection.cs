@@ -60,18 +60,28 @@ namespace osu.Game.Overlays.Settings.Sections
         {
             Children = new Drawable[]
             {
-                new SettingsItemV2(skinDropdown = new SkinDropdown
+                new SettingsFilterableGroup
                 {
-                    AlwaysShowSearchBar = true,
-                    AllowNonContiguousMatching = true,
-                    Caption = SkinSettingsStrings.CurrentSkin,
-                    Current = skins.CurrentSkinInfo,
-                }),
-                // This is all super-temporary until we move skin settings to their own panel / overlay.
-                new SettingsButtonRow(
-                    new RenameSkinButton { Padding = new MarginPadding { Right = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
-                    new ExportSkinButton { Padding = new MarginPadding { Horizontal = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
-                    new DeleteSkinButton { Padding = new MarginPadding { Left = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f }),
+                    RelativeSizeAxes = Axes.X,
+                    AutoSizeAxes = Axes.Y,
+                    Direction = FillDirection.Vertical,
+                    Spacing = new Vector2(ITEM_SPACING_V2),
+                    Children = new Drawable[]
+                    {
+                        new SettingsItemV2(skinDropdown = new SkinDropdown
+                        {
+                            AlwaysShowSearchBar = true,
+                            AllowNonContiguousMatching = true,
+                            Caption = SkinSettingsStrings.CurrentSkin,
+                            Current = skins.CurrentSkinInfo,
+                        }),
+                        // This is all super-temporary until we move skin settings to their own panel / overlay.
+                        new SettingsButtonRow(
+                            new RenameSkinButton { Padding = new MarginPadding { Right = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
+                            new ExportSkinButton { Padding = new MarginPadding { Horizontal = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f },
+                            new DeleteSkinButton { Padding = new MarginPadding { Left = 2.5f }, RelativeSizeAxes = Axes.X, Width = 1 / 3f }),
+                    }
+                },
                 new SettingsButtonV2
                 {
                     Text = LocalisableString.Interpolate($@"{SkinSettingsStrings.SkinLayoutEditor}..."),

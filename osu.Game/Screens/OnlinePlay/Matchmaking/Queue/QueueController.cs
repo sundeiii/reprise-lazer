@@ -1,7 +1,10 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Audio;
@@ -12,6 +15,7 @@ using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Logging;
 using osu.Framework.Screens;
 using osu.Game.Database;
 using osu.Game.Graphics;
@@ -56,6 +60,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
         private bool isBackgrounded = true;
 
+        private IBindable<bool> isConnected = null!;
+
+        private IReadOnlyList<MatchmakingPool>? availablePools { get; set; }
+        private Task poolFetchTask = Task.CompletedTask;
+
         private int? lastDuelUser;
         private MatchmakingPool? lastDuelPool;
 
@@ -71,16 +80,62 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             client.MatchmakingRoomReady += onMatchmakingRoomReady;
             client.MatchmakingDuelIssued += onMatchmakingDuelIssued;
 
-            // Reprise: on connecting (after a crash, the game's started again), a ranked play match still waiting for this user is offered.
-            isConnected.BindTo(client.IsConnected);
-            isConnected.BindValueChanged(connected =>
+            isConnected = client.IsConnected.GetBoundCopy();
+            isConnected.BindValueChanged(e => Schedule(() =>
             {
-                if (connected.NewValue)
+                // If we've already fetched the pools during this session (presumably because we've lost
+                // connectivity and now are reconnecting) assume they haven't changed as they should remain
+                // unchanged for the duration of the entire season.
+                if (e.NewValue && availablePools == null)
+                {
+                    poolFetchTask = populateAvailablePools();
+                    poolFetchTask.FireAndForget();
+                }
+
+                // Reprise: on connecting (after a crash, the game's started again), a ranked play match still waiting for this user is offered.
+                if (e.NewValue)
                     Scheduler.AddDelayed(checkForRejoinableMatch, 1000);
-            }, true);
+            }), true);
         }
 
-        private readonly IBindable<bool> isConnected = new Bindable<bool>();
+        private async Task populateAvailablePools()
+        {
+            var pools = new List<MatchmakingPool>();
+
+            // Reprise: both pool types (ppy only asks for ranked play), and while the server restarts the connection still counts
+            // as there but can't be used, and nothing asks again once it's back: try a few more times before showing no pools.
+            foreach (var type in new[] { MatchmakingPoolType.RankedPlay, MatchmakingPoolType.QuickPlay })
+            {
+                for (int attempt = 1; attempt <= 5; attempt++)
+                {
+                    try
+                    {
+                        pools.AddRange(await client.GetMatchmakingPoolsOfType(type).ConfigureAwait(false));
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Log($"[RankedPlayDebug] Failed to load matchmaking pools for type={type} (attempt {attempt}): {ex.Message}", LoggingTarget.Network);
+                        if (attempt < 5)
+                            await Task.Delay(TimeSpan.FromSeconds(2 * attempt)).ConfigureAwait(false);
+                    }
+                }
+            }
+
+            Logger.Log($"[RankedPlayDebug] Got {pools.Count} matchmaking pools: {string.Join(", ", pools.Select(p => $"id={p.Id} name={p.Name} ruleset={p.RulesetId} type={p.Type}"))}",
+                LoggingTarget.Network);
+
+            // Nothing came back (the server's down): ask again on the next connection.
+            availablePools = pools.Count > 0 ? pools : null;
+        }
+
+        public async Task<IReadOnlyList<MatchmakingPool>> GetMatchmakingPools()
+        {
+            await Task.WhenAll(poolFetchTask).ConfigureAwait(false);
+
+            // Return empty list on the off chance the fetch task fails.
+            return availablePools ?? [];
+        }
 
         [Resolved]
         private OsuGame? game { get; set; }
