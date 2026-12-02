@@ -69,6 +69,7 @@ namespace osu.Game.Rulesets.Osu.UI
 
         private DrawableHitCircle? aimPullCircle;          // the circle currently magnetised toward (kept through its post-hit fade)
         private Vector2 aimPullPosition;                   // its playfield position, remembered so the fade continues after it is hit or gone
+        private float aimPullRadius;                       // its radius, remembered too: a pooled circle loses its HitObject once freed
         private double aimPullHitTime;
         private bool aimMagnetBlocking;
 
@@ -382,6 +383,7 @@ namespace osu.Game.Rulesets.Osu.UI
 
                 aimPullCircle = targetCircle;
                 aimPullPosition = targetCircle.Position;
+                aimPullRadius = (float)targetCircle.HitObject.Radius;
                 aimPullHitTime = hitTime;
             }
 
@@ -397,7 +399,7 @@ namespace osu.Game.Rulesets.Osu.UI
             float range = GameplayOverrides.AimCorrectionStrength.Value;
 
             if (GameplayOverrides.AimCorrectionRelative)
-                range += (float)aimPullCircle.HitObject.Radius + 1;
+                range += aimPullRadius + 1;
 
             range = Math.Min(range, 60f);
 
@@ -426,7 +428,7 @@ namespace osu.Game.Rulesets.Osu.UI
 
             // Near-gate: fade the pull to nothing over the last half-radius into the circle, so the assist lets go smoothly as the hand
             // lands on it and never nudges a cursor that is already on the note.
-            float radius = (float)aimPullCircle.HitObject.Radius;
+            float radius = aimPullRadius;
             float nearGate = Math.Clamp((distance - radius) / (radius * 0.5f), 0, 1);
 
             float strength = (float)(aim_pull_strength * envelope * spaceGate * nearGate);
