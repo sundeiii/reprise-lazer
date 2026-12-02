@@ -161,26 +161,45 @@ namespace osu.Game.Screens.Ranking
         private readonly Bindable<double?> stableToNextRank = new Bindable<double?>();
         private GetScoresRequest? stableScoresRequest;
 
-        // Reprise: song select's leaderboard for this beatmap, as it was when the play started (it isn't fetched again until song select's
-        // choice changes).
+        // Reprise: song select's leaderboard for this beatmap as it was during the play (the player keeps it: this screen fetches it again
+        // as it loads, and by then the play is in it as the player's best, so their best from before it looked like none, "new!").
         private Online.Leaderboards.LeaderboardScores? previousBoard(ScoreInfo score)
         {
-            if (leaderboardManager?.CurrentCriteria?.Beatmap?.OnlineID is not int id || id <= 0 || id != score.BeatmapInfo?.OnlineID)
+            if (playedBoard() is not (var board, var criteria))
                 return null;
 
-            return leaderboardManager.Scores.Value is { FailState: null } board ? board : null;
+            if (criteria.Beatmap?.OnlineID is not int id || id <= 0 || id != score.BeatmapInfo?.OnlineID)
+                return null;
+
+            return board.FailState == null ? board : null;
+        }
+
+        // The board the play was against, with its criteria: the player's copy, or (without a player) the current one.
+        private (Online.Leaderboards.LeaderboardScores, Online.Leaderboards.LeaderboardCriteria)? playedBoard()
+        {
+            if (player?.LeaderboardBeforePlay is (var scores, var criteria))
+                return (scores, criteria);
+
+            if (player == null && leaderboardManager?.Scores.Value is { } current && leaderboardManager.CurrentCriteria is { } currentCriteria)
+                return (current, currentCriteria);
+
+            return null;
         }
 
         // Where this play would place: one under the scores above it on that board, when they're all there (or it's within them).
         private int? runPosition(ScoreInfo score)
         {
-            if (previousBoard(score) is not { } board || leaderboardManager?.CurrentCriteria?.Sorting != Online.Leaderboards.LeaderboardSortMode.Score)
+            if (previousBoard(score) is not { } board || playedBoard() is not (_, var criteria))
                 return null;
 
             var top = board.TopScores.ToList();
             int above = top.Count(s => s.TotalScore > score.TotalScore);
 
-            return above < top.Count || !board.IsPartial ? above + 1 : null;
+            // The whole board: counted whatever it's sorted by. Only part of it: only by score, and only when the play is within it.
+            if (!board.IsPartial)
+                return above + 1;
+
+            return criteria.Sorting == Online.Leaderboards.LeaderboardSortMode.Score && above < top.Count ? above + 1 : null;
         }
         private GetUserRankingsRequest? stableRankingsRequest;
         private int? stableRankingsFor;
@@ -196,6 +215,10 @@ namespace osu.Game.Screens.Ranking
         private readonly Bindable<SoloScoreInfo?> stablePreviousBest = new Bindable<SoloScoreInfo?>();
         private readonly Bindable<double?> stablePerformance = new Bindable<double?>();
         private GetUserBeatmapScoresRequest? stablePreviousBestRequest;
+
+        // Where this play would place on the map (from the board as the play started, else from the server).
+        private readonly Bindable<int?> stableRunPosition = new Bindable<int?>();
+        private GetPlaceRequest? stableRunPositionRequest;
         private CancellationTokenSource? stablePerformanceCancellation;
 
         [Resolved]
@@ -443,6 +466,11 @@ namespace osu.Game.Screens.Ranking
             stableStatisticsUpdate.BindValueChanged(_ => updateToNextRank());
             // Processed: its own id is known, so it's left out of "before".
             stableStatisticsUpdate.BindValueChanged(_ => fetchPreviousBest());
+            stableStatisticsUpdate.BindValueChanged(u =>
+            {
+                if (u.NewValue != null)
+                    fetchUserBest();
+            });
             stableCurrentStatistics.BindValueChanged(_ => updateToNextRank());
 
             favouriteButton?.FavouriteState.BindValueChanged(state => stableFavourited.Value = state.NewValue.Favourited, true);
@@ -536,19 +564,25 @@ namespace osu.Game.Screens.Ranking
             stableToNextRank.Value = null;
             stableRankingsFor = null;
 
-            if (hasSecondPage && api.IsLoggedIn && score.BeatmapInfo?.OnlineID > 0)
-            {
-                var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset);
-                scoresRequest.Success += scores => Schedule(() =>
-                {
-                    if (stableScoresRequest == scoresRequest)
-                        stableUserBest.Value = scores.UserScore?.Position;
-                });
-                api.Queue(scoresRequest);
-            }
+            if (hasSecondPage)
+                fetchUserBest();
 
             stablePreviousBest.Value = null;
             stablePerformance.Value = null;
+            stableRunPositionRequest?.Cancel();
+            stableRunPosition.Value = hasSecondPage ? runPosition(score!) : null;
+
+            // Further down than the board fetched: the server counts the players above it (stable's place for a play that isn't the best).
+            if (hasSecondPage && stableRunPosition.Value == null && api.IsLoggedIn && score!.BeatmapInfo?.OnlineID is int placeBeatmapId && placeBeatmapId > 0)
+            {
+                var placeRequest = stableRunPositionRequest = new GetPlaceRequest(placeBeatmapId, score.Ruleset.ForMods(score.Mods).ShortName, score.TotalScore, score.LegacyTotalScore);
+                placeRequest.Success += place => Schedule(() =>
+                {
+                    if (stableRunPositionRequest == placeRequest)
+                        stableRunPosition.Value = place.Value;
+                });
+                api.Queue(placeRequest);
+            }
 
             if (hasSecondPage)
                 fetchPreviousBest();
@@ -563,11 +597,12 @@ namespace osu.Game.Screens.Ranking
                 Performance = stablePerformance,
                 StatisticsUpdate = stableStatisticsUpdate,
                 CurrentStatistics = stableCurrentStatistics,
+                StatisticsUpdateExpected = hasSecondPage && userStatisticsWatcher != null && api.IsLoggedIn && score.BeatmapInfo?.OnlineID > 0,
                 // Only after playing it: a score opened from a leaderboard (or a replay) has no rankings page.
                 HasSecondPage = hasSecondPage,
                 UserBestPosition = stableUserBest,
                 PreviousPosition = hasSecondPage ? previousBoard(score!)?.UserScore?.Position : null,
-                RunPosition = hasSecondPage ? runPosition(score!) : null,
+                RunPosition = stableRunPosition,
                 ToNextRank = stableToNextRank,
                 OnlineBeatmap = stableOnlineBeatmap,
                 ExportReplay = replayButton != null ? replayButton.Export : null,
@@ -587,6 +622,26 @@ namespace osu.Game.Screens.Ranking
             stableContent.Child = modern
                 ? new Modern.ModernResultsScreen(score!, retry, watchReplay, details, modernSounds, rank => PlayApplause(rank, fromRedesign: true))
                 : new LegacyRankingScreen(score!, retry, watchReplay, details);
+        }
+
+        // The player's best place on the beatmap: as the results open, and again once the server has processed this play (until then a new
+        // best isn't on the board yet, so its place showed "-").
+        private void fetchUserBest()
+        {
+            var score = stableScore;
+
+            if (score == null || score != Score || player == null || player is ReplayPlayer || !api.IsLoggedIn || !(score.BeatmapInfo?.OnlineID > 0))
+                return;
+
+            stableScoresRequest?.Cancel();
+
+            var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset);
+            scoresRequest.Success += scores => Schedule(() =>
+            {
+                if (stableScoresRequest == scoresRequest)
+                    stableUserBest.Value = scores.UserScore?.Position;
+            });
+            api.Queue(scoresRequest);
         }
 
         // The player's best on the beatmap other than this play (by score), for the "Beatmap Ranking" row.
@@ -732,6 +787,7 @@ namespace osu.Game.Screens.Ranking
 
             stablePerformanceCancellation?.Cancel();
             stablePreviousBestRequest?.Cancel();
+            stableRunPositionRequest?.Cancel();
 
             base.Dispose(isDisposing);
         }

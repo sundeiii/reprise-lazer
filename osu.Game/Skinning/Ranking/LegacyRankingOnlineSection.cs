@@ -172,16 +172,44 @@ namespace osu.Game.Skinning.Ranking
                 modeIcon.RotateTo(MathHelper.RadiansToDegrees(0.1f), 5000, Easing.Out);
             }
 
-            details.StatisticsUpdate.BindValueChanged(_ => showCells());
+            // Stable's numbers come with the server's reply to the play: for a play just finished, nothing until then (or for a while at
+            // most), rather than the player's numbers from before it and then, redrawn, the new ones.
+            waitingForServer = details.StatisticsUpdateExpected && details.StatisticsUpdate.Value == null;
+
+            if (waitingForServer)
+            {
+                Scheduler.AddDelayed(() =>
+                {
+                    waitingForServer = false;
+                    showCells();
+                }, server_wait);
+            }
+
+            details.StatisticsUpdate.BindValueChanged(_ =>
+            {
+                waitingForServer = false;
+                showCells();
+            });
             details.UserBestPosition.BindValueChanged(_ => showCells());
+            details.RunPosition.BindValueChanged(_ => showCells());
             details.PreviousBest.BindValueChanged(_ => showCells());
             details.Performance.BindValueChanged(_ => showCells());
             scoringMode.BindValueChanged(_ => showCells());
             details.CurrentStatistics.BindValueChanged(_ => showCells(), true);
         }
 
+        private const double server_wait = 8000;
+
+        private bool waitingForServer;
+
         private void showCells()
         {
+            if (waitingForServer)
+            {
+                cells.Clear();
+                return;
+            }
+
             var update = details.StatisticsUpdate.Value;
 
             // Without a before-and-after from the server: the player's statistics now, without changes.
@@ -195,7 +223,8 @@ namespace osu.Game.Skinning.Ranking
                 cell(label_column, second, dark_cell, "Overall Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0),
                 // A rank goes up as its number goes down.
                 compare(overall_column, second, after?.GlobalRank, before?.GlobalRank, r => $"#{r.ToString(@"#,0", culture)}", d => signed(-d, @"#,0", "#"), lowerIsBetter: true),
-                compare(accuracy_column, second, after?.Accuracy, before?.Accuracy, a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%"),
+                // Stable's: to two places before comparing (a change too small to see is "-", not "(+0.00%)").
+                compare(accuracy_column, second, round2(after?.Accuracy), round2(before?.Accuracy), a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%"),
                 cell(max_combo_column, second, dark_cell, after != null ? $"{after.MaxCombo.ToString(@"#,0", culture)}x" : "-", "-"),
                 compare(ranked_score_column, second, after?.RankedScore, before?.RankedScore, v => v.ToString(@"#,0", culture), d => signed(d, @"#,0")),
                 compare(total_score_column, second, after?.TotalScore, before?.TotalScore, v => v.ToString(@"#,0", culture), d => signed(d, @"#,0")),
@@ -262,7 +291,7 @@ namespace osu.Game.Skinning.Ranking
 
             if (!improved)
             {
-                int? run = details.RunPosition;
+                int? run = details.RunPosition.Value;
                 return before is int best
                     ? cell(overall_column, y, dark_cell, run is int r ? place(r) : "-", null, valueColour: new Color4(255, 255, 255, 100), best: $"your best: {place(best)}")
                     : cell(overall_column, y, dark_cell, position is int p ? place(p) : "-", "-");
@@ -385,6 +414,8 @@ namespace osu.Game.Skinning.Ranking
                 },
             }
         };
+
+        private static double? round2(double? value) => value is double v ? Math.Round(v, 2) : null;
 
         // "+12" / "-12" ("+#12" for ranks, as stable's).
         private static string signed(double value, string format, string prefix = "") =>

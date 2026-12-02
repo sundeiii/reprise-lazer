@@ -146,6 +146,18 @@ namespace osu.Game.Screens.Play
         [Resolved]
         private OsuGameBase game { get; set; }
 
+        [Resolved(CanBeNull = true)]
+        private Online.Leaderboards.LeaderboardManager leaderboardManager { get; set; }
+
+        private IBindable<Online.Leaderboards.LeaderboardScores> leaderboardScores;
+
+        /// <summary>
+        /// Reprise: song select's leaderboard as it stood while this map was played (kept until the play completes), with the criteria it
+        /// was fetched by. The results screen refreshes the leaderboard after the score is submitted, so the player's best from before
+        /// the play is only known from this.
+        /// </summary>
+        public (Online.Leaderboards.LeaderboardScores Scores, Online.Leaderboards.LeaderboardCriteria Criteria)? LeaderboardBeforePlay { get; private set; }
+
         public GameplayState GameplayState { get; private set; }
 
         private Ruleset ruleset;
@@ -238,6 +250,18 @@ namespace osu.Game.Screens.Play
             ScoreProcessor.OnResetFromReplayFrame += () => ScoreProcessor.PopulateScore(Score.ScoreInfo);
 
             HealthProcessor.NewJudgement += _ => HealthProcessor.PopulateScore(Score.ScoreInfo);
+
+            if (leaderboardManager != null)
+            {
+                leaderboardScores = leaderboardManager.Scores.GetBoundCopy();
+                leaderboardScores.BindValueChanged(board =>
+                {
+                    if (ScoreProcessor.HasCompleted.Value || board.NewValue == null || leaderboardManager.CurrentCriteria == null)
+                        return;
+
+                    LeaderboardBeforePlay = (board.NewValue, leaderboardManager.CurrentCriteria);
+                }, true);
+            }
 
             gameActive.BindValueChanged(_ => updatePauseOnFocusLostState(), true);
         }

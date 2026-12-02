@@ -219,6 +219,37 @@ namespace osu.Game.Tests.Visual.Ranking
                                                      .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text == "#1"));
         }
 
+        // A play just submitted: the table waits for the server's before-and-after rather than showing the numbers from before the play
+        // first and then redrawing them.
+        [Test]
+        public void TestWaitsForStatisticsUpdate()
+        {
+            ScoreInfo score = null!;
+            Bindable<ScoreBasedUserStatisticsUpdate?> update = null!;
+
+            AddStep("load screen, the server's numbers on their way", () =>
+            {
+                score = TestSceneLegacyRankingPanel.CreateScore();
+                update = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+
+                Child = TestSceneLegacyRankingPanel.CreateScreen(score, skins.DefaultClassicSkin, skins.DefaultClassicSkin, details: new LegacyRankingDetails
+                {
+                    CurrentStatistics = new Bindable<UserStatistics?>(new UserStatistics { GlobalRank = 9, Accuracy = 94.24, PP = 1292, RankedScore = 3_187_862 }),
+                    StatisticsUpdate = update,
+                    StatisticsUpdateExpected = true,
+                });
+            });
+
+            AddStep("show second page", () => screen.ShowSecondPage());
+            AddUntilStep("online section loaded", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Any(s => s.IsLoaded));
+            AddAssert("the numbers from before the play not shown", () => !onlineTexts().Contains("#9"));
+
+            AddStep("server's numbers come", () => update.Value = new ScoreBasedUserStatisticsUpdate(score,
+                new UserStatistics { GlobalRank = 9, Accuracy = 94.24, PP = 1292, RankedScore = 3_187_862 },
+                new UserStatistics { GlobalRank = 7, Accuracy = 94.3, PP = 1300, RankedScore = 3_287_862 }));
+            AddAssert("the new rank, with its change", () => onlineTexts().Contains("#7") && onlineTexts().Contains("(+#2)"));
+        }
+
         [Test]
         public void TestNoSecondPageForViewedScore()
         {
@@ -284,7 +315,7 @@ namespace osu.Game.Tests.Visual.Ranking
                 {
                     PreviousBest = new Bindable<SoloScoreInfo?>(new SoloScoreInfo { Accuracy = 0.91, MaxCombo = 334, TotalScore = 999_999_999, PP = 178 }),
                     PreviousPosition = 1034,
-                    RunPosition = 2006,
+                    RunPosition = new Bindable<int?>(2006),
                     Performance = new Bindable<double?>(205),
                     StatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>(new ScoreBasedUserStatisticsUpdate(score, before, after)),
                 });

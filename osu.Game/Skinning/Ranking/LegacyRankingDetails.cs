@@ -31,6 +31,12 @@ namespace osu.Game.Skinning.Ranking
         public IBindable<Users.UserStatistics?> CurrentStatistics { get; init; } = new Bindable<Users.UserStatistics?>();
 
         /// <summary>
+        /// Reprise: whether the server's before-and-after is on its way (a play just submitted): the online table waits for it, for a while
+        /// at most, instead of showing <see cref="CurrentStatistics"/> and then redrawing.
+        /// </summary>
+        public bool StatisticsUpdateExpected { get; init; }
+
+        /// <summary>
         /// The player's best place on the beatmap's online ranking, once fetched (stable's "your best: #1" when this score isn't it).
         /// </summary>
         public IBindable<int?> UserBestPosition { get; init; } = new Bindable<int?>();
@@ -45,7 +51,7 @@ namespace osu.Game.Skinning.Ranking
         /// Reprise: where this play itself would place on the beatmap (when it isn't the player's best: counted against the leaderboard
         /// song select had), or null when that's unknown.
         /// </summary>
-        public int? RunPosition { get; init; }
+        public IBindable<int?> RunPosition { get; init; } = new Bindable<int?>();
 
         /// <summary>
         /// The performance the player needs to pass the next player up the rankings, once fetched (null at #1 or when unknown).

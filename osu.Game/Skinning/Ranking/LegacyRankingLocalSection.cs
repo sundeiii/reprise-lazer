@@ -164,7 +164,16 @@ namespace osu.Game.Skinning.Ranking
 
             if (update?.Before == null || update.After == null || changeShown)
             {
-                cardStatistics.Value = update?.After ?? details.CurrentStatistics.Value;
+                // Without the play's changes (through none, so the panel doesn't take this as a change of its own): only the before-and-after
+                // below shows them, once. Otherwise the current numbers then the server's showed the change twice.
+                var latest = update?.After ?? details.CurrentStatistics.Value;
+
+                if (latest != cardStatistics.Value)
+                {
+                    cardStatistics.Value = null;
+                    cardStatistics.Value = latest;
+                }
+
                 return;
             }
 

@@ -293,9 +293,10 @@ namespace osu.Game.Skinning.Select
                 slideOff((change > 0 ? "+" : string.Empty) + change.ToString(@"0,0", CultureInfo.InvariantCulture), new Color4(154, 205, 50, 255), 0);
             }
 
-            double accuracyChange = Math.Round(after.Accuracy - before.Accuracy, 2);
+            // Stable's: both rounded to two places first, so a change too small to see isn't shown (as a red "0.00%").
+            double accuracyChange = Math.Round(Math.Round(after.Accuracy, 2) - Math.Round(before.Accuracy, 2), 2);
 
-            if (after.Accuracy != before.Accuracy)
+            if (accuracyChange != 0)
                 // A line under the score's.
                 slideOff((accuracyChange > 0 ? "+" : string.Empty) + accuracyChange.ToString(@"N2", CultureInfo.InvariantCulture) + "%",
                     accuracyChange > 0 ? new Color4(154, 205, 50, 255) : new Color4(255, 69, 0, 255), 10 * 1.6f);
