@@ -306,6 +306,11 @@ namespace osu.Game.Utils
                 case WebSocketException:
                 case SocketException:
                     return true;
+
+                // Reprise: a hub call made just as its connection dropped again (the server restarting while the game reconnects, as a
+                // deploy does): the game sends these again once it's back, so not an error to show.
+                case InvalidOperationException ioe:
+                    return ioe.Message.Contains(@"cannot be called if the connection is not active");
             }
 
             return false;
