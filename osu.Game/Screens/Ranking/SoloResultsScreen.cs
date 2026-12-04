@@ -56,11 +56,12 @@ namespace osu.Game.Screens.Ranking
             if (Score.BeatmapInfo!.OnlineID <= 0)
                 return null;
 
+            // Reprise: the whole country board, whatever song select's mods filter is.
             var request = new GetScoresRequest(
                 Score.BeatmapInfo!,
                 Score.Ruleset,
                 BeatmapLeaderboardScope.Country,
-                leaderboardManager.CurrentCriteria?.ExactMods,
+                null,
                 Score.User.CountryCode.ToString()
             );
 
@@ -96,6 +97,57 @@ namespace osu.Game.Screens.Ranking
             }
 
             return null;
+        }
+
+        // Reprise: the play's place on the beatmap's global board (its Relax or Autopilot board for those plays): its own entry there when the
+        // server has it, else where its score would place.
+        private async Task<int?> fetchGlobalRank()
+        {
+            Debug.Assert(Score != null);
+
+            if (!api.IsLoggedIn || Score.BeatmapInfo?.OnlineID is not int beatmapId || beatmapId <= 0)
+                return null;
+
+            var ruleset = Score.Ruleset.ForMods(Score.Mods);
+            var request = new GetScoresRequest(Score.BeatmapInfo, ruleset, BeatmapLeaderboardScope.Global);
+
+            try
+            {
+                await api.PerformAsync(request).ConfigureAwait(false);
+            }
+            catch
+            {
+                return null;
+            }
+
+            if (request.Response is { } response)
+            {
+                if (response.UserScore?.Score is { } userScore && userScore.UserID == Score.UserID
+                                                                && (userScore.MatchesOnlineID(Score) || userScore.TotalScore == Score.TotalScore && userScore.MaxCombo == Score.MaxCombo))
+                    return response.UserScore.Position;
+
+                for (int i = 0; i < response.Scores.Count; i++)
+                {
+                    var s = response.Scores[i];
+
+                    if (s.MatchesOnlineID(Score) || (s.UserID == Score.UserID && s.TotalScore == Score.TotalScore && s.MaxCombo == Score.MaxCombo))
+                        return i + 1;
+                }
+            }
+
+            // Not on the board (not the player's best, someone else's, or not processed yet): where it would place.
+            var place = new GetPlaceRequest(beatmapId, ruleset.ShortName, Score.TotalScore, Score.LegacyTotalScore);
+
+            try
+            {
+                await api.PerformAsync(place).ConfigureAwait(false);
+            }
+            catch
+            {
+                return null;
+            }
+
+            return place.Response?.Value;
         }
 
         protected override async Task<ScoreInfo[]> FetchScores()
@@ -206,6 +258,11 @@ namespace osu.Game.Screens.Ranking
             // but that is not actually coupled to `ScorePosition` of the relevant score panel in any way,
             // so ensure that the drawable panel also receives the updated position.
             // note that this is valid to do precisely because we ensured `Score` was in `sortedScores` earlier.
+            // Reprise: the play's place is always its global one: on a Local, Friends or Country board (or one filtered by mods) the place in
+            // that board isn't the play's rank, so it's asked of the global board instead.
+            if (criteria.Scope != BeatmapLeaderboardScope.Global || criteria.ExactMods != null)
+                Score.Position = await fetchGlobalRank().ConfigureAwait(false);
+
             ScorePanelList.GetPanelForScore(Score).ScorePosition.Value = Score.Position;
 
             StableCountryMapRank = await fetchCountryRank().ConfigureAwait(false);

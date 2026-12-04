@@ -171,6 +171,11 @@ namespace osu.Game.Screens.Ranking
             if (criteria.Beatmap?.OnlineID is not int id || id <= 0 || id != score.BeatmapInfo?.OnlineID)
                 return null;
 
+            // Only the global board, unfiltered: places (and bests) from a Local, Friends or Country board, or one filtered by mods, aren't the
+            // play's rank; without it they're asked of the server.
+            if (criteria.Scope != Play.Leaderboards.BeatmapLeaderboardScope.Global || criteria.ExactMods != null)
+                return null;
+
             return board.FailState == null ? board : null;
         }
 
