@@ -578,21 +578,70 @@ namespace osu.Game
             if (!OperatingSystem.IsWindows())
                 return;
 
-            // Baked in the background (about a second a weight): the counter's only shown in gameplay, long after the game's started.
+            // Baked in the background (about a second a weight): the counter's only shown in gameplay, long after the game's started. Its fonts
+            // are added now all the same, reading from the bake when it's done: the font store's list can't change once drawables load (from
+            // other threads), as adding them after the bake did (an unhandled error as the game started).
             string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
 
-            Task.Run(() => (regular: InstalledFontBaker.Bake(Path.Combine(fonts, @"arial.ttf"), @"Arial", @"Regular"),
-                               bold: InstalledFontBaker.Bake(Path.Combine(fonts, @"arialbd.ttf"), @"Arial", @"Bold")))
-                .ContinueWith(task => Schedule(() =>
-                {
-                    var (regular, bold) = task.GetResultSafely();
-                    if (regular == null || bold == null)
-                        return;
+            var regular = Task.Run(() => InstalledFontBaker.Bake(Path.Combine(fonts, @"arial.ttf"), @"Arial", @"Regular"));
+            var bold = Task.Run(() => InstalledFontBaker.Bake(Path.Combine(fonts, @"arialbd.ttf"), @"Arial", @"Bold"));
 
-                    AddFont(new ResourceStore<byte[]>(regular), @"Fonts/Arial/Arial-Regular");
-                    AddFont(new ResourceStore<byte[]>(bold), @"Fonts/Arial/Arial-Bold");
+            Task.WhenAll(regular, bold).ContinueWith(_ =>
+            {
+                if (regular.GetResultSafely() != null && bold.GetResultSafely() != null)
                     Screens.Play.HUD.Counters.TosuFonts.ArialInstalled = true;
-                }), TaskContinuationOptions.OnlyOnRanToCompletion);
+            }, TaskContinuationOptions.OnlyOnRanToCompletion);
+
+            AddFont(new ResourceStore<byte[]>(new PendingResourceStore(regular)), @"Fonts/Arial/Arial-Regular");
+            AddFont(new ResourceStore<byte[]>(new PendingResourceStore(bold)), @"Fonts/Arial/Arial-Bold");
+        }
+
+        /// <summary>A store that's another once it's made (reads wait for it; none if it couldn't be).</summary>
+        private class PendingResourceStore : IResourceStore<byte[]>
+        {
+            private readonly Task<IResourceStore<byte[]>?> store;
+
+            public PendingResourceStore(Task<IResourceStore<byte[]>?> store) => this.store = store;
+
+            private IResourceStore<byte[]>? made
+            {
+                get
+                {
+                    try
+                    {
+                        return store.GetAwaiter().GetResult();
+                    }
+                    catch
+                    {
+                        return null;
+                    }
+                }
+            }
+
+            public byte[] Get(string name) => made?.Get(name)!;
+
+            public async Task<byte[]> GetAsync(string name, CancellationToken cancellationToken = default)
+            {
+                try
+                {
+                    var s = await store.ConfigureAwait(false);
+                    return s == null ? null! : await s.GetAsync(name, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is not OperationCanceledException)
+                {
+                    return null!;
+                }
+            }
+
+            public Stream? GetStream(string name) => made?.GetStream(name);
+
+            public IEnumerable<string> GetAvailableResources() => made?.GetAvailableResources() ?? Enumerable.Empty<string>();
+
+            public void Dispose()
+            {
+                if (store.IsCompletedSuccessfully)
+                    store.GetResultSafely()?.Dispose();
+            }
         }
 
         protected virtual void InitialiseFonts()
@@ -609,7 +658,6 @@ namespace osu.Game
             AddFont(Resources, @"Fonts/Baloo2/Baloo2-Bold");
             AddFont(Resources, @"Fonts/Baloo2/Baloo2-Medium");
             AddFont(Resources, @"Fonts/Yuruka/Yuruka-Regular");
-            addInstalledArial();
 
             AddFont(Resources, @"Fonts/Torus/Torus-Regular");
             AddFont(Resources, @"Fonts/Torus/Torus-Light");
@@ -642,6 +690,9 @@ namespace osu.Game
             AddFont(Resources, @"Fonts/Venera/Venera-Black");
 
             Fonts.AddStore(new OsuIcon.OsuIconStore(Textures));
+
+            // Last: fonts load one after another, and its load waits for its bake.
+            addInstalledArial();
         }
 
         protected override void LoadComplete()
