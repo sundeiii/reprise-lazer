@@ -473,8 +473,12 @@ namespace osu.Game.Screens.Ranking
             stableStatisticsUpdate.BindValueChanged(_ => fetchPreviousBest());
             stableStatisticsUpdate.BindValueChanged(u =>
             {
-                if (u.NewValue != null)
-                    fetchUserBest();
+                if (u.NewValue == null)
+                    return;
+
+                // The place from before the server had the play is stale: none (the table waits) until it's asked again.
+                stableUserBest.Value = null;
+                fetchUserBest();
             });
             stableCurrentStatistics.BindValueChanged(_ => updateToNextRank());
 
@@ -640,7 +644,8 @@ namespace osu.Game.Screens.Ranking
 
             stableScoresRequest?.Cancel();
 
-            var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset);
+            // (A Relax or Autopilot play's place is on that mode's leaderboard.)
+            var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset.ForMods(score.Mods));
             scoresRequest.Success += scores => Schedule(() =>
             {
                 if (stableScoresRequest == scoresRequest)

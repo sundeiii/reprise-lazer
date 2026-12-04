@@ -204,7 +204,8 @@ namespace osu.Game.Skinning.Ranking
 
             // Stable's numbers come with the server's reply to the play: for a play just finished, nothing until then (or for a while at
             // most), rather than the player's numbers from before it and then, redrawn, the new ones.
-            setWaiting(details.StatisticsUpdateExpected && details.StatisticsUpdate.Value == null);
+            // Reprise: and for the play's global place, which comes after (asked of the leaderboard once the server has the play).
+            setWaiting(details.StatisticsUpdateExpected && (details.StatisticsUpdate.Value == null || !placeKnown));
 
             if (waitingForServer)
             {
@@ -217,18 +218,29 @@ namespace osu.Game.Skinning.Ranking
 
             details.StatisticsUpdate.BindValueChanged(_ =>
             {
-                setWaiting(false);
+                setWaiting(waitingForServer && !placeKnown);
                 showCells();
             });
-            details.UserBestPosition.BindValueChanged(_ => showCells());
-            details.RunPosition.BindValueChanged(_ => showCells());
+            details.UserBestPosition.BindValueChanged(_ => placeChanged());
+            details.RunPosition.BindValueChanged(_ => placeChanged());
             details.PreviousBest.BindValueChanged(_ => showCells());
             details.Performance.BindValueChanged(_ => showCells());
             scoringMode.BindValueChanged(_ => showCells());
             details.CurrentStatistics.BindValueChanged(_ => showCells(), true);
         }
 
-        private const double server_wait = 8000;
+        private const double server_wait = 10000;
+
+        // The play's place on the map: its own (as the leaderboard has it), the player's best's, or where it would place.
+        private bool placeKnown => score.Position != null || details.UserBestPosition.Value != null || details.RunPosition.Value != null;
+
+        private void placeChanged()
+        {
+            if (waitingForServer && details.StatisticsUpdate.Value != null && placeKnown)
+                setWaiting(false);
+
+            showCells();
+        }
 
         private bool waitingForServer;
 
@@ -290,7 +302,8 @@ namespace osu.Game.Skinning.Ranking
             var previous = details.PreviousBest.Value;
             var mode = scoringMode.Value;
 
-            int? position = score.Position ?? details.UserBestPosition.Value;
+            // (The leaderboard's, once the server has the play, over the one worked out as the results opened.)
+            int? position = details.UserBestPosition.Value ?? score.Position;
 
             yield return cell(label_column, y, dark_cell, "Beatmap Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0);
             yield return mapPlace(y, previous, position);
