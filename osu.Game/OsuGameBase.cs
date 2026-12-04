@@ -277,6 +277,9 @@ namespace osu.Game
 
         private RulesetConfigCache rulesetConfigCache;
 
+        /// <summary>Reprise: settings and keys by name, configs and share codes.</summary>
+        protected ConfigConsole ConfigConsole { get; private set; }
+
         private RankedPlayDivisionStore rankedPlayDivisionStore;
 
         private SessionAverageHitErrorTracker hitErrorTracker;
@@ -522,6 +525,12 @@ namespace osu.Game
             KeyBindingStore.Register(globalBindings, RulesetStore.AvailableRulesets);
             moveStableOnlineUsersKey();
             dependencies.Cache(KeyBindingStore);
+
+            // Reprise: settings and keys by name, configs (.cfg), share codes (the console and Settings > General > Configs).
+            dependencies.Cache(ConfigConsole = new ConfigConsole(Storage, LocalConfig, RulesetStore, rulesetConfigCache, realm, Host, frameworkConfig)
+            {
+                Clipboard = dependencies.Get<Clipboard>(),
+            });
 
             dependencies.Cache(globalBindings);
 

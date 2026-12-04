@@ -2,6 +2,8 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using osu.Framework;
 using osu.Framework.Bindables;
@@ -381,6 +383,26 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.PMFriendsOnly, false);
         }
 
+        /// <summary>
+        /// Reprise: settings configs don't have: the account, the install, the game's own bookkeeping.
+        /// </summary>
+        private static readonly HashSet<OsuSetting> not_in_configs = new HashSet<OsuSetting>
+        {
+            OsuSetting.Token, OsuSetting.Username, OsuSetting.SavePassword, OsuSetting.SaveUsername, OsuSetting.UserOnlineStatus,
+            OsuSetting.ReleaseStream, OsuSetting.Version, OsuSetting.DisableAutomaticUpdates, OsuSetting.CustomApiUrl,
+            OsuSetting.ShowFirstRunSetup, OsuSetting.ShowMobileDisclaimer, OsuSetting.Disclaimer2023, OsuSetting.WasSupporter,
+            OsuSetting.LastProcessedMetadataId, OsuSetting.LastOnlineTagsPopulation, OsuSetting.IntroCirclesDefaultApplied,
+            OsuSetting.StableLayoutVersion, OsuSetting.StableOnlineUsersKeyMoved, OsuSetting.CustomUIAccentUnlocked,
+            OsuSetting.ToriiToolbarHintShown, OsuSetting.ToriiToolbarToggleCount, OsuSetting.ToriiSkipBreaksBriefingSeen,
+            OsuSetting.Ruleset,
+        };
+
+        /// <summary>Reprise: whether configs (.cfg files, the console) have this setting.</summary>
+        public static bool IsInConfigs(OsuSetting setting) => !not_in_configs.Contains(setting);
+
+        /// <summary>Reprise: the settings configs have, for the console.</summary>
+        public IEnumerable<KeyValuePair<OsuSetting, IBindable>> GetConfigSettings() => ConfigStore.Where(p => IsInConfigs(p.Key)).ToList();
+
         protected override bool CheckLookupContainsPrivateInformation(OsuSetting lookup)
         {
             switch (lookup)
@@ -748,6 +770,7 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's song progress (its pie, or one of its bars), with a legacy skin.</summary>
         StableProgressDisplay,
+
 
         /// <summary>Reprise: osu!stable's in-game leaderboard, with a legacy skin.</summary>
         StableGameplayLeaderboard,

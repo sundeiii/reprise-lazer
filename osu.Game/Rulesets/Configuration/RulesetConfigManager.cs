@@ -39,6 +39,10 @@ namespace osu.Game.Rulesets.Configuration
             InitialiseDefaults();
         }
 
+        /// <summary>Reprise: the ruleset's settings by name, for configs and the console.</summary>
+        public IEnumerable<KeyValuePair<string, IBindable>> GetConfigSettings()
+            => ConfigStore.Select(p => new KeyValuePair<string, IBindable>(p.Key.ToString(), p.Value)).ToList();
+
         protected override void PerformLoad()
         {
             if (realm != null)

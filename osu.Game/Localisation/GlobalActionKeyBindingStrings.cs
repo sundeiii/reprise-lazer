@@ -20,6 +20,11 @@ namespace osu.Game.Localisation
         public static LocalisableString ToggleStableOnlineUsers => new TranslatableString(getKey(@"toggle_stable_online_users"), @"Toggle osu!stable online users");
 
         /// <summary>
+        /// "Toggle console"
+        /// </summary>
+        public static LocalisableString ToggleConsole => new TranslatableString(getKey(@"toggle_console"), @"Toggle console");
+
+        /// <summary>
         /// "Toggle social overlay"
         /// </summary>
         public static LocalisableString ToggleSocial => new TranslatableString(getKey(@"toggle_social"), @"Toggle social overlay");

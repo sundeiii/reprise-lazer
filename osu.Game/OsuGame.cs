@@ -173,6 +173,8 @@ namespace osu.Game
 
         private Container topMostOverlayContent;
 
+        private ConsoleOverlay consoleOverlay;
+
         private Container footerBasedOverlayContent;
 
         protected ScalingContainer ScreenContainer { get; private set; }
@@ -1395,6 +1397,10 @@ namespace osu.Game
 
             loadComponentSingleFile(new AccountCreationOverlay(), topMostOverlayContent.Add, true);
             loadComponentSingleFile<IDialogOverlay>(dialogOverlay = new DialogOverlay(), topMostOverlayContent.Add, true);
+            loadComponentSingleFile(consoleOverlay = new ConsoleOverlay(), topMostOverlayContent.Add, true);
+
+            // Reprise: autoexec.cfg, as CS runs it on every start (after the settings and keys as saved).
+            ConfigConsole.Exec(ConfigConsole.AUTOEXEC, true);
 
             API.LocalUser.BindValueChanged(user =>
             {
@@ -1995,6 +2001,11 @@ namespace osu.Game
             switch (e.Action)
             {
                 
+                // Reprise: the console, anywhere (as CS's).
+                case GlobalAction.ToggleConsole:
+                    consoleOverlay?.ToggleVisibility();
+                    return true;
+
                 // Reprise: osu!stable's online users above its chat.
                 case GlobalAction.ToggleStableOnlineUsers:
                     if (OverlayActivationMode.Value == OverlayActivation.Disabled)

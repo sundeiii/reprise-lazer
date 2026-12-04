@@ -121,6 +121,8 @@ namespace osu.Game.Input.Bindings
             new KeyBinding(InputKey.F6, GlobalAction.ToggleNowPlaying),
             new KeyBinding(InputKey.F9, GlobalAction.ToggleSocial),
             new KeyBinding(new[] { InputKey.Control, InputKey.F8 }, GlobalAction.ToggleStableOnlineUsers),
+            // Reprise: the console (CS's is `; that's quick retry here).
+            new KeyBinding(new[] { InputKey.Shift, InputKey.Tilde }, GlobalAction.ToggleConsole),
             new KeyBinding(new[] { InputKey.Control, InputKey.B }, GlobalAction.ToggleBeatmapListing),
             new KeyBinding(new[] { InputKey.Control, InputKey.O }, GlobalAction.ToggleSettings),
             new KeyBinding(new[] { InputKey.Control, InputKey.N }, GlobalAction.ToggleNotifications),
@@ -646,6 +648,10 @@ namespace osu.Game.Input.Bindings
         /// <summary>Reprise: osu!stable's online users above its chat (stable's F9).</summary>
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleStableOnlineUsers))]
         ToggleStableOnlineUsers,
+
+        /// <summary>Reprise: the console (settings and keys by name, configs, share codes).</summary>
+        [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleConsole))]
+        ToggleConsole,
     }
 
     public enum GlobalActionCategory
