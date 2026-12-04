@@ -31,6 +31,12 @@ namespace osu.Game.IPC
         private Setup? pending;
         private bool toldHeld;
         private StreamWriter? writer;
+        private volatile bool companionOpen;
+
+        /// <summary>
+        /// Whether the companion's window is up over the game. The game keeps the focus then, so it must ignore clicks and keys.
+        /// </summary>
+        public bool CompanionOpen => companionOpen;
 
         [Resolved]
         private OsuGameBase game { get; set; } = null!;
@@ -113,6 +119,7 @@ namespace osu.Game.IPC
                         if (writer != null)
                         {
                             writer = null;
+                            companionOpen = false;
                             pending = Setup.OFF;
                             toldHeld = false;
                             Logger.Log("Overrides companion disconnected, overrides off");
@@ -169,6 +176,12 @@ namespace osu.Game.IPC
             {
                 using var message = JsonDocument.Parse(line);
                 var root = message.RootElement;
+
+                if (str(root, "type") == "overlay")
+                {
+                    companionOpen = flag(root, "open");
+                    continue;
+                }
 
                 if (str(root, "type") != "settings" || !root.TryGetProperty("settings", out var settings) || settings.ValueKind != JsonValueKind.Object)
                     continue;

@@ -1316,7 +1316,11 @@ namespace osu.Game
             LocalUserStatisticsProvider statisticsProvider;
 
             if (RuntimeInfo.IsDesktop)
-                Add(new OverridesLink());
+            {
+                var overridesLink = new OverridesLink();
+                Add(overridesLink);
+                Add(new CompanionInputBlocker(overridesLink));
+            }
 
             loadComponentSingleFile(statisticsProvider = new LocalUserStatisticsProvider(), Add, true);
             loadComponentSingleFile(difficultyRecommender = new DifficultyRecommender(statisticsProvider), Add, true);
