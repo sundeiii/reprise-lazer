@@ -230,6 +230,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableResults, false);
             SetDefault(OsuSetting.StablePauseMenu, false);
             SetDefault(OsuSetting.HitErrorMeterScale, 1f, 0.5f, 3f, 0.05f);
+            SetDefault(OsuSetting.StableProgressDisplay, LegacyProgressDisplay.Pie);
             SetDefault(OsuSetting.StableGameplayLeaderboard, false);
             SetDefault(OsuSetting.StableGameplayMods, false);
             SetDefault(OsuSetting.StableIntroSkip, false);
@@ -744,6 +745,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: the player's own size for hit error meters (the UR bar), on top of every skin's.</summary>
         HitErrorMeterScale,
+
+        /// <summary>Reprise: osu!stable's song progress (its pie, or one of its bars), with a legacy skin.</summary>
+        StableProgressDisplay,
 
         /// <summary>Reprise: osu!stable's in-game leaderboard, with a legacy skin.</summary>
         StableGameplayLeaderboard,

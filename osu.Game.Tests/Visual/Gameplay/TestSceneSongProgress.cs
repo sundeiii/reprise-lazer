@@ -111,6 +111,44 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddStep("stop", () => gameplayClockContainer.Stop());
         }
 
+        [Resolved]
+        private osu.Game.Configuration.OsuConfigManager config { get; set; } = null!;
+
+        // Reprise: stable's bars, where stable draws them (in its 640x480 units, 3 high).
+        [TestCase(LegacyProgressDisplay.TopRight, 170f)]
+        [TestCase(LegacyProgressDisplay.BottomRight, 118f)]
+        [TestCase(LegacyProgressDisplay.Bottom, -1f)]
+        public void TestStableBars(LegacyProgressDisplay display, float stableWidth)
+        {
+            AddStep($"show {display}", () => config.SetValue(osu.Game.Configuration.OsuSetting.StableProgressDisplay, display));
+            AddStep("seek to known time", () => gameplayClockContainer.Seek(60000));
+            AddUntilStep("bar filling", () => legacy().BarFill, () => Is.GreaterThan(0).And.LessThan(1));
+
+            AddAssert("bar where stable has it", () =>
+            {
+                var p = legacy();
+                var hud = p.Parent!;
+                var quad = hud.ToLocalSpace(p.Bar.ScreenSpaceDrawQuad);
+                float unit = hud.DrawHeight / 480;
+                float width = stableWidth < 0 ? hud.DrawWidth : stableWidth * unit;
+
+                bool rightPlace = display switch
+                {
+                    LegacyProgressDisplay.TopRight => Precision.AlmostEquals(quad.TopRight.X, hud.DrawWidth - 8 * unit, 0.5f),
+                    LegacyProgressDisplay.BottomRight => Precision.AlmostEquals(quad.TopRight.X, hud.DrawWidth, 0.5f) && Precision.AlmostEquals(quad.TopLeft.Y, 460 * unit, 0.5f),
+                    _ => Precision.AlmostEquals(quad.BottomLeft.Y, hud.DrawHeight, 0.5f) && Precision.AlmostEquals(quad.TopLeft.X, 0, 0.5f),
+                };
+
+                return rightPlace && Precision.AlmostEquals(quad.Width, width, 0.5f) && Precision.AlmostEquals(quad.Height, 3 * unit, 0.5f);
+            });
+
+            AddAssert("pie hidden", () => legacy().ChildrenOfType<osu.Framework.Graphics.UserInterface.CircularProgress>().Single().Parent!.Alpha == 0);
+            AddStep("back to the pie", () => config.SetValue(osu.Game.Configuration.OsuSetting.StableProgressDisplay, LegacyProgressDisplay.Pie));
+            AddAssert("bar hidden", () => legacy().Bar.Alpha == 0);
+        }
+
+        private LegacySongProgress legacy() => this.ChildrenOfType<LegacySongProgress>().First();
+
         private void applyToArgonProgress(Action<ArgonSongProgress> action) =>
             this.ChildrenOfType<ArgonSongProgress>().ForEach(action);
 

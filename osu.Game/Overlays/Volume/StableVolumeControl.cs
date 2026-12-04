@@ -414,14 +414,27 @@ namespace osu.Game.Overlays.Volume
             // Stable's: pressed on, then dragged up or down, a step a pixel.
             protected override bool OnMouseDown(MouseDownEvent e) => Shown;
 
-            protected override bool OnDragStart(DragStartEvent e) => Shown;
+            protected override bool OnDragStart(DragStartEvent e)
+            {
+                dragPixels = 0;
+                return Shown;
+            }
+
+            // The drag's screen pixels not yet a step: a slow drag moves under a pixel (and the scaled UI's units under one) a frame,
+            // each frame's dropped they never added up, so it only moved when dragged fast, and by several at a time.
+            private float dragPixels;
 
             protected override void OnDrag(DragEvent e)
             {
-                float steps = -e.Delta.Y;
+                dragPixels -= e.ScreenSpaceMousePosition.Y - e.ScreenSpaceLastMousePosition.Y;
 
-                if (Math.Abs(steps) >= 1)
-                    Dragged?.Invoke(MathF.Round(steps));
+                float steps = MathF.Truncate(dragPixels);
+
+                if (steps == 0)
+                    return;
+
+                dragPixels -= steps;
+                Dragged?.Invoke(steps);
             }
 
             public override bool ReceivePositionalInputAt(Vector2 screenSpacePos) =>

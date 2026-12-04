@@ -47,6 +47,16 @@ namespace osu.Game.Overlays.Settings.Sections.Gameplay
                 {
                     Keywords = new[] { "ur", "unstable rate", "bar", "hit error", "scale", "size" },
                 },
+                // Reprise: stable's choice of song progress, for legacy skins.
+                new SettingsItemV2(new FormEnumDropdown<osu.Game.Skinning.LegacyProgressDisplay>
+                {
+                    Caption = "Song progress (stable skins)",
+                    HintText = "As osu!stable shows it: the pie beside the accuracy, or a bar at the top right, the bottom right or along the bottom.",
+                    Current = config.GetBindable<osu.Game.Skinning.LegacyProgressDisplay>(OsuSetting.StableProgressDisplay),
+                })
+                {
+                    Keywords = new[] { "progress", "pie", "bar", "song", "stable", "legacy" },
+                },
                 new SettingsItemV2(new FormCheckBox
                 {
                     Caption = GameplaySettingsStrings.ShowReplaySettingsOverlay,

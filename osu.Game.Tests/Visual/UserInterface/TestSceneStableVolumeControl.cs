@@ -126,6 +126,38 @@ namespace osu.Game.Tests.Visual.UserInterface
         }
 
         [Test]
+        public void TestSlowDragStepsByOne()
+        {
+            Drawable master = null!;
+            double before = 0;
+
+            useStyle(StableVolumeStyle.Current);
+            AddStep("show", () => volume.Adjust(GlobalAction.IncreaseVolume));
+            AddUntilStep("shown", () => shown);
+            AddStep("press on the master circle", () =>
+            {
+                master = control.ChildrenOfType<CompositeDrawable>().Where(d => d.GetType().Name == "Meter").ElementAt(1);
+                InputManager.MoveMouseTo(master);
+                InputManager.PressButton(osuTK.Input.MouseButton.Left);
+            });
+            AddStep("start dragging", () => InputManager.MoveMouseTo(master.ScreenSpaceDrawQuad.Centre - new osuTK.Vector2(0, 20)));
+            AddStep("note master", () => before = audio.Volume.Value);
+
+            // Half a pixel up at a time: each on its own under a step, two of them one.
+            for (int i = 1; i <= 10; i++)
+            {
+                int moves = i;
+                AddStep($"half a pixel up ({i})", () => InputManager.MoveMouseTo(master.ScreenSpaceDrawQuad.Centre - new osuTK.Vector2(0, 20 + moves * 0.5f)));
+            }
+
+            AddAssert("master up 5%", () => audio.Volume.Value - before, () => Is.EqualTo(0.05).Within(0.001));
+
+            AddStep("3 pixels down", () => InputManager.MoveMouseTo(master.ScreenSpaceDrawQuad.Centre - new osuTK.Vector2(0, 22)));
+            AddAssert("master up 2%", () => audio.Volume.Value - before, () => Is.EqualTo(0.02).Within(0.001));
+            AddStep("let go", () => InputManager.ReleaseButton(osuTK.Input.MouseButton.Left));
+        }
+
+        [Test]
         public void TestGameMetersWithoutTheSetting()
         {
             AddStep("stop using stable volume control", () => config.SetValue(OsuSetting.StableVolumeControl, false));
