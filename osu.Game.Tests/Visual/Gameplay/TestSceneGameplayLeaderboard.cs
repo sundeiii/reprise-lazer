@@ -235,6 +235,39 @@ namespace osu.Game.Tests.Visual.Gameplay
             });
         }
 
+        [Test]
+        public void TestWatchingTopScoreReplay()
+        {
+            AddStep("watch #1's replay", () => gameplayState.Score.ScoreInfo.OnlineID = 1001);
+
+            AddStep("set scores", () =>
+            {
+                // this is dodgy but anything less dodgy is a lot of work
+                ((Bindable<LeaderboardScores?>)leaderboardManager.Scores).Value = LeaderboardScores.Success(new[]
+                {
+                    new ScoreInfo { OnlineID = 1001, Position = 1, User = new APIUser { Username = "Top", Id = 2 }, TotalScore = 900_000, Accuracy = 0.99, MaxCombo = 999 },
+                    new ScoreInfo { OnlineID = 1002, Position = 2, User = new APIUser { Username = "Second", Id = 14 }, TotalScore = 800_000, Accuracy = 0.9, MaxCombo = 888 },
+                    new ScoreInfo { OnlineID = 1003, Position = 3, User = new APIUser { Username = "Third", Id = 15 }, TotalScore = 700_000, Accuracy = 0.88, MaxCombo = 777 },
+                }, scoresRequested: 3, totalScores: 100, null);
+            });
+
+            createLeaderboard();
+
+            AddStep("set score to 0", () => gameplayState.ScoreProcessor.TotalScore.Value = 0);
+            AddUntilStep("second shows as #1", () => positionOf("Second"), () => Is.EqualTo(1));
+            AddAssert("third shows as #2", () => positionOf("Third"), () => Is.EqualTo(2));
+
+            AddStep("set score to 950k", () => gameplayState.ScoreProcessor.TotalScore.Value = 950_000);
+            AddUntilStep("replay climbs to #1", () => leaderboard.TrackedScore!.ScorePosition.Value, () => Is.EqualTo(1));
+            AddAssert("second back at #2", () => positionOf("Second"), () => Is.EqualTo(2));
+            AddAssert("third back at #3", () => positionOf("Third"), () => Is.EqualTo(3));
+
+            AddStep("stop watching", () => gameplayState.Score.ScoreInfo.OnlineID = -1);
+        }
+
+        private int? positionOf(string username)
+            => this.ChildrenOfType<SoloGameplayLeaderboardProvider>().Single().Scores.Single(s => s.User.Username == username).Position.Value;
+
         private void createLeaderboard()
         {
             AddStep("create leaderboard", () =>

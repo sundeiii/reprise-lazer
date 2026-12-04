@@ -29,6 +29,7 @@ using osu.Game.Rulesets.Taiko.Scoring;
 using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
 using osu.Game.Screens.Play.HUD.HitErrorMeters;
+using osu.Game.Skinning;
 
 namespace osu.Game.Tests.Visual.Gameplay
 {
@@ -84,6 +85,34 @@ namespace osu.Game.Tests.Visual.Gameplay
                 }, 10, true);
             });
             AddUntilStep("wait for barrage", () => del.Cancelled);
+        }
+
+        [Resolved]
+        private Configuration.OsuConfigManager config { get; set; }
+
+        /// <summary>Reprise: the player's meter size goes on top of the skin's, and a saved layout keeps the skin's own.</summary>
+        [Test]
+        public void TestUserScale()
+        {
+            BarHitErrorMeter meter = null;
+
+            AddStep("size 200%", () => config.SetValue(Configuration.OsuSetting.HitErrorMeterScale, 2f));
+            AddStep("create meter at skin scale 1.5", () =>
+            {
+                meter = new BarHitErrorMeter { Anchor = Anchor.Centre, Origin = Anchor.Centre };
+                meter.ApplySerialisedInfo(new Skinning.SerialisedDrawableInfo { Type = typeof(BarHitErrorMeter), Scale = new osuTK.Vector2(1.5f) });
+                Child = meter;
+            });
+            AddUntilStep("drawn at 3x", () => meter.IsLoaded && Precision.AlmostEquals(meter.Scale.X, 3f));
+            AddAssert("saved at the skin's 1.5x", () => Precision.AlmostEquals(meter.CreateSerialisedInfo().Scale.X, 1.5f));
+
+            AddStep("size 50%", () => config.SetValue(Configuration.OsuSetting.HitErrorMeterScale, 0.5f));
+            AddAssert("drawn at 0.75x", () => Precision.AlmostEquals(meter.Scale.X, 0.75f));
+            AddAssert("still saved at 1.5x", () => Precision.AlmostEquals(meter.CreateSerialisedInfo().Scale.X, 1.5f));
+
+            AddStep("skin layout reapplied at 1x", () => meter.ApplySerialisedInfo(new Skinning.SerialisedDrawableInfo { Type = typeof(BarHitErrorMeter), Scale = osuTK.Vector2.One }));
+            AddAssert("drawn at 0.5x", () => Precision.AlmostEquals(meter.Scale.X, 0.5f));
+            AddStep("reset size", () => config.SetValue(Configuration.OsuSetting.HitErrorMeterScale, 1f));
         }
 
         [Test]

@@ -4,7 +4,10 @@
 #nullable disable
 
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
+using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Scoring;
@@ -29,18 +32,48 @@ namespace osu.Game.Screens.Play.HUD.HitErrorMeters
 
         public bool UsesFixedAnchor { get; set; }
 
+        /// <summary>
+        /// Reprise: the player's own size for hit error meters (<see cref="OsuSetting.HitErrorMeterScale"/>), on top of the
+        /// skin's. One setting instead of resizing the meter in every skin; a skin's layout keeps its own size (it's
+        /// divided back out when the layout is saved, see <see cref="SerialisedDrawableInfo"/>).
+        /// </summary>
+        public float AppliedUserScale { get; private set; } = 1;
+
+        private Bindable<float> userScale;
+
         [BackgroundDependencyLoader(true)]
-        private void load(DrawableRuleset drawableRuleset)
+        private void load(DrawableRuleset drawableRuleset, OsuConfigManager config)
         {
             HitWindows = drawableRuleset?.FirstAvailableHitWindows ?? HitWindows.Empty;
 
             // This is to allow the visual state to be correct after HUD comes visible after being hidden.
             AlwaysPresent = true;
+
+            userScale = config?.GetBindable<float>(OsuSetting.HitErrorMeterScale);
+        }
+
+        /// <summary>The skin's layout set <see cref="Drawable.Scale"/> to its own: the player's size goes on top again.</summary>
+        public void ReapplyUserScale()
+        {
+            AppliedUserScale = 1;
+            if (userScale != null)
+                applyUserScale(userScale.Value);
+        }
+
+        private void applyUserScale(float scale)
+        {
+            if (scale <= 0 || scale == AppliedUserScale)
+                return;
+
+            Scale = Scale / AppliedUserScale * scale;
+            AppliedUserScale = scale;
         }
 
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            userScale?.BindValueChanged(e => applyUserScale(e.NewValue), true);
 
             if (gameplayClockContainer != null)
                 gameplayClockContainer.OnSeek += Clear;

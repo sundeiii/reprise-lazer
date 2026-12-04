@@ -57,6 +57,9 @@ namespace osu.Game.Rulesets.UI
         /// </summary>
         protected PassThroughInputManager KeyBindingInputManager { get; }
 
+        public override IEnumerable<osu.Framework.Input.Bindings.KeyCombination> GameplayKeys =>
+            (KeyBindingInputManager as IHasGameplayKeys)?.GameplayKeys ?? Enumerable.Empty<osu.Framework.Input.Bindings.KeyCombination>();
+
         /// <summary>
         /// This configuration for this DrawableRuleset.
         /// </summary>
@@ -455,6 +458,9 @@ namespace osu.Game.Rulesets.UI
         /// Content to be placed above hitobjects. Will be affected by frame stability and adjustments applied to <see cref="Audio"/>.
         /// </summary>
         public abstract Container Overlays { get; }
+
+        /// <summary>Reprise: the keys the player plays with (the pause and fail menus click with them, as in osu!stable).</summary>
+        public virtual IEnumerable<osu.Framework.Input.Bindings.KeyCombination> GameplayKeys => Enumerable.Empty<osu.Framework.Input.Bindings.KeyCombination>();
 
         /// <summary>
         /// Components to be run potentially multiple times in line with frame-stable gameplay.

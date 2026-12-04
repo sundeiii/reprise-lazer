@@ -52,6 +52,7 @@ namespace osu.Game.Tests.Visual.Gameplay
                         triggeredRetryButton = true;
                     },
                     OnQuit = () => Logger.Log(@"Quit"),
+                    GameplayKeys = () => new[] { new osu.Framework.Input.Bindings.KeyCombination(osu.Framework.Input.Bindings.InputKey.Z) },
                 },
                 failOverlay = new FailOverlay
 
@@ -75,6 +76,35 @@ namespace osu.Game.Tests.Visual.Gameplay
         public void TestBasic()
         {
             showOverlay();
+        }
+
+        /// <summary>Reprise: a gameplay key (K1) clicks the button under the cursor, as in osu!stable.</summary>
+        [Test]
+        public void TestGameplayKeyClicksHoveredButton()
+        {
+            showOverlay();
+
+            AddStep("hover retry", () => InputManager.MoveMouseTo(getButton(1)));
+            AddStep("press X (not a gameplay key)", () => InputManager.Key(osuTK.Input.Key.X));
+            AddAssert("not retried", () => !triggeredRetryButton);
+            AddStep("press Z (K1)", () => InputManager.Key(osuTK.Input.Key.Z));
+            AddAssert("retried", () => triggeredRetryButton);
+        }
+
+        /// <summary>Reprise: the same with osu!stable's pause screen.</summary>
+        [Test]
+        public void TestGameplayKeyClicksStableButton()
+        {
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("use stable layouts", () => config.SetValue(Configuration.OsuSetting.StablePauseMenu, true));
+
+            showOverlay();
+
+            AddUntilStep("stable pause screen", () => pauseOverlay.ChildrenOfType<Skinning.LegacyGameplayMenu>().SingleOrDefault()?.IsLoaded == true);
+            AddStep("hover retry", () => InputManager.MoveMouseTo(stableButtons(pauseOverlay).ElementAt(1)));
+            AddStep("press Z (K1)", () => InputManager.Key(osuTK.Input.Key.Z));
+            AddAssert("retried", () => triggeredRetryButton);
+            AddStep("stop using stable layouts", () => config.SetValue(Configuration.OsuSetting.StablePauseMenu, false));
         }
 
         [Resolved]

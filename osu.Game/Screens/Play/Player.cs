@@ -189,6 +189,10 @@ namespace osu.Game.Screens.Play
 
         protected DrawableRuleset DrawableRuleset { get; private set; }
 
+        /// <summary>Reprise: the keys the player plays with, for the pause and fail menus to click with (as osu!stable's do).</summary>
+        private System.Collections.Generic.IEnumerable<osu.Framework.Input.Bindings.KeyCombination> gameplayKeys()
+            => DrawableRuleset?.GameplayKeys ?? Enumerable.Empty<osu.Framework.Input.Bindings.KeyCombination>();
+
         protected HUDOverlay HUDOverlay { get; private set; }
 
         public bool LoadedBeatmapSuccessfully => DrawableRuleset?.Objects.Any() == true;
@@ -400,6 +404,7 @@ namespace osu.Game.Screens.Play
                     SaveReplay = Configuration.AllowUserInteraction ? async () => await prepareAndImportScoreAsync(true).ConfigureAwait(false) : null,
                     OnRetry = Configuration.AllowUserInteraction ? () => Restart() : null,
                     OnQuit = () => PerformExitWithConfirmation(),
+                    GameplayKeys = gameplayKeys, // Reprise: K1/K2 click the menu's buttons
                 },
             });
 
@@ -667,6 +672,7 @@ namespace osu.Game.Screens.Play
                         Retries = RestartCount,
                         OnRetry = () => Restart(),
                         OnQuit = () => PerformExitWithConfirmation(),
+                        GameplayKeys = gameplayKeys, // Reprise: K1/K2 click the menu's buttons
                     },
                     (skipBreakBriefingOverlay = skipBreakOverlay != null
                         ? new SkipBreakBriefingOverlay(skipBreaksSingleConfirmation) { OnDismiss = onSkipBreakBriefingDismissed }

@@ -35,6 +35,18 @@ namespace osu.Game.Overlays.Settings.Sections.Gameplay
                 {
                     Keywords = new[] { "btmc", "pp", "counter", "freedom", "dive", "tosu", "overlay" },
                 },
+                // Reprise: one size for the UR bar on every skin, instead of resizing it in each.
+                new SettingsItemV2(new FormSliderBar<float>
+                {
+                    Caption = "Hit error meter size",
+                    HintText = "The UR bar's size on every skin, on top of the skin's own.",
+                    Current = config.GetBindable<float>(OsuSetting.HitErrorMeterScale),
+                    KeyboardStep = 0.05f,
+                    DisplayAsPercentage = true,
+                })
+                {
+                    Keywords = new[] { "ur", "unstable rate", "bar", "hit error", "scale", "size" },
+                },
                 new SettingsItemV2(new FormCheckBox
                 {
                     Caption = GameplaySettingsStrings.ShowReplaySettingsOverlay,

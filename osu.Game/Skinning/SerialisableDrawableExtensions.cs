@@ -31,7 +31,11 @@ namespace osu.Game.Skinning
                 component.Height = height;
 
             if (serialisableDrawable?.CanBeScaled(Axes.Both) != false)
+            {
                 component.Scale = drawableInfo.Scale;
+                // Reprise: the player's own hit error meter size on top of the skin's
+                (component as Screens.Play.HUD.HitErrorMeters.HitErrorMeter)?.ReapplyUserScale();
+            }
 
             component.Anchor = drawableInfo.Anchor;
             component.Origin = drawableInfo.Origin;

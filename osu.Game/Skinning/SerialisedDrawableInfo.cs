@@ -67,6 +67,10 @@ namespace osu.Game.Skinning
             Rotation = component.Rotation;
             Scale = component.Scale;
 
+            // Reprise: a hit error meter is drawn at the player's own size on top of the skin's; the skin keeps its own.
+            if (component is Screens.Play.HUD.HitErrorMeters.HitErrorMeter meter && meter.AppliedUserScale > 0)
+                Scale /= meter.AppliedUserScale;
+
             if ((component as CompositeDrawable)?.AutoSizeAxes.HasFlag(Axes.X) != true)
                 Width = component.Width;
 

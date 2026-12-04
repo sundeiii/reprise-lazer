@@ -88,6 +88,10 @@ namespace osu.Game.Screens.Play.Leaderboards
 
             var watched = gameplayState?.Score.ScoreInfo;
 
+            // Reprise: the watched score's place on the board, left empty by taking it off: the scores below it move up one
+            // (as in stable, where watching #1's replay has #2 at the top as #1 and the replay climbing to its place).
+            watchedPosition = watched == null ? null : board.AllScores.FirstOrDefault(s => isSameScore(s, watched))?.Position;
+
             // All at once: each add made the boards showing them rebuild (100 scores, a two-second freeze as the map started).
             scores.AddRange(board.AllScores.OrderByTotalScore()
                                  // Watching a replay of a score on the board: it's shown once, as the one being played (as stable does).
@@ -97,6 +101,12 @@ namespace osu.Game.Screens.Play.Leaderboards
             sorting.Invalidate();
             sort();
         }
+
+        private int? watchedPosition;
+
+        /// <summary>A board score's place as the board had it, less one below the watched score (it's off the board).</summary>
+        private int? initialPosition(GameplayLeaderboardScore score)
+            => score.InitialPosition is int position && watchedPosition is int watched && position > watched ? position - 1 : score.InitialPosition;
 
         private static bool isSameScore(ScoreInfo a, ScoreInfo b)
             => (a.OnlineID > 0 && a.OnlineID == b.OnlineID) || (a.LegacyOnlineID > 0 && a.LegacyOnlineID == b.LegacyOnlineID);
@@ -136,8 +146,8 @@ namespace osu.Game.Screens.Play.Leaderboards
                     // the assumption here is that non-tracked scores here cannot move around, only tracked ones can.
                     if (score.Tracked)
                     {
-                        int? previousScorePosition = i > 0 ? orderedByScore[i - 1].InitialPosition : 0;
-                        int? nextScorePosition = i < orderedByScore.Count - 1 ? orderedByScore[i + 1].InitialPosition : null;
+                        int? previousScorePosition = i > 0 ? initialPosition(orderedByScore[i - 1]) : 0;
+                        int? nextScorePosition = i < orderedByScore.Count - 1 ? initialPosition(orderedByScore[i + 1]) : null;
 
                         // if the tracked score is perfectly between two scores which have known neighbouring initial positions,
                         // we can assign it the position of the previous score plus one...
@@ -155,7 +165,7 @@ namespace osu.Game.Screens.Play.Leaderboards
                     // for non-tracked scores, we just need to apply any delta that might have come from the tracked scores
                     // which might have been encountered and assigned a position earlier.
                     else
-                        score.Position.Value = score.InitialPosition + delta;
+                        score.Position.Value = initialPosition(score) + delta;
                 }
             }
 

@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -25,7 +26,13 @@ using static osu.Game.Input.Handlers.ReplayInputHandler;
 
 namespace osu.Game.Rulesets.UI
 {
-    public abstract partial class RulesetInputManager<T> : PassThroughInputManager, ICanAttachHUDPieces, IHasReplayHandler, IHasRecordingHandler
+    /// <summary>Reprise: an input manager that knows the keys the player plays with (the pause menu clicks with them).</summary>
+    public interface IHasGameplayKeys
+    {
+        IEnumerable<KeyCombination> GameplayKeys { get; }
+    }
+
+    public abstract partial class RulesetInputManager<T> : PassThroughInputManager, ICanAttachHUDPieces, IHasReplayHandler, IHasRecordingHandler, IHasGameplayKeys
         where T : struct
     {
         protected override bool AllowRightClickFromLongTouch => false;
@@ -233,7 +240,15 @@ namespace osu.Game.Rulesets.UI
                 KeyBindings = KeyBindings.Where(static b => RealmKeyBindingStore.CheckValidForGameplay(b.KeyCombination)).ToList();
                 RealmKeyBindingStore.ClearDuplicateBindings(KeyBindings);
             }
+
+            /// <summary>Reprise: the keys the player plays with (their bindings), for the pause menu to click with.</summary>
+            public IEnumerable<KeyCombination> GameplayKeyCombinations => KeyBindings?.Select(b => b.KeyCombination) ?? Enumerable.Empty<KeyCombination>();
         }
+
+        /// <summary>Reprise: the keys the player plays with (<see cref="IHasGameplayKeys"/>).</summary>
+        public IEnumerable<KeyCombination> GameplayKeys =>
+            (KeyBindingContainer as RulesetKeyBindingContainer)?.GameplayKeyCombinations
+            ?? KeyBindingContainer.DefaultKeyBindings.Select(b => b.KeyCombination);
 
         private class ReplayStateReset : IInput
         {

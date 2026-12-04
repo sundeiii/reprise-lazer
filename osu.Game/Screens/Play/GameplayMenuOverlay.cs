@@ -47,6 +47,56 @@ namespace osu.Game.Screens.Play
         public Action? OnQuit { get; init; }
 
         /// <summary>
+        /// Reprise: the keys the player plays with. Pressing one clicks the button under the cursor, as in osu!stable (Esc, then
+        /// K1 on Retry), not only the mouse.
+        /// </summary>
+        public Func<IEnumerable<KeyCombination>>? GameplayKeys { get; init; }
+
+        protected override bool OnKeyDown(KeyDownEvent e)
+        {
+            if (!e.Repeat && State.Value == Visibility.Visible && isGameplayKey(e.Key) && clickHovered())
+                return true;
+
+            return base.OnKeyDown(e);
+        }
+
+        private bool isGameplayKey(osuTK.Input.Key key)
+        {
+            var pressed = KeyCombination.FromKey(key);
+            return pressed != InputKey.None && GameplayKeys?.Invoke().Any(c => c.Keys.Length == 1 && c.Keys[0] == pressed) == true;
+        }
+
+        /// <summary>Clicks this menu's button under the cursor (the frontmost that takes a click).</summary>
+        private bool clickHovered()
+        {
+            var inputManager = GetContainingInputManager();
+            if (inputManager == null)
+                return false;
+
+            foreach (var drawable in inputManager.HoveredDrawables.ToList())
+            {
+                if (drawable == this || !isInside(drawable))
+                    continue;
+
+                if (drawable.TriggerClick())
+                    return true;
+            }
+
+            return false;
+        }
+
+        private bool isInside(Drawable drawable)
+        {
+            for (var d = drawable.Parent; d != null; d = d.Parent)
+            {
+                if (d == this)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Action that is invoked when <see cref="GlobalAction.Back"/> is triggered.
         /// </summary>
         protected virtual Action BackAction => () =>
