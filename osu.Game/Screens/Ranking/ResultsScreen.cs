@@ -644,8 +644,8 @@ namespace osu.Game.Screens.Ranking
 
             stableScoresRequest?.Cancel();
 
-            // (A Relax or Autopilot play's place is on that mode's leaderboard.)
-            var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset.ForMods(score.Mods));
+            // (On the map's own leaderboard, as bancho's: a Relax or Autopilot play's too.)
+            var scoresRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, score.Ruleset);
             scoresRequest.Success += scores => Schedule(() =>
             {
                 if (stableScoresRequest == scoresRequest)

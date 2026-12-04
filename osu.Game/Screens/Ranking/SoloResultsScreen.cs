@@ -99,8 +99,8 @@ namespace osu.Game.Screens.Ranking
             return null;
         }
 
-        // Reprise: the play's place on the beatmap's global board (its Relax or Autopilot board for those plays): its own entry there when the
-        // server has it, else where its score would place.
+        // Reprise: the play's place on the beatmap's global board (the map's own, as bancho's, for Relax and Autopilot plays too): its own entry
+        // there when the server has it, else where its score would place.
         private async Task<int?> fetchGlobalRank()
         {
             Debug.Assert(Score != null);
@@ -108,7 +108,7 @@ namespace osu.Game.Screens.Ranking
             if (!api.IsLoggedIn || Score.BeatmapInfo?.OnlineID is not int beatmapId || beatmapId <= 0)
                 return null;
 
-            var ruleset = Score.Ruleset.ForMods(Score.Mods);
+            var ruleset = Score.Ruleset;
             var request = new GetScoresRequest(Score.BeatmapInfo, ruleset, BeatmapLeaderboardScope.Global);
 
             try
