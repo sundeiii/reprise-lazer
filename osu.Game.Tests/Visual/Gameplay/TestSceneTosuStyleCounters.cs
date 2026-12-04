@@ -64,12 +64,14 @@ namespace osu.Game.Tests.Visual.Gameplay
                             Origin = Anchor.Centre,
                             AutoSizeAxes = Axes.Both,
                             Direction = FillDirection.Vertical,
-                            Spacing = new Vector2(0, 60),
+                            Spacing = new Vector2(0, 16),
                             Children = new Drawable[]
                             {
                                 new SimplisticPerformancePointsCounter { Scale = Vector2.One },
                                 new DarkAndWhitePerformancePointsCounter { Scale = Vector2.One },
                                 new BtmcPerformancePointsCounter { Scale = Vector2.One },
+                                new WhiteCatPerformancePointsCounter { Scale = Vector2.One },
+                                new TunaPerformancePointsCounter { Scale = Vector2.One },
                             },
                         },
                     },

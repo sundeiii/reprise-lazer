@@ -53,6 +53,17 @@ namespace osu.Game.Screens.Play.HUD.Counters
             FreedomDive,
         }
 
+        /// <summary>Reprise: which counter this is. The WhiteCat and reowoTuna counters are their own (<see cref="WhiteCatPerformancePointsCounter"/>,
+        /// <see cref="TunaPerformancePointsCounter"/>), laid out and filled as this one is; only BTMC's follows the skin setting.</summary>
+        protected enum CounterLook
+        {
+            Btmc,
+            WhiteCat,
+            Tuna,
+        }
+
+        protected virtual CounterLook Look => CounterLook.Btmc;
+
         /// <summary>The overlay's look: the game's setting (Gameplay → HUD), the same on every skin.</summary>
         public Bindable<BtmcSkin> Skin { get; } = new Bindable<BtmcSkin>();
 
@@ -132,6 +143,14 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private Container progress = null!;
         private Container judgements = null!;
 
+        // The look's colours for the hit counts and their marks on the graph.
+        private Color4 okColour = hundred;
+        private Color4 mehColour = fifty;
+        private Color4 missColour = miss;
+
+        // The map's background: covering a box this high (0: as wide as the left side, from its top, as the default look has it).
+        private float backgroundCoverHeight;
+
         private double rate = 1;
         private int lastSliderBreaks;
         private double? stars;
@@ -160,7 +179,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private void load(TextureStore textures, OsuConfigManager? config)
         {
             this.textures = textures;
-            config?.BindWith(OsuSetting.BtmcCounterSkin, Skin);
+            if (Look == CounterLook.Btmc)
+                config?.BindWith(OsuSetting.BtmcCounterSkin, Skin);
         }
 
         // The layout for the skin picked (made again when it's changed in the skin editor).
@@ -169,10 +189,33 @@ namespace osu.Game.Screens.Play.HUD.Counters
             ClearInternal(false);
             AddInternal(stats);
 
-            if (Skin.Value == BtmcSkin.FreedomDive)
-                buildFreedomDive();
-            else
-                buildDefault();
+            okColour = hundred;
+            mehColour = fifty;
+            missColour = miss;
+            backgroundCoverHeight = 0;
+
+            switch (Look)
+            {
+                case CounterLook.WhiteCat:
+                    buildWhiteCat();
+                    return;
+
+                case CounterLook.Tuna:
+                    buildTuna();
+                    return;
+            }
+
+            switch (Skin.Value)
+            {
+                case BtmcSkin.FreedomDive:
+                    backgroundCoverHeight = 116;
+                    buildFreedomDive();
+                    break;
+
+                default:
+                    buildDefault();
+                    break;
+            }
         }
 
         private void buildDefault()
@@ -371,18 +414,422 @@ namespace osu.Game.Screens.Play.HUD.Counters
             });
         }
 
-        private Container createModsTab(string texture, FontUsage titleFont, FontUsage modsFont, float fontLineHeight) => new Container
+        #region WhiteCat
+
+        // cyperdark's WhiteCat skin: warm taupe panels darkening into a starry night, thick cream outlines, cream tabs with dark taupe
+        // writing (its "White Cat" name tab), in a round bold face.
+        private static readonly Color4 cat_cream = Color4Extensions.FromHex("F1EDE1");
+        private static readonly Color4 cat_taupe = Color4Extensions.FromHex("4E4542");
+        private static readonly Color4 cat_night = Color4Extensions.FromHex("1C1B28");
+        private static readonly Color4 cat_ink = Color4Extensions.FromHex("4A403C");
+        private static readonly Color4 cat_muted = Color4Extensions.FromHex("CDBFB6");
+
+        private void buildWhiteCat()
+        {
+            const float lh = TosuFonts.BALOO_BOLD_LINE_HEIGHT;
+
+            okColour = Color4Extensions.FromHex("A9D8A0");
+            mehColour = Color4Extensions.FromHex("F2D58A");
+            missColour = Color4Extensions.FromHex("EE8E8E");
+            backgroundWidth = 330;
+            backgroundCoverHeight = 72;
+            starPadding = 6;
+
+            var box = new Container
+            {
+                Position = new Vector2(box_x, 2),
+                Size = new Vector2(box_width, 88),
+                Masking = true,
+                CornerRadius = 16,
+                BorderThickness = 3.5f,
+                BorderColour = cat_cream,
+                EdgeEffect = new EdgeEffectParameters { Type = EdgeEffectType.Shadow, Colour = Color4.Black.Opacity(0.4f), Radius = 8 },
+                Children = new Drawable[]
+                {
+                    new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientHorizontal(cat_taupe, cat_night) },
+                    // The night sky's stars.
+                    catStar(372, 14, 2, 0.7f),
+                    catStar(455, 79, 1.5f, 0.5f),
+                    catStar(560, 22, 2, 0.6f),
+                    catStar(505, 6, 1.5f, 0.45f),
+                    catStar(424, 81, 1.5f, 0.4f),
+                    catStar(552, 80, 2, 0.5f),
+                    // The map's background in a cream-outlined window, as the skin's panels are.
+                    new Container
+                    {
+                        Position = new Vector2(8, 8),
+                        Size = new Vector2(330, 72),
+                        Masking = true,
+                        CornerRadius = 10,
+                        BorderThickness = 2,
+                        BorderColour = cat_cream.Opacity(0.85f),
+                        Children = new Drawable[]
+                        {
+                            new Box { RelativeSizeAxes = Axes.Both, Colour = cat_night },
+                            background = new Container { RelativeSizeAxes = Axes.Both },
+                            new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientHorizontal(cat_taupe.Opacity(0.55f), Color4.Black.Opacity(0.5f)) },
+                        },
+                    },
+                    title = new Marquee(TosuFonts.BalooBold(17), lh, 310)
+                    {
+                        Position = new Vector2(18, lineTop(12, 17, 17, lh)),
+                        Colour = cat_cream,
+                    },
+                    difficulty = new Marquee(TosuFonts.BalooMedium(13), TosuFonts.BALOO_MEDIUM_LINE_HEIGHT, 310)
+                    {
+                        Position = new Vector2(18, lineTop(31, 13, 13, TosuFonts.BALOO_MEDIUM_LINE_HEIGHT)),
+                        Colour = cat_muted,
+                    },
+                    starBox = new Container
+                    {
+                        Position = new Vector2(18, 52),
+                        Size = new Vector2(74, 22),
+                        Masking = true,
+                        CornerRadius = 11,
+                        BorderThickness = 1.5f,
+                        BorderColour = cat_cream,
+                        Children = new Drawable[]
+                        {
+                            starBoxColour = new Box { RelativeSizeAxes = Axes.Both },
+                            starText = place(text(14), 4, 14, 14, lh),
+                            starIcon = new SpriteIcon { Icon = FontAwesome.Solid.Star, Size = new Vector2(12), Y = 5 },
+                        },
+                    },
+                    catStatistic(0, @"BPM", bpm = new OdometerText(TosuFonts.BalooBold(13), lh), bpmColour),
+                    catStatistic(1, @"CS", cs = text(13), cat_cream),
+                    catStatistic(2, @"AR", ar = text(13), cat_cream),
+                    catStatistic(3, @"OD", od = text(13), cat_cream),
+                    catStatistic(4, @"HP", hp = text(13), cat_cream),
+                    // The right side, off a faint cream line: the hit counts over their pastel pills, the pp in cream tabs.
+                    new Box { Position = new Vector2(345, 14), Size = new Vector2(2, 60), Colour = cat_cream.Opacity(0.35f) },
+                    catHit(382, oks = catCount(), okColour),
+                    catHit(457, mehs = catCount(), mehColour),
+                    catHit(532, misses = catCount(), missColour),
+                    catTab(352),
+                    catTab(466),
+                    ppText(401, 54.5f, pp = new OdometerText(TosuFonts.BalooBold(15), lh) { Counts = true }, TosuFonts.BalooBold(15), lh).With(d => d.Colour = cat_ink),
+                    place(text(15).With(t =>
+                    {
+                        t.Text = @"/";
+                        t.Origin = Anchor.TopCentre;
+                        t.X = 458;
+                        t.Colour = cat_cream;
+                    }), 54.5f, 15, 15, lh),
+                    ppText(515, 54.5f, fullComboPp = new OdometerText(TosuFonts.BalooBold(15), lh) { Counts = true }, TosuFonts.BalooBold(15), lh).With(d => d.Colour = cat_ink),
+                },
+            };
+
+            AddRangeInternal(new Drawable[]
+            {
+                modsTab = createModsTab(new Container
+                {
+                    Position = new Vector2(-6, 16),
+                    Size = new Vector2(105, 62),
+                    Masking = true,
+                    CornerRadius = 12,
+                    BorderThickness = 3,
+                    BorderColour = cat_cream,
+                    Child = new Box { RelativeSizeAxes = Axes.Both, Colour = cat_taupe },
+                }, TosuFonts.BalooBold(16), TosuFonts.BalooBold(11.2f), lh),
+                createGraph(new Vector2(107, 90), cat_cream.Opacity(0.18f), cat_cream.Opacity(0.4f), cat_cream),
+                box,
+            });
+        }
+
+        private static Drawable catStar(float x, float y, float size, float alpha) => new Circle
+        {
+            Position = new Vector2(x, y),
+            Size = new Vector2(size),
+            Colour = cat_cream,
+            Alpha = alpha,
+        };
+
+        // A cream tab (the skin's name tab) for a pp number.
+        private static Drawable catTab(float x) => new Container
+        {
+            Position = new Vector2(x, 48),
+            Size = new Vector2(98, 28),
+            Masking = true,
+            CornerRadius = 14,
+            EdgeEffect = new EdgeEffectParameters { Type = EdgeEffectType.Shadow, Colour = Color4.Black.Opacity(0.35f), Radius = 4, Offset = new Vector2(0, 1) },
+            Child = new Box { RelativeSizeAxes = Axes.Both, Colour = cat_cream },
+        };
+
+        private static Drawable catStatistic(int index, string name, Drawable value, Color4 colour)
+        {
+            value.Anchor = Anchor.TopCentre;
+            value.Origin = Anchor.TopCentre;
+            value.Y = value is OdometerText ? 67 : lineTop(67, 13, 13, TosuFonts.BALOO_BOLD_LINE_HEIGHT);
+
+            return new Container
+            {
+                X = 108 + index * 44,
+                Width = 36,
+                Height = 88,
+                Children = new[]
+                {
+                    text(10).With(t =>
+                    {
+                        t.Text = name;
+                        t.Anchor = Anchor.TopCentre;
+                        t.Origin = Anchor.TopCentre;
+                        t.Y = lineTop(55, 10, 10, TosuFonts.BALOO_BOLD_LINE_HEIGHT);
+                        t.Colour = cat_muted;
+                    }),
+                    value.With(v => v.Colour = colour),
+                },
+            };
+        }
+
+        private static CountingSpriteText catCount() => new CountingSpriteText
+        {
+            Origin = Anchor.TopCentre,
+            Font = TosuFonts.BalooBold(20),
+            Y = lineTop(7, 20, 20, TosuFonts.BALOO_BOLD_LINE_HEIGHT),
+            Colour = cat_cream,
+        };
+
+        private static Drawable catHit(float x, CountingSpriteText number, Color4 colour)
+        {
+            number.X = x;
+
+            return new Container
+            {
+                RelativeSizeAxes = Axes.Both,
+                Children = new Drawable[]
+                {
+                    number,
+                    new Container
+                    {
+                        Position = new Vector2(x - 15, 33),
+                        Size = new Vector2(30, 6),
+                        Masking = true,
+                        CornerRadius = 3,
+                        Child = new Box { RelativeSizeAxes = Axes.Both, Colour = colour },
+                    },
+                },
+            };
+        }
+
+        #endregion
+
+        #region reowoTuna
+
+        // Mekami and cyperdark's re;owoTuna skin (FlyingTuna's): near-black rounded panels with thick darker edges, small black tags in white
+        // capitals hanging off them (its SCORE / ACC / TOP), white and light blue (its FLYINGTUNA name tag), its key pills' red, green and
+        // orange, and its cursor's yellow.
+        private static readonly Color4 tuna_panel = Color4Extensions.FromHex("1C1C1C");
+        private static readonly Color4 tuna_edge = Color4Extensions.FromHex("0B0B0B");
+        private static readonly Color4 tuna_grey = Color4Extensions.FromHex("9A9A9A");
+        private static readonly Color4 tuna_blue = Color4Extensions.FromHex("8EC9FF");
+        private static readonly Color4 tuna_yellow = Color4Extensions.FromHex("F5F000");
+
+        /// <summary>Torus's line height, in ems (as baked: 100 at size 100).</summary>
+        private const float torus_line_height = 1f;
+
+        private static FontUsage torusFont(float size, FontWeight weight = FontWeight.Bold) => OsuFont.GetFont(Typeface.Torus, size, weight);
+
+        private static OsuSpriteText torus(float size, FontWeight weight = FontWeight.Bold) => new OsuSpriteText { Font = torusFont(size, weight) };
+
+        private void buildTuna()
+        {
+            const float lh = torus_line_height;
+
+            okColour = Color4Extensions.FromHex("5BE3A3");
+            mehColour = Color4Extensions.FromHex("EBAA5C");
+            missColour = Color4Extensions.FromHex("E8585D");
+            backgroundWidth = 334;
+            backgroundCoverHeight = 80;
+            starPadding = 6;
+
+            var box = new Container
+            {
+                Position = new Vector2(box_x, 0),
+                Size = new Vector2(box_width, box_height),
+                Masking = true,
+                CornerRadius = 14,
+                BorderThickness = 4,
+                BorderColour = tuna_edge,
+                EdgeEffect = new EdgeEffectParameters { Type = EdgeEffectType.Shadow, Colour = Color4.Black.Opacity(0.5f), Radius = 10 },
+                Children = new Drawable[]
+                {
+                    new Box { RelativeSizeAxes = Axes.Both, Colour = tuna_panel },
+                    new Container
+                    {
+                        Position = new Vector2(6, 6),
+                        Size = new Vector2(334, 80),
+                        Masking = true,
+                        CornerRadius = 9,
+                        Children = new Drawable[]
+                        {
+                            new Box { RelativeSizeAxes = Axes.Both, Colour = tuna_edge },
+                            background = new Container { RelativeSizeAxes = Axes.Both },
+                            new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientVertical(Color4.Black.Opacity(0.45f), Color4.Black.Opacity(0.8f)) },
+                        },
+                    },
+                    title = new Marquee(torusFont(16), lh, 316)
+                    {
+                        Position = new Vector2(14, lineTop(10, 16, 16, lh)),
+                    },
+                    difficulty = new Marquee(torusFont(12.5f, FontWeight.SemiBold), lh, 316)
+                    {
+                        Position = new Vector2(14, lineTop(30, 12.5f, 12.5f, lh)),
+                        Colour = tuna_blue,
+                    },
+                    starBox = new Container
+                    {
+                        Position = new Vector2(14, 55),
+                        Size = new Vector2(72, 22),
+                        Masking = true,
+                        CornerRadius = 7,
+                        Children = new Drawable[]
+                        {
+                            starBoxColour = new Box { RelativeSizeAxes = Axes.Both },
+                            starText = place(torus(13), 4.5f, 13, 13, lh),
+                            starIcon = new SpriteIcon { Icon = FontAwesome.Solid.Star, Size = new Vector2(11), Y = 5.5f },
+                        },
+                    },
+                    tunaStatistic(0, @"BPM", bpm = new OdometerText(torusFont(13, FontWeight.SemiBold), lh), tuna_yellow),
+                    tunaStatistic(1, @"CS", cs = torus(13, FontWeight.SemiBold), Color4.White),
+                    tunaStatistic(2, @"AR", ar = torus(13, FontWeight.SemiBold), Color4.White),
+                    tunaStatistic(3, @"OD", od = torus(13, FontWeight.SemiBold), Color4.White),
+                    tunaStatistic(4, @"HP", hp = torus(13, FontWeight.SemiBold), Color4.White),
+                    // The right side: the hit counts in dark slots, each over its key pill's colour; the pp, the full combo's in blue.
+                    tunaHit(352, oks = tunaCount(), okColour),
+                    tunaHit(424, mehs = tunaCount(), mehColour),
+                    tunaHit(496, misses = tunaCount(), missColour),
+                    ppText(392, 59, pp = new OdometerText(torusFont(16), lh) { Counts = true }, torusFont(16), lh),
+                    place(torus(16).With(t =>
+                    {
+                        t.Text = @"/";
+                        t.Origin = Anchor.TopCentre;
+                        t.X = 457;
+                        t.Colour = tuna_grey;
+                    }), 59, 16, 16, lh),
+                    ppText(522, 59, fullComboPp = new OdometerText(torusFont(16), lh) { Counts = true }, torusFont(16), lh).With(d => d.Colour = tuna_blue),
+                },
+            };
+
+            AddRangeInternal(new Drawable[]
+            {
+                modsTab = createModsTab(new Container
+                {
+                    Position = new Vector2(-6, 16),
+                    Size = new Vector2(105, 62),
+                    Masking = true,
+                    CornerRadius = 12,
+                    BorderThickness = 4,
+                    BorderColour = tuna_edge,
+                    Child = new Box { RelativeSizeAxes = Axes.Both, Colour = tuna_panel },
+                }, torusFont(15), torusFont(11, FontWeight.SemiBold), lh),
+                createGraph(new Vector2(107, box_height), Color4.White.Opacity(0.15f), tuna_yellow.Opacity(0.3f), tuna_yellow),
+                box,
+                // Its tags, hanging off the box's bottom edge.
+                tunaTag(@"PP", box_x + 392, box_height - 7),
+                tunaTag(@"IF FC", box_x + 522, box_height - 7),
+            });
+        }
+
+        private static Drawable tunaStatistic(int index, string name, Drawable value, Color4 colour)
+        {
+            value.Anchor = Anchor.TopCentre;
+            value.Origin = Anchor.TopCentre;
+            value.Y = value is OdometerText ? 67 : lineTop(67, 13, 13, torus_line_height);
+
+            return new Container
+            {
+                X = 98 + index * 46,
+                Width = 38,
+                Height = box_height,
+                Children = new[]
+                {
+                    torus(10).With(t =>
+                    {
+                        t.Text = name;
+                        t.Anchor = Anchor.TopCentre;
+                        t.Origin = Anchor.TopCentre;
+                        t.Y = lineTop(55, 10, 10, torus_line_height);
+                        t.Colour = tuna_grey;
+                    }),
+                    value.With(v => v.Colour = colour),
+                },
+            };
+        }
+
+        private static CountingSpriteText tunaCount() => new CountingSpriteText
+        {
+            Anchor = Anchor.TopCentre,
+            Origin = Anchor.TopCentre,
+            Font = torusFont(20),
+            Y = lineTop(9, 20, 20, torus_line_height),
+        };
+
+        private static Drawable tunaHit(float x, CountingSpriteText number, Color4 colour) => new Container
+        {
+            Position = new Vector2(x, 8),
+            Size = new Vector2(64, 40),
+            Children = new Drawable[]
+            {
+                new Container
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    Masking = true,
+                    CornerRadius = 9,
+                    Child = new Box { RelativeSizeAxes = Axes.Both, Colour = tuna_edge },
+                },
+                number,
+                new Container
+                {
+                    Anchor = Anchor.BottomCentre,
+                    Origin = Anchor.Centre,
+                    Size = new Vector2(40, 5),
+                    Masking = true,
+                    CornerRadius = 2.5f,
+                    Child = new Box { RelativeSizeAxes = Axes.Both, Colour = colour },
+                },
+            },
+        };
+
+        // A black tag in small white capitals (the skin's SCORE / ACC tags), centred on x.
+        private static Drawable tunaTag(string label, float x, float y) => new Container
+        {
+            Position = new Vector2(x, y),
+            Origin = Anchor.TopCentre,
+            AutoSizeAxes = Axes.X,
+            Height = 14,
+            Masking = true,
+            CornerRadius = 7,
+            Children = new Drawable[]
+            {
+                new Box { RelativeSizeAxes = Axes.Both, Colour = tuna_edge },
+                new OsuSpriteText
+                {
+                    Anchor = Anchor.CentreLeft,
+                    Origin = Anchor.CentreLeft,
+                    Margin = new MarginPadding { Horizontal = 8 },
+                    Text = label,
+                    Font = torusFont(9),
+                    Spacing = new Vector2(0.8f, 0),
+                },
+            },
+        };
+
+        #endregion
+
+        private Container createModsTab(string texture, FontUsage titleFont, FontUsage modsFont, float fontLineHeight) => createModsTab(new Sprite
+        {
+            Position = new Vector2(-10, 14),
+            Size = new Vector2(103 * 1.1f, 103 * 1.1f * 236 / 407),
+            Texture = textures.Get(texture),
+        }, titleFont, modsFont, fontLineHeight);
+
+        private Container createModsTab(Drawable tab, FontUsage titleFont, FontUsage modsFont, float fontLineHeight) => new Container
         {
             Size = new Vector2(103, 104),
             X = 20 + 103,
             Children = new Drawable[]
             {
-                new Sprite
-                {
-                    Position = new Vector2(-10, 14),
-                    Size = new Vector2(103 * 1.1f, 103 * 1.1f * 236 / 407),
-                    Texture = textures.Get(texture),
-                },
+                tab,
                 new Container
                 {
                     Position = new Vector2(21, 25),
@@ -397,13 +844,15 @@ namespace osu.Game.Screens.Play.HUD.Counters
         };
 
         // The difficulty graph: all of it faint, as far into the song as the play is brighter and outlined, with the play's marks on it.
-        private Container createGraph(Vector2 position) => new Container
+        private Container createGraph(Vector2 position) => createGraph(position, graphColour.Opacity(0.5f), graphColour.Opacity(0.5f), graphColour);
+
+        private Container createGraph(Vector2 position, Color4 fill, Color4 playedFill, Color4 playedLine) => new Container
         {
             Position = position,
             Size = new Vector2(graph_width, graph_height),
             Children = new Drawable[]
             {
-                darker = new StrainChart { RelativeSizeAxes = Axes.Both, FillColour = graphColour.Opacity(0.5f) },
+                darker = new StrainChart { RelativeSizeAxes = Axes.Both, FillColour = fill },
                 progress = new Container
                 {
                     RelativeSizeAxes = Axes.Y,
@@ -412,8 +861,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
                     Child = lighter = new StrainChart
                     {
                         Size = new Vector2(graph_width, graph_height),
-                        FillColour = graphColour.Opacity(0.5f),
-                        LineColour = graphColour,
+                        FillColour = playedFill,
+                        LineColour = playedLine,
                     },
                 },
                 judgements = new Container
@@ -615,9 +1064,9 @@ namespace osu.Game.Screens.Play.HUD.Counters
 
             stats.PerformancePoints.BindValueChanged(v => pp.RollTo(v.NewValue));
             stats.FullComboPerformancePoints.BindValueChanged(v => fullComboPp.RollTo(v.NewValue));
-            stats.Oks.BindValueChanged(v => onHit(v, oks, hundred, @"100"));
-            stats.Mehs.BindValueChanged(v => onHit(v, mehs, fifty, @"50"));
-            stats.Misses.BindValueChanged(v => onHit(v, misses, miss, @"x"));
+            stats.Oks.BindValueChanged(v => onHit(v, oks, okColour, @"100"));
+            stats.Mehs.BindValueChanged(v => onHit(v, mehs, mehColour, @"50"));
+            stats.Misses.BindValueChanged(v => onHit(v, misses, missColour, @"x"));
         }
 
         // The map and the play so far, into the layout just made.
@@ -654,10 +1103,10 @@ namespace osu.Game.Screens.Play.HUD.Counters
 
             if (texture != null)
             {
-                if (Skin.Value == BtmcSkin.FreedomDive)
+                if (backgroundCoverHeight > 0)
                 {
                     // object-fit: cover.
-                    float scale = Math.Max(backgroundWidth / texture.Width, 116f / texture.Height);
+                    float scale = Math.Max(backgroundWidth / texture.Width, backgroundCoverHeight / texture.Height);
                     background.Add(new Sprite
                     {
                         Texture = texture,
