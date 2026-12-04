@@ -328,6 +328,32 @@ namespace osu.Game.Configuration
             return true;
         }
 
+        /// <summary>Renames a config.</summary>
+        /// <returns>Why it couldn't be, or null.</returns>
+        public string? RenameConfig(string name, string newName)
+        {
+            name = configName(name);
+            newName = configName(newName);
+
+            if (!cfgStorage.Exists(name + EXTENSION))
+                return $@"There's no config ""{name}"".";
+
+            if (newName.Length == 0)
+                return @"That name can't be a file's name.";
+
+            if (newName == name)
+                return null;
+
+            // (Only its case changed: the same file on Windows.)
+            if (!newName.Equals(name, StringComparison.OrdinalIgnoreCase) && cfgStorage.Exists(newName + EXTENSION))
+                return $@"There's a config ""{newName}"" already.";
+
+            string text = ReadConfig(name) ?? string.Empty;
+            cfgStorage.Delete(name + EXTENSION);
+            SaveConfig(newName, text);
+            return null;
+        }
+
         public void OpenFolder() => cfgStorage.PresentExternally();
 
         /// <summary>
@@ -382,15 +408,21 @@ namespace osu.Game.Configuration
 
         #region Share codes
 
-        /// <summary>A config as one line of text (compressed): "RPR1-...".</summary>
-        public static string CreateShareCode(string configText)
+        private const string share_name_line = @"// name: ";
+
+        /// <summary>A config as one line of text (compressed): "RPR1-...", with its name (taken as it's pasted).</summary>
+        public static string CreateShareCode(string configText, string? name = null)
         {
             using (var output = new MemoryStream())
             {
                 using (var deflate = new DeflateStream(output, CompressionLevel.SmallestSize))
                 {
-                    // Comments are for reading the file: a code needn't carry them.
-                    string lines = string.Join('\n', configText.Split('\n').Select(l => stripComment(l).Trim()).Where(l => l.Length > 0));
+                    // Comments are for reading the file: a code needn't carry them (but for its name).
+                    string lines = configLines(configText);
+
+                    if (!string.IsNullOrWhiteSpace(name))
+                        lines = share_name_line + configName(name) + '\n' + lines;
+
                     byte[] bytes = Encoding.UTF8.GetBytes(lines);
                     deflate.Write(bytes, 0, bytes.Length);
                 }
@@ -438,7 +470,21 @@ namespace osu.Game.Configuration
             }
         }
 
-        /// <summary>Saves a share code's config to the "cfg" folder.</summary>
+        /// <summary>The name a share code's config was shared under, if it has one.</summary>
+        public static string? ShareCodeName(string configText)
+        {
+            string first = configText.Split('\n')[0].Trim();
+            return first.StartsWith(share_name_line, StringComparison.Ordinal) && configName(first[share_name_line.Length..]) is { Length: > 0 } name ? name : null;
+        }
+
+        /// <summary>Whether text is a share code (rather than a name).</summary>
+        public static bool IsShareCode(string? text) => text != null && text.Trim().StartsWith(SHARE_PREFIX, StringComparison.OrdinalIgnoreCase);
+
+        // A config's commands, as a code carries them: no comments or blank lines.
+        private static string configLines(string configText)
+            => string.Join('\n', configText.Split('\n').Select(l => stripComment(l).Trim()).Where(l => l.Length > 0));
+
+        /// <summary>Saves a share code's config to the "cfg" folder: under the name given, else the one it was shared under.</summary>
         /// <returns>Its name, or null if the code isn't one.</returns>
         public string? ImportShareCode(string code, string? name = null)
         {
@@ -447,8 +493,17 @@ namespace osu.Game.Configuration
             if (text == null)
                 return null;
 
-            name = uniqueConfigName(configName(string.IsNullOrWhiteSpace(name) ? @"shared" : name));
-            return SaveConfig(name, $@"// imported from a share code{Environment.NewLine}{text}{Environment.NewLine}");
+            if (string.IsNullOrWhiteSpace(name) || IsShareCode(name) || configName(name).Length == 0)
+                name = ShareCodeName(text) ?? @"shared";
+
+            name = configName(name);
+
+            // The same config pasted again: the one already saved.
+            if (ReadConfig(name) is string existing && configLines(existing) == configLines(text))
+                return name;
+
+            name = uniqueConfigName(name);
+            return SaveConfig(name, $@"// {name}, imported from a share code{Environment.NewLine}{configLines(text)}{Environment.NewLine}");
         }
 
         #endregion
@@ -848,7 +903,7 @@ namespace osu.Game.Configuration
                     return;
                 }
 
-                string code = CreateShareCode(text);
+                string code = CreateShareCode(text, args.Length == 0 || args[0].Equals(@"all", StringComparison.OrdinalIgnoreCase) ? null : args[0]);
                 Clipboard?.SetText(code);
                 Print(code);
                 Print($@"Copied ({code.Length} characters). Someone runs ""import <code>"" to get it.", ConsoleLineType.Success);
@@ -866,6 +921,20 @@ namespace osu.Game.Configuration
                     Print($@"Saved as {name}{EXTENSION}: ""exec {name}"" to load it.", ConsoleLineType.Success);
                 else
                     Error(@"That isn't a share code (they start RPR1-).");
+            });
+
+            command(@"rename", @"rename <config> <new name>", @"Renames a config.", args =>
+            {
+                if (args.Length < 2)
+                {
+                    Error(@"rename what to what? (rename <config> <new name>)");
+                    return;
+                }
+
+                if (RenameConfig(args[0], args[1]) is string error)
+                    Error(error);
+                else
+                    Print($@"Renamed {configName(args[0])} to {configName(args[1])}.", ConsoleLineType.Success);
             });
 
             command(@"echo", @"echo <text>", @"Prints the text.", args => Print(string.Join(' ', args)));
@@ -924,7 +993,7 @@ namespace osu.Game.Configuration
                 switch (first)
                 {
                     case @"exec":
-                    case @"share" when index == 1:
+                    case @"share" or @"rename" when index == 1:
                         options = configs;
                         break;
 

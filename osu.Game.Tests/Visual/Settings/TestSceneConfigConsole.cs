@@ -215,6 +215,41 @@ namespace osu.Game.Tests.Visual.Settings
         }
 
         [Test]
+        public void TestShareCodesKeepTheirName()
+        {
+            string code = string.Empty;
+
+            run("dim 0.4; writecfg tourney_stream");
+            AddStep("share it", () =>
+            {
+                console.Execute("share tourney_stream");
+                code = console.Log.Last(l => l.Text.StartsWith(ConfigConsole.SHARE_PREFIX, StringComparison.Ordinal)).Text;
+            });
+
+            AddStep("only someone else has it", () => console.DeleteConfig("tourney_stream"));
+            AddStep("they import it, no name given", () => console.Execute($"import {code}"));
+            AddAssert("saved under its own name", () => console.Configs, () => Does.Contain("tourney_stream"));
+
+            AddStep("pasted again", () => console.Execute($"import {code}"));
+            AddAssert("not saved twice", () => console.Configs.Count(c => c.StartsWith("tourney_stream", StringComparison.Ordinal)), () => Is.EqualTo(1));
+
+            AddStep("a code pasted as the name", () => console.ImportShareCode(code, code));
+            AddAssert("still its own name", () => console.Configs.Any(c => c.StartsWith(ConfigConsole.SHARE_PREFIX, StringComparison.OrdinalIgnoreCase)), () => Is.False);
+        }
+
+        [Test]
+        public void TestRename()
+        {
+            run("dim 0.35; writecfg old_one");
+            run("rename old_one new_one");
+            AddAssert("renamed", () => console.Configs.Contains("new_one") && !console.Configs.Contains("old_one"));
+            AddAssert("kept what's in it", () => console.ReadConfig("new_one"), () => Does.Contain("dim_level 0.35"));
+
+            run("writecfg other; rename other new_one");
+            AddAssert("not over another", () => console.Log.Last(l => l.Type == ConsoleLineType.Error).Text.Contains("already", StringComparison.Ordinal));
+        }
+
+        [Test]
         public void TestExecLoops()
         {
             AddStep("a config that execs itself", () => console.SaveConfig("loop", "dim 0.3\nexec loop\n"));
