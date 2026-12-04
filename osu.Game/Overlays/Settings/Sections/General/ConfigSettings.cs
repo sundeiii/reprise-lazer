@@ -176,6 +176,10 @@ namespace osu.Game.Overlays.Settings.Sections.General
 
         private void run(string command) => console.Execute(command, false);
 
-        private void notify(string text) => notifications?.Post(new SimpleNotification { Text = text });
+        // (A word too long for the notification's width, as a long name, shortened: it doesn't wrap, it ran over the edge.)
+        private void notify(string text) => notifications?.Post(new SimpleNotification
+        {
+            Text = string.Join(' ', text.Split(' ').Select(w => w.Length > 28 ? w[..26] + @"..." : w)),
+        });
     }
 }

@@ -1120,7 +1120,13 @@ namespace osu.Game.Configuration
                 name = name[..^EXTENSION.Length];
 
             var invalid = Path.GetInvalidFileNameChars();
-            return new string(name.Where(c => !invalid.Contains(c)).ToArray()).Trim().TrimEnd('.');
+            name = new string(name.Where(c => !invalid.Contains(c)).ToArray()).Trim();
+
+            // A name, not a paragraph (or a pasted share code).
+            if (name.Length > 48)
+                name = name[..48].Trim();
+
+            return name.TrimEnd('.');
         }
 
         private string uniqueConfigName(string name)
