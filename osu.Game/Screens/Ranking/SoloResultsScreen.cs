@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using osu.Game.Rulesets;
 using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -109,6 +110,44 @@ namespace osu.Game.Screens.Ranking
                 return null;
 
             var ruleset = Score.Ruleset;
+
+            // A Relax or Autopilot play with osu!'s scores on: its place among those (and ours), from the mode's board, which has them mixed in.
+            var modeRuleset = ruleset.ForMods(Score.Mods);
+
+            if (!modeRuleset.Equals(ruleset))
+            {
+                var modeRequest = new GetScoresRequest(Score.BeatmapInfo, modeRuleset, BeatmapLeaderboardScope.Global);
+
+                try
+                {
+                    await api.PerformAsync(modeRequest).ConfigureAwait(false);
+                }
+                catch
+                {
+                }
+
+                if (modeRequest.Response is { } modeBoard && modeBoard.Scores.Any(s => s.IsBancho))
+                {
+                    if (modeBoard.UserScore?.Score is { } best && best.UserID == Score.UserID
+                                                                && (best.MatchesOnlineID(Score) || best.TotalScore == Score.TotalScore && best.MaxCombo == Score.MaxCombo))
+                        return modeBoard.UserScore.Position;
+
+                    // Not in yet (or not the player's best): where it would place on osu!'s board.
+                    var banchoPlace = new GetBanchoPlaceRequest(beatmapId, modeRuleset.ShortName, Score.TotalScore, Score.LegacyTotalScore, Score.Mods.Select(m => m.Acronym));
+
+                    try
+                    {
+                        await api.PerformAsync(banchoPlace).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                    }
+
+                    if (banchoPlace.Response is { Enabled: true, Place: int onOsu })
+                        return onOsu;
+                }
+            }
+
             var request = new GetScoresRequest(Score.BeatmapInfo, ruleset, BeatmapLeaderboardScope.Global);
 
             try
@@ -260,7 +299,8 @@ namespace osu.Game.Screens.Ranking
             // note that this is valid to do precisely because we ensured `Score` was in `sortedScores` earlier.
             // Reprise: the play's place is always its global one: on a Local, Friends or Country board (or one filtered by mods) the place in
             // that board isn't the play's rank, so it's asked of the global board instead.
-            if (criteria.Scope != BeatmapLeaderboardScope.Global || criteria.ExactMods != null)
+            // A Relax or Autopilot play too: the board here isn't the one its place is on.
+            if (criteria.Scope != BeatmapLeaderboardScope.Global || criteria.ExactMods != null || !Score.Ruleset.ForMods(Score.Mods).Equals(Score.Ruleset))
                 Score.Position = await fetchGlobalRank().ConfigureAwait(false);
 
             ScorePanelList.GetPanelForScore(Score).ScorePosition.Value = Score.Position;

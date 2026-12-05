@@ -651,6 +651,28 @@ namespace osu.Game.Screens.Ranking
                 if (stableScoresRequest == scoresRequest)
                     stableUserBest.Value = scores.UserScore?.Position;
             });
+
+            // With osu!'s scores on, a Relax or Autopilot play's place is among osu!'s (and ours), as song select shows it: the mode's board
+            // has those mixed in (the normal one has none of the player's Relax plays). With them off, the normal board's.
+            var modeRuleset = score.Ruleset.ForMods(score.Mods);
+
+            if (!modeRuleset.Equals(score.Ruleset))
+            {
+                var modeRequest = stableScoresRequest = new GetScoresRequest(score.BeatmapInfo, modeRuleset);
+                modeRequest.Success += scores => Schedule(() =>
+                {
+                    if (stableScoresRequest != modeRequest)
+                        return;
+
+                    if (scores.Scores.Any(s => s.IsBancho))
+                        stableUserBest.Value = scores.UserScore?.Position;
+                    else
+                        api.Queue(stableScoresRequest = scoresRequest);
+                });
+                api.Queue(modeRequest);
+                return;
+            }
+
             api.Queue(scoresRequest);
         }
 
