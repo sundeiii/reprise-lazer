@@ -28,7 +28,10 @@ namespace osu.Game.Overlays.PreviewPoint
             Header.Description = "where song select starts playing it";
         }
 
-        /// <summary>Opens it for the map that's playing (made afresh each time: see <see cref="WizardOverlay"/>).</summary>
+        // Always for the song playing now, not the one it was last opened (and closed with Back) for.
+        protected override bool StartAfreshEachTime => true;
+
+        /// <summary>Opens it for the map that's playing (made afresh each time: see <see cref="StartAfreshEachTime"/>).</summary>
         public void ShowForPlaying()
         {
             if (State.Value == Visibility.Visible)

@@ -174,12 +174,22 @@ namespace osu.Game.Overlays
 
             content.ScaleTo(0.99f, 400, Easing.OutQuint);
 
+            // Reprise: an overlay made for one thing at a time (see StartAfreshEachTime) drops its steps however it's closed.
+            if (StartAfreshEachTime)
+                CurrentStepIndex = null;
+
             if (CurrentStepIndex == null)
             {
                 stack?.FadeOut(100)
                      .Expire();
             }
         }
+
+        /// <summary>
+        /// Reprise: whether it starts again from its first step each time it's shown, even when it was closed part way (with Back),
+        /// rather than picking up where it was left.
+        /// </summary>
+        protected virtual bool StartAfreshEachTime => false;
 
         protected void AddStep<T>()
             where T : WizardScreen
