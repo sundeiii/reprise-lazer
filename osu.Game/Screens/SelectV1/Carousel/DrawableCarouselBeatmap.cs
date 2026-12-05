@@ -99,6 +99,12 @@ namespace osu.Game.Screens.SelectV1.Carousel
         [Resolved]
         private Beatmaps.SongSwap.SongSwapManager? songSwaps { get; set; }
 
+        [Resolved]
+        private LocalPreviewPoints? previewPoints { get; set; }
+
+        [Resolved]
+        private IBindable<WorkingBeatmap> playing { get; set; } = null!;
+
         private IBindable<StarDifficulty> starDifficultyBindable = null!;
         private CancellationTokenSource? starDifficultyCancellationSource;
 
@@ -320,6 +326,9 @@ namespace osu.Game.Screens.SelectV1.Carousel
                     if (beatmapInfo.BeatmapSet != null && songSwaps?.IsSwapped(beatmapInfo.BeatmapSet) == true)
                         items.Add(new OsuMenuItem("Restore original song", MenuItemType.Standard, () => songSwap.Restore(beatmapInfo)));
                 }
+
+                // Reprise: its preview started where it's playing (this computer only).
+                items.AddRange(PreviewPointMenuItems.Create(beatmapInfo, playing.Value, previewPoints));
 
                 if (hideRequested != null)
                     items.Add(new OsuMenuItem(WebCommonStrings.ButtonsHide.ToSentence(), MenuItemType.Destructive, () => hideRequested(beatmapInfo)));

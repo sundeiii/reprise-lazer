@@ -124,7 +124,8 @@ namespace osu.Game.Beatmaps
         public void PrepareTrackForPreview(bool looping, double? offsetFromPreviewPoint = null)
         {
             Track.Looping = looping;
-            Track.RestartPoint = Metadata.PreviewTime;
+            // Reprise: where the player chose to hear it from, if they did (on this computer only).
+            Track.RestartPoint = LocalPreviewPoints.Current?.Get(BeatmapSetInfo) ?? Metadata.PreviewTime;
 
             if (!Track.IsLoaded)
             {

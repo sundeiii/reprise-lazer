@@ -416,6 +416,8 @@ namespace osu.Game
             dependencies.Cache(BeatmapManager = new BeatmapManager(Storage, realm, API, Audio, Resources, Host, defaultBeatmap, difficultyCache, performOnlineLookups: true));
             // Reprise: maps played to other songs (their song swapped, the original kept).
             dependencies.Cache(new Beatmaps.SongSwap.SongSwapManager(BeatmapManager, Storage));
+            // Reprise: song previews started where the player chose (this computer only).
+            dependencies.Cache(LocalPreviewPoints.Current = new LocalPreviewPoints(Storage));
             dependencies.CacheAs<IWorkingBeatmapCache>(BeatmapManager);
 
             dependencies.Cache(BeatmapDownloader = new BeatmapModelDownloader(BeatmapManager, API));

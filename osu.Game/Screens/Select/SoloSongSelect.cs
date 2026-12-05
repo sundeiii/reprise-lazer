@@ -44,6 +44,9 @@ namespace osu.Game.Screens.Select
         private Beatmaps.SongSwap.SongSwapManager? songSwaps { get; set; }
 
         [Resolved]
+        private LocalPreviewPoints? previewPoints { get; set; }
+
+        [Resolved]
         private BeatmapManager beatmaps { get; set; } = null!;
 
         [Resolved]
@@ -101,6 +104,10 @@ namespace osu.Game.Screens.Select
                 if (beatmap.BeatmapSet != null && songSwaps?.IsSwapped(beatmap.BeatmapSet) == true)
                     yield return new OsuMenuItem("Restore original song", MenuItemType.Standard, () => songSwap.Restore(beatmap)) { Icon = FontAwesome.Solid.Undo };
             }
+
+            // Reprise: its preview started where it's playing (this computer only).
+            foreach (var i in PreviewPointMenuItems.Create(beatmap, Beatmap.Value, previewPoints))
+                yield return i;
 
             if (beatmap.LastPlayed == null)
                 yield return new OsuMenuItem(SongSelectStrings.MarkAsPlayed, MenuItemType.Standard, () => beatmaps.MarkPlayed(beatmap)) { Icon = FontAwesome.Solid.TimesCircle };

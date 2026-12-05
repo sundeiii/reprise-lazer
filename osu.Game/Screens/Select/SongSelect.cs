@@ -1526,6 +1526,10 @@ namespace osu.Game.Screens.Select
             if (action(CommonStrings.CopyLink) is Action copyLink)
                 buttons.Add(new LegacyButtonDialog.DialogButton("Copy link", new Color4(66, 135, 245, 255), copyLink));
 
+            // Reprise: its preview started where it's playing (this computer only).
+            foreach (var item in actions.Where(a => a.Text.Value.ToString().Contains(@"preview point", StringComparison.Ordinal)))
+                buttons.Add(new LegacyButtonDialog.DialogButton(item.Text.Value.ToString(), new Color4(208, 125, 216, 255), item.Action.Value));
+
             buttons.Add(new LegacyButtonDialog.DialogButton("Cancel", new Color4(128, 128, 128, 255), null));
 
             stableModeMenuContainer.Add(stableOptions = new LegacyButtonDialog($"This beatmap: {beatmap.GetDisplayTitle()}", buttons)
