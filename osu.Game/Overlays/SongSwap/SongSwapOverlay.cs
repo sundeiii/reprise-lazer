@@ -115,7 +115,7 @@ namespace osu.Game.Overlays.SongSwap
                         {
                             progress.Text = $"Taking the vocals out of {song.Metadata.Title} ({p:0%})...";
                             progress.Progress = (float)(p * 0.9);
-                        }));
+                        }), config.Get<bool>(OsuSetting.SongSwapBeats));
 
                     Schedule(() =>
                     {

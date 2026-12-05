@@ -19,7 +19,9 @@ namespace osu.Game.Beatmaps.SongSwap
     /// <param name="From">The map's time (ms) the rendering starts at (else 0).</param>
     /// <param name="To">The map's time (ms) the rendering ends at (else where the song's faded out).</param>
     /// <param name="Ticks">The map's notes (ms), ticked over the song (for hearing a preview's sync).</param>
-    public record SongSwapRenderOptions(bool KeepPitch = true, double? FirstNote = null, double? From = null, double? To = null, IReadOnlyList<double>? Ticks = null);
+    /// <param name="SwapBeats">Reprise: beats 2 and 4 of the map's bars swapped (see <see cref="SongSwapBeats"/>), else none.</param>
+    public record SongSwapRenderOptions(bool KeepPitch = true, double? FirstNote = null, double? From = null, double? To = null, IReadOnlyList<double>? Ticks = null,
+                                        SongSwapBeats? SwapBeats = null);
 
     /// <summary>Offline rendering of a timing plan. No beatmap files or timing points are changed.</summary>
     internal static class SongSwapAudio
@@ -151,6 +153,9 @@ namespace osu.Game.Beatmaps.SongSwap
 
                     rendered = true;
                 }
+
+                // Reprise: beats 2 and 4 traded places, on the map's bars (before the fades and ticks, which stay where they are).
+                options.SwapBeats?.Apply(output, channels, rate, baseFrame);
 
                 // Faded in (when the song's cut into) by the first note, and out after the map's end, both on a smooth S-curve.
                 double fadeIn = Math.Clamp(options.FirstNote ?? SongSwapping.FADE_IN, 100, SongSwapping.FADE_IN);

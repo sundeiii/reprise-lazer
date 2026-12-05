@@ -47,6 +47,9 @@ namespace osu.Game.Screens.Select
         private LocalPreviewPoints? previewPoints { get; set; }
 
         [Resolved]
+        private Overlays.PreviewPoint.PreviewPointOverlay? previewPointOverlay { get; set; }
+
+        [Resolved]
         private BeatmapManager beatmaps { get; set; } = null!;
 
         [Resolved]
@@ -106,7 +109,7 @@ namespace osu.Game.Screens.Select
             }
 
             // Reprise: its preview started where it's playing (this computer only).
-            foreach (var i in PreviewPointMenuItems.Create(beatmap, Beatmap.Value, previewPoints))
+            foreach (var i in PreviewPointMenuItems.Create(beatmap, Beatmap.Value, previewPoints, previewPointOverlay))
                 yield return i;
 
             if (beatmap.LastPlayed == null)

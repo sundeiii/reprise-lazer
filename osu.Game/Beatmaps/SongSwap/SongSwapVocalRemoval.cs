@@ -44,6 +44,10 @@ namespace osu.Game.Beatmaps.SongSwap
         private readonly object sessionLock = new object();
         private InferenceSession? session;
 
+        // How many are using the session: it's let go (with the memory the model works in, hundreds of MB) when none are, rather than held
+        // until the game closes.
+        private int sessionUsers;
+
         public SongSwapVocalRemoval(Storage storage)
         {
             this.storage = storage;
@@ -80,6 +84,36 @@ namespace osu.Game.Beatmaps.SongSwap
             using var memory = new MemoryStream();
             stream.CopyTo(memory);
             return memory.ToArray();
+        }
+
+        private InferenceSession acquireSession()
+        {
+            lock (sessionLock)
+            {
+                sessionUsers++;
+
+                try
+                {
+                    return getSession();
+                }
+                catch
+                {
+                    sessionUsers--;
+                    throw;
+                }
+            }
+        }
+
+        private void releaseSession()
+        {
+            lock (sessionLock)
+            {
+                if (--sessionUsers > 0)
+                    return;
+
+                session?.Dispose();
+                session = null;
+            }
         }
 
         private InferenceSession getSession()
@@ -170,7 +204,20 @@ namespace osu.Game.Beatmaps.SongSwap
         // spectrogram turned back into sound.
         private (float[] left, float[] right) separate(float[] left, float[] right, Action<double>? progress, CancellationToken cancellation)
         {
-            var model = getSession();
+            var model = acquireSession();
+
+            try
+            {
+                return separate(model, left, right, progress, cancellation);
+            }
+            finally
+            {
+                releaseSession();
+            }
+        }
+
+        private (float[] left, float[] right) separate(InferenceSession model, float[] left, float[] right, Action<double>? progress, CancellationToken cancellation)
+        {
             string input = model.InputMetadata.Keys.First();
 
             int n = left.Length;

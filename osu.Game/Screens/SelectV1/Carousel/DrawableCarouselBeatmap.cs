@@ -103,6 +103,9 @@ namespace osu.Game.Screens.SelectV1.Carousel
         private LocalPreviewPoints? previewPoints { get; set; }
 
         [Resolved]
+        private Overlays.PreviewPoint.PreviewPointOverlay? previewPointOverlay { get; set; }
+
+        [Resolved]
         private IBindable<WorkingBeatmap> playing { get; set; } = null!;
 
         private IBindable<StarDifficulty> starDifficultyBindable = null!;
@@ -328,7 +331,7 @@ namespace osu.Game.Screens.SelectV1.Carousel
                 }
 
                 // Reprise: its preview started where it's playing (this computer only).
-                items.AddRange(PreviewPointMenuItems.Create(beatmapInfo, playing.Value, previewPoints));
+                items.AddRange(PreviewPointMenuItems.Create(beatmapInfo, playing.Value, previewPoints, previewPointOverlay));
 
                 if (hideRequested != null)
                     items.Add(new OsuMenuItem(WebCommonStrings.ButtonsHide.ToSentence(), MenuItemType.Destructive, () => hideRequested(beatmapInfo)));

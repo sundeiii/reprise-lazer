@@ -72,6 +72,7 @@ namespace osu.Game.Overlays.SongSwap
         private Bindable<bool> loop = null!;
         private Bindable<bool> keepPitch = null!;
         private Bindable<bool> instrumental = null!;
+        private Bindable<bool> swapBeats = null!;
 
         private RoundedButton previewButton = null!;
         private ITrackStore? previewStore;
@@ -137,6 +138,7 @@ namespace osu.Game.Overlays.SongSwap
             loop = config.GetBindable<bool>(OsuSetting.SongSwapLoop);
             keepPitch = config.GetBindable<bool>(OsuSetting.SongSwapKeepPitch);
             instrumental = config.GetBindable<bool>(OsuSetting.SongSwapInstrumental);
+            swapBeats = config.GetBindable<bool>(OsuSetting.SongSwapBeats);
 
             Content.Children = new Drawable[]
             {
@@ -211,6 +213,12 @@ namespace osu.Game.Overlays.SongSwap
                     Caption = "Instrumental (take the vocals out)",
                     HintText = "The song's vocals are taken out by an AI model (UVR's MDX-Net, on your computer). It runs on your CPU: the first time takes about as long as the song itself (and fetches the 67 MB model once); after that the instrumental is kept.",
                     Current = instrumental,
+                },
+                new FormCheckBox
+                {
+                    Caption = "Swap beats 2 and 4",
+                    HintText = "Every bar's second and fourth beats trade places, cut on the map's own beats. Works on the map's own song too (it's first in the list with this on).",
+                    Current = swapBeats,
                 },
                 search = new BasicSearchTextBox
                 {
@@ -306,16 +314,9 @@ namespace osu.Game.Overlays.SongSwap
                 updateSelectionText();
             });
 
-            // The map's own song is offered (or not) with it.
-            instrumental.BindValueChanged(_ =>
-            {
-                StopPreview();
-
-                if (picked.Value?.Own == true)
-                    picked.Value = null;
-
-                Refresh();
-            });
+            // The map's own song is offered (or not) with them.
+            instrumental.BindValueChanged(_ => ownSongOptionChanged());
+            swapBeats.BindValueChanged(_ => ownSongOptionChanged());
 
             // Short songs are offered (to loop) or not.
             loop.BindValueChanged(_ =>
@@ -325,12 +326,30 @@ namespace osu.Game.Overlays.SongSwap
             });
         }
 
+        private void ownSongOptionChanged()
+        {
+            StopPreview();
+
+            if (picked.Value?.Own == true)
+                picked.Value = null;
+
+            Refresh();
+        }
+
+        // What's done to the map's own song (its vocals out, its beats swapped).
+        private string ownSongChange => string.Join(" with ", new[]
+        {
+            instrumental.Value ? "Its instrumental" : null,
+            swapBeats.Value ? (instrumental.Value ? "beats 2 and 4 swapped" : "Beats 2 and 4 swapped") : null,
+        }.Where(t => t != null));
+
         private void updateSelectionText(string? status = null)
         {
-            string pitch = (keepPitch.Value ? "pitch kept" : "pitch follows its speed") + (instrumental.Value ? ", vocals out" : string.Empty);
+            string pitch = (keepPitch.Value ? "pitch kept" : "pitch follows its speed") + (instrumental.Value ? ", vocals out" : string.Empty)
+                           + (swapBeats.Value ? ", beats 2 and 4 swapped" : string.Empty);
 
             selectionText.Text = picked.Value is Candidate { Own: true } own
-                ? $"{own.Title}\n" + (status ?? "Its instrumental in its place: the same song, on the map exactly as before.")
+                ? $"{own.Title}\n" + (status ?? $"{ownSongChange} in its place: the same song, on the map exactly as before.")
                 : picked.Value is Candidate candidate
                 ? $"{candidate.Title}  ·  {candidate.Speed}{(keepPitch.Value ? string.Empty : $" ({candidate.Pitch})")}\n"
                   + (status ?? $"Its best part lands on the map's, every beat on the map's beats, {pitch}{(candidate.Loops ? ", looped to the end" : string.Empty)}.")
@@ -356,6 +375,7 @@ namespace osu.Game.Overlays.SongSwap
             bool loops = loop.Value;
             bool pitch = keepPitch.Value;
             bool vocalsOut = instrumental.Value;
+            bool beats = swapBeats.Value;
 
             previewButton.Text = "Stop";
             updateSelectionText("Making a preview of the map's best part...");
@@ -364,7 +384,7 @@ namespace osu.Game.Overlays.SongSwap
             {
                 if (token == previewToken)
                     updateSelectionText($"Taking the vocals out of the song ({p:0%}; the first time only)...");
-            }))).ContinueWith(t => Schedule(() =>
+            }), beats)).ContinueWith(t => Schedule(() =>
             {
                 if (token != previewToken)
                     return;
@@ -392,7 +412,7 @@ namespace osu.Game.Overlays.SongSwap
 
             string feel = Math.Abs(preview.Shift) >= 1 ? $", {Math.Abs(preview.Shift):0}ms {(preview.Shift > 0 ? "later" : "earlier")} to feel like the map's own song" : string.Empty;
             if (picked.Value?.Own == true)
-                updateSelectionText("Previewing its instrumental at the map's best part. Ticks are the map's notes.");
+                updateSelectionText($"Previewing: {ownSongChange.ToLowerInvariant()}, at the map's best part. Ticks are the map's notes.");
             else
                 updateSelectionText($"Previewing: {by}{(preview.Loops > 0 ? $", looped {preview.Loops}x" : string.Empty)}{feel}. Ticks are the map's notes.");
 
@@ -491,8 +511,8 @@ namespace osu.Game.Overlays.SongSwap
 
             candidates = ReadCandidates(realm, map, loop.Value);
 
-            // Reprise: the map's own song first, to play it to its instrumental.
-            if (instrumental.Value && !string.IsNullOrEmpty(map.Metadata.AudioFile))
+            // Reprise: the map's own song first, to play it to its instrumental (or with its beats swapped).
+            if ((instrumental.Value || swapBeats.Value) && !string.IsNullOrEmpty(map.Metadata.AudioFile))
                 candidates = candidates.Prepend(new Candidate(map.Detach(), 1, 1, Own: true)).ToList();
 
             filter();
