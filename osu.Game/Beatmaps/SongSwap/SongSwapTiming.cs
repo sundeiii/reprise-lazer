@@ -143,8 +143,8 @@ namespace osu.Game.Beatmaps.SongSwap
             if (!double.IsFinite(songLength) || songLength <= 0)
                 throw new ArgumentOutOfRangeException(nameof(songLength));
 
-            var target = new BeatTimeline(map.ControlPointInfo.TimingPoints);
-            var source = new BeatTimeline(song.ControlPointInfo.TimingPoints);
+            var target = new BeatTimeline(SteadyTimingPoints(map.ControlPointInfo.TimingPoints));
+            var source = new BeatTimeline(SteadyTimingPoints(song.ControlPointInfo.TimingPoints));
             var fit = SongSwapping.Fit(60000 / MainBeatLength(map), 60000 / MainBeatLength(song))
                       ?? throw new InvalidOperationException("The song has unsupported timing data.");
             double factor = fit.Factor;
@@ -331,6 +331,62 @@ namespace osu.Game.Beatmaps.SongSwap
                         boundaries.Add(time);
                 }
             }
+        }
+
+        /// <summary>How close (ms) to the beat grid it left a run of short timing sections must come back for the run to be only notation.</summary>
+        private const double notation_return = 3;
+
+        /// <summary>The longest a timing section in such a run is (its own beats).</summary>
+        private const double notation_section_beats = 4;
+
+        /// <summary>The longest such a run is (beats of the tempo it left).</summary>
+        private const double notation_run_beats = 64;
+
+        /// <summary>
+        /// A map's timing points without the runs that only notate a rhythm: short sections of other BPMs (a mapper's way of placing
+        /// syncopated or tuplet notes: Amateurre's Ano Band alternates 180, 202, 204, 175 and 210 BPM for a few beats each through its
+        /// break) that come back to the BPM they left exactly on its beat grid, 32 beats later there, which the music never left. Followed
+        /// as tempo changes, a song swapped in sped up and slowed down every half second through them (0.43x to 0.76x), warbling.
+        /// A real slower or faster part is one long section (or doesn't come back on the grid), and is kept.
+        /// </summary>
+        public static IReadOnlyList<TimingControlPoint> SteadyTimingPoints(IReadOnlyList<TimingControlPoint> points)
+        {
+            var steady = new List<TimingControlPoint>();
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                steady.Add(points[i]);
+
+                var grid = points[i];
+                if (!(grid.BeatLength > 0))
+                    continue;
+
+                // The first later point back at this BPM, on this grid, after only short sections.
+                for (int k = i + 1; k < points.Count; k++)
+                {
+                    var previous = points[k - 1];
+                    if (k > i + 1 && (previous.BeatLength <= 0 || (points[k].Time - previous.Time) / previous.BeatLength > notation_section_beats + 1e-6))
+                        break;
+
+                    if (k > i + 1 && (points[k].Time - points[i + 1].Time) / grid.BeatLength > notation_run_beats + 1e-6)
+                        break;
+
+                    double beats = (points[k].Time - grid.Time) / grid.BeatLength;
+
+                    bool sameBpm = Math.Abs(points[k].BeatLength - grid.BeatLength) < 0.01;
+                    bool onGrid = Math.Abs(beats - Math.Round(beats)) * grid.BeatLength <= notation_return;
+                    bool otherBpmBetween = points.Skip(i + 1).Take(k - i - 1).Any(p => Math.Abs(p.BeatLength - grid.BeatLength) >= 0.01);
+
+                    if (sameBpm && onGrid && otherBpmBetween && points[k].TimeSignature.Equals(grid.TimeSignature))
+                    {
+                        // The run's left out; the point it comes back on carries on the same grid.
+                        i = k - 1;
+                        break;
+                    }
+                }
+            }
+
+            return steady;
         }
 
         /// <summary>

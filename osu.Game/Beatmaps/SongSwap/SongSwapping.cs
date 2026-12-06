@@ -15,21 +15,30 @@ namespace osu.Game.Beatmaps.SongSwap
     {
         /// <summary>
         /// Matches the nearest musical pulse (quarter, half, same, double or quadruple BPM), with the least
-        /// proportional speed change. The factor changes the pulse interpretation, not the playback speed.
+        /// proportional speed change (the song's own pulse on a close call, see <see cref="PULSE_MARGIN"/>). The factor changes the pulse interpretation, not the playback speed.
         /// </summary>
         public static (double Factor, double Stretch)? Fit(double mapBpm, double songBpm)
         {
             if (!double.IsFinite(mapBpm) || !double.IsFinite(songBpm) || mapBpm <= 0 || songBpm <= 0)
                 return null;
 
-            var best = new[] { 1, 0.5, 2, 0.25, 4 }
+            var fits = new[] { 1, 0.5, 2, 0.25, 4 }
                        .Select(f => (Factor: f, Stretch: mapBpm / songBpm / f))
                        .OrderBy(f => Math.Abs(Math.Log(f.Stretch)))
-                       .First();
+                       .ToList();
+
+            // Reprise: the song's own pulse unless half or double time is clearly the closer. A close call (a 270 BPM bootleg on its song's
+            // 190 BPM map: 0.70x as itself, or 1.41x in half time) is most likely the same music at another speed, and taking it in half
+            // time played its melody twice as fast as the map's (and looped it, being so much shorter then).
+            var same = fits.Single(f => f.Factor == 1);
+            var best = Math.Abs(Math.Log(same.Stretch)) - Math.Abs(Math.Log(fits[0].Stretch)) < PULSE_MARGIN ? same : fits[0];
 
             // BASS FX supports tempo changes from -95% to +5000%.
             return best.Stretch >= 0.05 && best.Stretch <= 51 ? best : null;
         }
+
+        /// <summary>How much closer (in log speed: 0.1 is about 10%) half or double time must be than the song's own pulse to be taken instead.</summary>
+        public const double PULSE_MARGIN = 0.1;
 
         /// <summary>The first object that isn't a spinner, or the first object if the map only contains spinners.</summary>
         public static double FirstObjectTime(IBeatmap beatmap) =>

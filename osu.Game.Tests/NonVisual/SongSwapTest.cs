@@ -26,6 +26,9 @@ namespace osu.Game.Tests.NonVisual
         [TestCase(180, 45, 4, 1)]
         [TestCase(180, 720, 0.25, 1)]
         [TestCase(180, 130, 1, 1.3846153846)]
+        [TestCase(190, 270, 1, 0.7037037037)] // half time is a hair closer (1.41x), but it's the same song sped up: its own pulse
+        [TestCase(200, 140, 1, 1.4285714286)]
+        [TestCase(180, 115, 2, 0.7826086957)] // half time clearly closer
         public void TestFits(double map, double song, double factor, double stretch)
         {
             var fit = SongSwapping.Fit(map, song);
@@ -39,6 +42,38 @@ namespace osu.Game.Tests.NonVisual
         [TestCase(double.PositiveInfinity, 180)]
         [TestCase(180, 0)]
         public void TestDoesntFit(double map, double song) => Assert.That(SongSwapping.Fit(map, song), Is.Null);
+
+        [Test]
+        public void TestRhythmNotationIsntATempoChange()
+        {
+            // Amateurre's Ano Band: 190 BPM, then a few beats each of other BPMs, back on the 190 grid 32 beats on.
+            var points = new (double time, double beatLength)[]
+            {
+                (422, 315.789473684211), (135579, 333.333333333334), (136079, 297.029702970297), (136524, 333.333333333334),
+                (137024, 294.117647058824), (137318, 315.789473684211), (138107, 333.333333333334), (138607, 297.029702970297),
+                (139052, 342.857142857143), (139566, 285.714285714286), (139994, 315.789473684211), (140625, 333.333333333334),
+                (141600, 333.333333333334), (142100, 289.855072463769), (142534, 315.789473684211), (143165, 333.333333333334),
+                (143665, 295.566502463055), (144108, 333.333333333334), (144608, 297.766749379653), (145054, 315.789473684211),
+                (145685, 315.789473684211),
+            }.Select(p => new TimingControlPoint { Time = p.time, BeatLength = p.beatLength }).ToArray();
+
+            var steady = SongSwapTiming.SteadyTimingPoints(points);
+            Assert.That(steady.Select(p => p.Time), Is.EqualTo(new double[] { 422, 145054, 145685 }));
+        }
+
+        [Test]
+        public void TestRealTempoChangeKept()
+        {
+            // 8 bars at 160 BPM, back to 190 on its grid (by chance: 19:16): one long section, so a real slower part.
+            var points = new[]
+            {
+                new TimingControlPoint { Time = 0, BeatLength = 315.789473684211 },
+                new TimingControlPoint { Time = 3157.89473684211, BeatLength = 375 },
+                new TimingControlPoint { Time = 15157.8947368421, BeatLength = 315.789473684211 },
+            };
+
+            Assert.That(SongSwapTiming.SteadyTimingPoints(points), Has.Count.EqualTo(3));
+        }
 
         [TestCase(60000, 1, 60000, true)]
         [TestCase(59999, 1, 60000, false)]
