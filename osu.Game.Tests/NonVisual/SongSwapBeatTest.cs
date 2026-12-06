@@ -97,6 +97,21 @@ namespace osu.Game.Tests.NonVisual
         }
 
         [Test]
+        public void TestSongsKiaiOnTheBarAfterTheMapsPreviewPoint()
+        {
+            // The map has no kiai, its preview point 2 1/4 beats before its chorus (Mahiru Shiina's Ano Band TV Size): the song's chorus (its
+            // kiai) goes on the bar after it, not the nearer bar before it (the whole song a bar early).
+            var target = map(0, 500, 2000, 90000);
+            target.Metadata.PreviewTime = 38875;
+            var song = withKiai(map(0, 500, 1000, 170000), 62000, 80000);
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+
+            Assert.That(plan.By, Is.EqualTo(SongSwapTiming.Anchor.Preview));
+            Assert.That(placedAt(plan, 62000), Is.EqualTo(40000).Within(0.01));
+        }
+
+        [Test]
         public void TestExactFirstNotesBeatAMovedKiai()
         {
             // The song's chorus on the map's would start the song after the map's first note, so it'd have to be moved anyway; its first
@@ -173,6 +188,23 @@ namespace osu.Game.Tests.NonVisual
             Assert.That(plan.Sections.Where(s => s.MapStart < seam.MapStart).Max(s => s.SongEnd), Is.EqualTo(38000).Within(0.01));
             Assert.That(placedAt(plan, 100000), Is.EqualTo(48000).Within(0.01));
             Assert.That(plan.End, Is.GreaterThanOrEqualTo(50000));
+        }
+
+        [Test]
+        public void TestLongSongJumpsToItsLastChorusWhereTheMapDoes()
+        {
+            // A TV size that goes from the song's first chorus to its last (Ano Band's): choruses 20-30s, 46-56s and 66-76s, its final hit
+            // at 76s ending its last chorus, on a map whose last note (50s) is the first chorus's end plus the song's last 20s exactly. After
+            // the first chorus it goes to the end of the second, not on through its second verse to a moment of its ending.
+            var target = map(0, 500, 2000, 50000);
+            var song = withKiai(withKiai(withKiai(map(0, 500, 2000, 76000), 20000, 30000), 46000, 56000), 66000, 76000);
+
+            var plan = SongSwapTiming.Create(target, song, 80000);
+            var seam = plan.Sections.Single(s => s.Seam);
+
+            Assert.That(seam.SongStart, Is.EqualTo(56000).Within(0.01));
+            Assert.That(seam.MapStart, Is.EqualTo(30000).Within(0.01));
+            Assert.That(placedAt(plan, 76000), Is.EqualTo(50000).Within(0.01));
         }
 
         [Test]

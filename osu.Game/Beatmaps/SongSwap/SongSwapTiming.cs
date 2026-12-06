@@ -166,7 +166,10 @@ namespace osu.Game.Beatmaps.SongSwap
             // Each one's best part: its kiai, else its preview point. A kiai starts exactly on its chorus, a preview point only roughly where
             // its mapper liked (a bootleg's 3 beats before its chorus, the map's on its own), so where only one has a kiai, its kiai's start is
             // lined up with the other's preview point rather than the two preview points (which left a song a bar off the map's).
-            addAnchor(Anchor.Preview, KiaiTime(map) ?? PreviewTime(map), KiaiTime(song) ?? PreviewTime(song));
+            // A preview point sits on its chorus or a little before it (Mahiru Shiina's Ano Band TV Size: 2 1/4 beats), never after it, so
+            // that kiai goes on the bar at or after the preview point, not the nearest bar (the one before, there: the song a bar early).
+            addAnchor(Anchor.Preview, KiaiTime(map) ?? PreviewTime(map), KiaiTime(song) ?? PreviewTime(song),
+                mapLoose: KiaiTime(map) == null && KiaiTime(song) != null, songLoose: KiaiTime(song) == null && KiaiTime(map) != null);
             addAnchor(Anchor.FirstNotes, SyncTime(map), SyncTime(song));
 
             Anchor by;
@@ -254,25 +257,29 @@ namespace osu.Game.Beatmaps.SongSwap
 
             return new Plan(sections, by, loops);
 
-            void addAnchor(Anchor anchor, double? mapTime, double? songTime)
+            void addAnchor(Anchor anchor, double? mapTime, double? songTime, bool mapLoose = false, bool songLoose = false)
             {
                 if (mapTime == null || songTime == null)
                     return;
 
-                // A whole-beat offset aligns the pulse, including when the anchors sit between beats.
+                // The song's downbeat by its anchor on one of the map's, which also aligns the pulse where the anchors sit between beats.
+                // Anchors (preview points especially) often sit mid-bar, and lining up their beats alone left a song's every bar a beat or two
+                // off the map's (its choruses landing on the map's 4th beat: on the beat, yet off). The nearest downbeat, or for a preview
+                // point lined up with a kiai (loose), the one at or after it.
                 double songBeat = source.BeatAt(Math.Clamp(songTime.Value, 0, songLength));
-                double o = Math.Round(target.BeatAt(mapTime.Value) - factor * songBeat);
-
-                // And its bars on the map's: the song's downbeat nearest its anchor on one of the map's, moved by the fewest beats. Anchors
-                // (preview points especially) often sit mid-bar, and lining up their beats alone left a song's every bar a beat or two off the
-                // map's (its choruses landing on the map's 4th beat: on the beat, yet off).
                 double songPhase = barPhase(song, source, songBeat, out double songBar);
-                double songDownbeat = songBeat - songPhase + (songPhase > songBar / 2 ? songBar : 0);
-                double mapPhase = barPhase(map, target, factor * songDownbeat + o, out double mapBar);
-                o += mapPhase <= mapBar / 2 ? -mapPhase : mapBar - mapPhase;
+                double songDownbeat = songBeat + toDownbeat(songPhase, songBar, songLoose);
 
-                anchors.Add((anchor, o));
+                double at = target.BeatAt(mapTime.Value) + factor * (songDownbeat - songBeat);
+                double mapPhase = barPhase(map, target, at, out double mapBar);
+                double o = at + toDownbeat(mapPhase, mapBar, mapLoose) - factor * songDownbeat;
+
+                anchors.Add((anchor, Math.Round(o, 6)));
             }
+
+            // Beats to a downbeat from this far into a bar: the nearest one, or (loose) the one at or after it, within half a beat before.
+            static double toDownbeat(double phase, double bar, bool loose) =>
+                loose ? (phase <= 0.5 ? -phase : bar - phase) : (phase <= bar / 2 ? -phase : bar - phase);
 
             bool fits(double o) => o >= earliest - 1e-7 && o <= latest + 1e-7;
 
@@ -428,7 +435,7 @@ namespace osu.Game.Beatmaps.SongSwap
         /// <summary>
         /// Where a song placed on a much shorter map jumps to its own ending (song beats): from the end of the last of its choruses (kiai) heard on
         /// the map, carried on by whole phrases (4 of the map's bars) when its ending would be over before the map is, to the end of its last
-        /// chorus, the ending played from there to the song's end. Null when it isn't needed (the map's over within its ending, or close to the
+        /// chorus (or of a later chorus before it, see the loop), the ending played from there to the song's end. Null when it isn't needed (the map's over within its ending, or close to the
         /// song's end anyway) or can't be done (no choruses to tell its ending by, or no jump that lasts it to the map's end).
         /// </summary>
         private static (double cut, double outro)? endingJump(IBeatmap map, IBeatmap song, BeatTimeline source, double sourceLast, double factor, double offset,
@@ -459,15 +466,22 @@ namespace osu.Game.Beatmaps.SongSwap
             (double cut, double outro)? best = null;
             double bestDistance = double.PositiveInfinity;
 
-            for (double cut = from.Value; cut < outro && mapBeatOf(cut) < mapEndBeat; cut += phrase)
+            // Reprise: to the end of its last chorus, or of an earlier one after the cut: a TV size often goes on from its first chorus to the
+            // song's last (Ano Band's: its first, then the full song's last 8 bars of chorus and its ending), which jumping only past the last
+            // chorus left playing the song's second verse under the map's last chorus. Whichever lands the song's last note on the map's last;
+            // an earlier chorus only where that's within a beat, as such an edit does (not by chance, as whole phrases on can land anywhere).
+            foreach (double to in ends.Where(e => e > from.Value).OrderBy(e => e != outro))
             {
-                double at = mapBeatOf(cut);
-                if (at + factor * (sourceLast - outro) < mapEndBeat)
-                    continue;
+                for (double cut = from.Value; cut < to && mapBeatOf(cut) < mapEndBeat; cut += phrase)
+                {
+                    double at = mapBeatOf(cut);
+                    if (at + factor * (sourceLast - to) < mapEndBeat)
+                        continue;
 
-                double distance = Math.Abs(at + factor * (lastNote - outro) - mapLastNote);
-                if (distance < bestDistance)
-                    (best, bestDistance) = ((cut, outro), distance);
+                    double distance = Math.Abs(at + factor * (lastNote - to) - mapLastNote);
+                    if (distance < bestDistance && (to == outro || distance <= 1))
+                        (best, bestDistance) = ((cut, to), distance);
+                }
             }
 
             return best;
