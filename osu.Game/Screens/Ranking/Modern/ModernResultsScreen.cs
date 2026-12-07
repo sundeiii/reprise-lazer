@@ -21,6 +21,7 @@ using osu.Game.Graphics.UserInterface;
 using osu.Game.Online;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
+using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
 using osu.Framework.Testing;
 using osu.Framework.Threading;
@@ -381,10 +382,25 @@ namespace osu.Game.Screens.Ranking.Modern
             [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
             private readonly IBindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate;
 
-            public ScoreProvider(Bindable<IScoreInfo> score, IBindable<ScoreBasedUserStatisticsUpdate?>? statisticsUpdate = null)
+            private readonly IBindable<OpenedScoreRanking?>? openedScoreRanking;
+
+            public ScoreProvider(Bindable<IScoreInfo> score, IBindable<ScoreBasedUserStatisticsUpdate?>? statisticsUpdate = null,
+                                 IBindable<OpenedScoreRanking?>? openedScoreRanking = null)
             {
                 this.score = score;
                 this.statisticsUpdate = statisticsUpdate ?? new Bindable<ScoreBasedUserStatisticsUpdate?>();
+                this.openedScoreRanking = openedScoreRanking;
+            }
+
+            protected override IReadOnlyDependencyContainer CreateChildDependencies(IReadOnlyDependencyContainer parent)
+            {
+                var dependencies = new DependencyContainer(base.CreateChildDependencies(parent));
+
+                // (Only for a score opened later: the panel shows the rank change otherwise.)
+                if (openedScoreRanking != null)
+                    dependencies.CacheAs(openedScoreRanking);
+
+                return dependencies;
             }
         }
 
@@ -394,7 +410,7 @@ namespace osu.Game.Screens.Ranking.Modern
         /// the rank and pp change; as osu!'s screen shows it (over 60% black, scrolling), above the bottom bar. And the beatmap's tags,
         /// which osu!'s has nowhere yet.
         /// </summary>
-        private Drawable createMoreStatistics() => new ScoreProvider(shownScore, overallRanking)
+        private Drawable createMoreStatistics() => new ScoreProvider(shownScore, overallRanking, details.StatisticsUpdateExpected ? null : openedScoreRanking)
         {
             RelativeSizeAxes = Axes.Both,
             Alpha = 0,
@@ -413,11 +429,7 @@ namespace osu.Game.Screens.Ranking.Modern
                         Direction = FillDirection.Vertical,
                         Children = new Drawable[]
                         {
-                            new MoreStatisticsView().With(v => v.OnLoadComplete += _ =>
-                            {
-                                moreStatisticsView = v;
-                                updateOverallRankingShown();
-                            }),
+                            new MoreStatisticsView(),
                             new TagsPanel(score.BeatmapInfo!),
                         }
                     }
@@ -425,13 +437,13 @@ namespace osu.Game.Screens.Ranking.Modern
             }
         };
 
-        // What Overall Ranking shows: the server's update to the player's rank and pp after a play they just set; for any other score
-        // (someone else's, or one looked at later: no update's coming), the player's statistics as they are now, unchanged (it waited
-        // forever on those). Hidden only if those can't be had.
+        // What Overall Ranking shows: the server's update to the player's rank and pp after a play they just set; for a score opened later
+        // (someone else's, or one's own from before: no update's coming, it waited forever on those), its place on the beatmap and its pp.
         private readonly Bindable<ScoreBasedUserStatisticsUpdate?> overallRanking = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private readonly Bindable<OpenedScoreRanking?> openedScoreRanking = new Bindable<OpenedScoreRanking?>();
         private IBindable<ScoreBasedUserStatisticsUpdate?>? serverUpdate;
-        private bool overallRankingUnavailable;
-        private MoreStatisticsView? moreStatisticsView;
+        private int? openedScorePosition;
+        private bool openedScorePositionKnown;
 
         private void loadOverallRanking()
         {
@@ -442,37 +454,47 @@ namespace osu.Game.Screens.Ranking.Modern
                 return;
             }
 
-            if (!api.IsLoggedIn || score.UserID <= 1)
+            // Its pp as the screen has it (the server's, coming in later).
+            performance.BindValueChanged(_ => updateOpenedScoreRanking());
+
+            // Its place: from the leaderboard it was opened from, else the beatmap's (A Relax or Autopilot play: that mode's), found
+            // among its top scores or as the player's own best. Not on it (not the player's best, or not ranked): none.
+            int? known = details.UserBestPosition.Value ?? score.Position;
+
+            if (known != null || !api.IsLoggedIn || score.BeatmapInfo?.OnlineID is not > 0 || score.OnlineID <= 0 && score.LegacyOnlineID <= 0)
             {
-                overallRankingUnavailable = true;
+                setOpenedScorePosition(known);
                 return;
             }
 
-            // (A Relax or Autopilot play: that mode's statistics.)
-            var request = new GetUserRequest(score.UserID, score.Ruleset.ForMods(score.Mods));
-            request.Success += user => Schedule(() =>
+            var request = new GetScoresRequest(score.BeatmapInfo, score.Ruleset.ForMods(score.Mods), BeatmapLeaderboardScope.Global);
+            request.Success += scores => Schedule(() =>
             {
-                if (user.Statistics == null)
-                {
-                    overallRankingUnavailable = true;
-                    updateOverallRankingShown();
-                    return;
-                }
+                int index = scores.Scores.FindIndex(isThisScore);
 
-                overallRanking.Value = new ScoreBasedUserStatisticsUpdate(score, user.Statistics, user.Statistics);
+                if (index >= 0)
+                    setOpenedScorePosition(index + 1);
+                else
+                    setOpenedScorePosition(scores.UserScore != null && isThisScore(scores.UserScore.Score) ? scores.UserScore.Position : null);
             });
-            request.Failure += _ => Schedule(() =>
-            {
-                overallRankingUnavailable = true;
-                updateOverallRankingShown();
-            });
+            request.Failure += _ => Schedule(() => setOpenedScorePosition(null));
             api.Queue(request);
+
+            bool isThisScore(SoloScoreInfo s) => score.OnlineID > 0 && s.ID == (ulong)score.OnlineID
+                                                 || score.LegacyOnlineID > 0 && s.LegacyScoreId == (ulong)score.LegacyOnlineID;
         }
 
-        private void updateOverallRankingShown()
+        private void setOpenedScorePosition(int? position)
         {
-            foreach (var panel in moreStatisticsView?.ChildrenOfType<ScoreInfoPanel>() ?? Enumerable.Empty<ScoreInfoPanel>())
-                panel.ShowGlobalStatistics.Value = !overallRankingUnavailable;
+            openedScorePosition = position;
+            openedScorePositionKnown = true;
+            updateOpenedScoreRanking();
+        }
+
+        private void updateOpenedScoreRanking()
+        {
+            if (openedScorePositionKnown)
+                openedScoreRanking.Value = new OpenedScoreRanking(openedScorePosition, performance.Value ?? score.PP);
         }
 
         /// <summary>The beatmap's tags to vote on, in a panel like osu!'s extended view's.</summary>

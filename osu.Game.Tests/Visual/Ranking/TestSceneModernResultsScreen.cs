@@ -88,13 +88,6 @@ namespace osu.Game.Tests.Visual.Ranking
                 // The leaderboard: a page of players, the player's own best among them.
                 ((DummyAPIAccess)API).HandleRequest = request =>
                 {
-                    // The player's statistics (Overall Ranking, for a score looked at later).
-                    if (request is GetUserRequest userRequest)
-                    {
-                        userRequest.TriggerSuccess(new APIUser { Id = 2, Username = "Lilian", Statistics = new UserStatistics { GlobalRank = 1_234, PP = 4_321 } });
-                        return true;
-                    }
-
                     if (request is not GetScoresRequest scores)
                         return false;
 
@@ -287,8 +280,12 @@ namespace osu.Game.Tests.Visual.Ranking
             // osu!'s extended statistics view, on its page (shown over the main one).
             AddUntilStep("more statistics shown", () => this.ChildrenOfType<MoreStatisticsView>().SingleOrDefault()?.FindClosestParent<OsuScrollContainer>()?.Parent?.Alpha == 1);
             AddAssert("its button lit", () => footerButton("More statistics").OverlayState.Value == Visibility.Visible);
-            // A score looked at later (no rank update coming for it): Overall Ranking has the player's statistics as they are.
-            AddUntilStep("overall ranking filled in", () => this.ChildrenOfType<GlobalStatisticsUpdatePanel>().Single().ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == "#1,234"));
+            // A score looked at later (no rank update coming for it): Overall Ranking has its place on the beatmap and its pp.
+            AddUntilStep("overall ranking filled in", () =>
+            {
+                var texts = this.ChildrenOfType<GlobalStatisticsUpdatePanel>().Single().ChildrenOfType<OsuSpriteText>().Select(t => t.Text.ToString()).ToList();
+                return texts.Any(t => t.StartsWith('#')) && texts.Any(t => t.EndsWith("pp", StringComparison.Ordinal));
+            });
             AddWaitStep("let it settle", 15);
             AddStep("screenshot", () => Screenshot?.Invoke("modern-advanced"));
             AddWaitStep("saved", 5);

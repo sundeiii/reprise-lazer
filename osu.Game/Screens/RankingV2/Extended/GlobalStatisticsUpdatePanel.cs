@@ -31,6 +31,13 @@ namespace osu.Game.Screens.RankingV2.Extended
         [Resolved]
         private IBindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate { get; set; } = null!;
 
+        // Reprise: given for a score opened later, shown instead of the rank change (none's coming).
+        [Resolved(canBeNull: true)]
+        private IBindable<OpenedScoreRanking?>? openedScoreRanking { get; set; }
+
+        private StatisticValue mapRank = null!;
+        private StatisticValue scorePP = null!;
+
         public GlobalStatisticsUpdatePanel()
             : base(ResultsScreenStrings.GlobalStatisticsUpdatePanelHeader)
         {
@@ -39,6 +46,45 @@ namespace osu.Game.Screens.RankingV2.Extended
         [BackgroundDependencyLoader]
         private void load()
         {
+            if (openedScoreRanking != null)
+            {
+                Children = new Drawable[]
+                {
+                    loadingLayer = new LoadingLayer
+                    {
+                        RelativeSizeAxes = Axes.Both,
+                    },
+                    statsGrid = new GridContainer
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        AlwaysPresent = true,
+                        ColumnDimensions = [new Dimension(), new Dimension()],
+                        RowDimensions = [new Dimension(GridSizeMode.AutoSize)],
+                        Content = new[]
+                        {
+                            new Drawable[]
+                            {
+                                mapRank = new StatisticValue
+                                {
+                                    Caption = "Rank on map",
+                                    Margin = new MarginPadding { Right = 15 },
+                                    AutoSizeAxes = Axes.X,
+                                    Height = 50,
+                                },
+                                scorePP = new StatisticValue
+                                {
+                                    Caption = RankingsStrings.StatPerformance,
+                                    AutoSizeAxes = Axes.X,
+                                    Height = 50,
+                                },
+                            },
+                        },
+                    },
+                };
+                return;
+            }
+
             Children = new Drawable[]
             {
                 loadingLayer = new LoadingLayer
@@ -122,7 +168,28 @@ namespace osu.Game.Screens.RankingV2.Extended
         {
             base.LoadComplete();
 
-            statisticsUpdate.BindValueChanged(_ => updateState(), true);
+            if (openedScoreRanking != null)
+                openedScoreRanking.BindValueChanged(_ => updateOpenedState(), true);
+            else
+                statisticsUpdate.BindValueChanged(_ => updateState(), true);
+        }
+
+        private void updateOpenedState()
+        {
+            var ranking = openedScoreRanking!.Value;
+
+            if (ranking == null)
+            {
+                loadingLayer.Show();
+                statsGrid.FadeOut(200, Easing.OutQuint);
+                return;
+            }
+
+            loadingLayer.Hide();
+            statsGrid.FadeIn(200, Easing.OutQuint);
+
+            mapRank.Value = ranking.Position != null ? LocalisableString.Interpolate($@"#{ranking.Position:N0}") : "-";
+            scorePP.Value = ranking.PP != null ? LocalisableString.Interpolate($@"{Math.Round(ranking.PP.Value):N0}pp") : "-";
         }
 
         private void updateState()
@@ -198,9 +265,10 @@ namespace osu.Game.Screens.RankingV2.Extended
                 _ => (@"+0", StatisticValue.Kind.NoChange),
             };
 
-            accuracy.Value = statisticsUpdate.Value.After.Accuracy.FormatAccuracy();
+            accuracy.Value = (statisticsUpdate.Value.After.Accuracy / 100).FormatAccuracy();
 
-            double accuracyDelta = statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy;
+            // Reprise: the statistics' accuracy is a percentage (hit_accuracy, 98.07), and FormatAccuracy takes a fraction (it showed 9807.72%).
+            double accuracyDelta = (statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy) / 100;
             (accuracy.Difference, accuracy.DifferenceKind) = accuracyDelta switch
             {
                 < 0 => (accuracyDelta.FormatAccuracy(), StatisticValue.Kind.Loss),
