@@ -45,8 +45,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private const float slant = 54f / card_height;
         private const float edge_width = 3;
 
-        private const float pill_width = 52;
-        private const float pill_height = 31;
+        private const float pill_width = 50;
+        private const float pill_height = 30;
         private const float pill_step = 36.5f;
 
         private static readonly Color4 teal = Color4Extensions.FromHex("45d0c8");
@@ -138,7 +138,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             };
             Drawable[] values =
             {
-                bpm = new OdometerText(torus(13), 1f),
+                bpm = new OdometerText(torus(11.5f), 1f),
                 stars = value(),
                 cs = value(),
                 ar = value(),
@@ -150,7 +150,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             {
                 float y = 8 + pill_step * i;
                 // Its right side just short of the edge, where the edge is at its middle.
-                float right = edge_top + (y + pill_height / 2) * slant - 4;
+                float right = edge_top + (y + pill_height / 2) * slant - 2;
                 pills.Add(pill(right - pill_width, y, names[i], values[i], colours[i]));
             }
 
@@ -205,7 +205,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             };
         }
 
-        private static OsuSpriteText value() => new OsuSpriteText { Font = torus(13) };
+        private static OsuSpriteText value() => new OsuSpriteText { Font = torus(11.5f) };
 
         // A stat in a rounded pill of its colour (darker to the left): its name over its value, in white.
         private static Drawable pill(float x, float y, string name, Drawable value, Color4 colour)
@@ -236,7 +236,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                 Anchor = Anchor.TopCentre,
                                 Origin = Anchor.TopCentre,
                                 Text = name,
-                                Font = torus(12),
+                                Font = torus(11),
                             },
                             value,
                         },
@@ -249,7 +249,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
         {
             Anchor = Anchor.TopCentre,
             Origin = Anchor.TopCentre,
-            Font = torus(14),
+            Font = torus(12),
             Text = @"0",
         };
 
@@ -269,9 +269,9 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 {
                     Anchor = Anchor.TopCentre,
                     Origin = Anchor.TopCentre,
-                    Size = new Vector2(24, 4),
+                    Size = new Vector2(28, 3.5f),
                     Masking = true,
-                    CornerRadius = 2,
+                    CornerRadius = 1.75f,
                     Child = new Box { RelativeSizeAxes = Axes.Both, Colour = colour },
                 },
             },
