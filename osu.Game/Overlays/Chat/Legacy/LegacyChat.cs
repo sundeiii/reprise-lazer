@@ -637,6 +637,10 @@ namespace osu.Game.Overlays.Chat.Legacy
 
                 while (messages.Count > message_limit)
                     messages.Remove(messages[0], true);
+
+                // What's said here goes to the end, wherever the chat was scrolled.
+                if (list.Any(m => m.SenderId == api.LocalUser.Value.Id))
+                    scrollToEnd();
             }
             else if (alerting.Add(channel))
                 updateTabs();
@@ -759,44 +763,37 @@ namespace osu.Game.Overlays.Chat.Legacy
 
         // Back to the newest, staying there as the lines are laid out (scrolled once, the lines' heights not known yet, it stopped short of
         // the end: the messages seemed to jump up).
-        private void scrollToEnd() => messageScroll.FollowEnd = true;
+        private void scrollToEnd() => messageScroll.Follow();
 
         /// <summary>
-        /// The messages' scroll: kept at the newest message while following it (as stable's chat), whatever the lines' heights turn out to
-        /// be; scrolling up stops that, scrolling back to the end starts it again.
+        /// The messages' scroll: kept at the newest message while it's at the end (as stable's chat), whatever the lines' heights turn out to be.
+        /// Scrolled up, new lines don't move it; back at the end (by the wheel, a drag or the scrollbar), it follows again.
         /// </summary>
         private partial class MessageScroll : OsuScrollContainer
         {
-            public bool FollowEnd = true;
+            private bool following = true;
+            private bool forced;
+            private double lastExtent;
 
-            protected override bool OnScroll(ScrollEvent e)
-            {
-                bool handled = base.OnScroll(e);
-                updateFollowing(e.ScrollDelta.Y);
-                return handled;
-            }
-
-            protected override void OnDrag(DragEvent e)
-            {
-                base.OnDrag(e);
-                updateFollowing(e.Delta.Y);
-            }
-
-            // Up (towards older ones) stops following; at the end again, it follows.
-            private void updateFollowing(float delta)
-            {
-                if (delta > 0)
-                    FollowEnd = false;
-                else if (IsScrolledToEnd(10))
-                    FollowEnd = true;
-            }
+            /// <summary>Go to the end and stay there (until scrolled away from it).</summary>
+            public void Follow() => following = forced = true;
 
             protected override void UpdateAfterChildren()
             {
                 base.UpdateAfterChildren();
 
-                if (FollowEnd && !IsScrolledToEnd(1))
+                // Grown (a new line, or a line's height known): it follows if it was at the end. Otherwise it follows while it's at the end, however
+                // it got there (the scrollbar dragged back down took no scroll event: it stayed put as new messages came, until the chat was reopened).
+                bool grown = ScrollableExtent != lastExtent;
+                lastExtent = ScrollableExtent;
+
+                if (!grown && !forced)
+                    following = IsScrolledToEnd(10);
+
+                if (following && !IsScrolledToEnd(1))
                     ScrollToEnd(false);
+
+                forced = false;
             }
         }
 
