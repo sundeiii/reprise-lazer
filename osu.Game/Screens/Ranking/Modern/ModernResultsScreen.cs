@@ -22,6 +22,7 @@ using osu.Game.Online;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osu.Game.Overlays;
+using osu.Framework.Testing;
 using osu.Framework.Threading;
 using osu.Game.Scoring;
 using osu.Game.Localisation;
@@ -246,6 +247,8 @@ namespace osu.Game.Screens.Ranking.Modern
                 animatables.Add(statisticsGrid);
             }, true);
 
+            loadOverallRanking();
+
             if (details.HasSecondPage)
             {
                 details.PreviousBest.BindValueChanged(_ => updatePersonalBest());
@@ -391,7 +394,7 @@ namespace osu.Game.Screens.Ranking.Modern
         /// the rank and pp change; as osu!'s screen shows it (over 60% black, scrolling), above the bottom bar. And the beatmap's tags,
         /// which osu!'s has nowhere yet.
         /// </summary>
-        private Drawable createMoreStatistics() => new ScoreProvider(shownScore, details.StatisticsUpdate)
+        private Drawable createMoreStatistics() => new ScoreProvider(shownScore, overallRanking)
         {
             RelativeSizeAxes = Axes.Both,
             Alpha = 0,
@@ -410,13 +413,67 @@ namespace osu.Game.Screens.Ranking.Modern
                         Direction = FillDirection.Vertical,
                         Children = new Drawable[]
                         {
-                            new MoreStatisticsView(),
+                            new MoreStatisticsView().With(v => v.OnLoadComplete += _ =>
+                            {
+                                moreStatisticsView = v;
+                                updateOverallRankingShown();
+                            }),
                             new TagsPanel(score.BeatmapInfo!),
                         }
                     }
                 },
             }
         };
+
+        // What Overall Ranking shows: the server's update to the player's rank and pp after a play they just set; for any other score
+        // (someone else's, or one looked at later: no update's coming), the player's statistics as they are now, unchanged (it waited
+        // forever on those). Hidden only if those can't be had.
+        private readonly Bindable<ScoreBasedUserStatisticsUpdate?> overallRanking = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private IBindable<ScoreBasedUserStatisticsUpdate?>? serverUpdate;
+        private bool overallRankingUnavailable;
+        private MoreStatisticsView? moreStatisticsView;
+
+        private void loadOverallRanking()
+        {
+            if (details.StatisticsUpdateExpected)
+            {
+                serverUpdate = details.StatisticsUpdate.GetBoundCopy();
+                serverUpdate.BindValueChanged(u => overallRanking.Value = u.NewValue, true);
+                return;
+            }
+
+            if (!api.IsLoggedIn || score.UserID <= 1)
+            {
+                overallRankingUnavailable = true;
+                return;
+            }
+
+            // (A Relax or Autopilot play: that mode's statistics.)
+            var request = new GetUserRequest(score.UserID, score.Ruleset.ForMods(score.Mods));
+            request.Success += user => Schedule(() =>
+            {
+                if (user.Statistics == null)
+                {
+                    overallRankingUnavailable = true;
+                    updateOverallRankingShown();
+                    return;
+                }
+
+                overallRanking.Value = new ScoreBasedUserStatisticsUpdate(score, user.Statistics, user.Statistics);
+            });
+            request.Failure += _ => Schedule(() =>
+            {
+                overallRankingUnavailable = true;
+                updateOverallRankingShown();
+            });
+            api.Queue(request);
+        }
+
+        private void updateOverallRankingShown()
+        {
+            foreach (var panel in moreStatisticsView?.ChildrenOfType<ScoreInfoPanel>() ?? Enumerable.Empty<ScoreInfoPanel>())
+                panel.ShowGlobalStatistics.Value = !overallRankingUnavailable;
+        }
 
         /// <summary>The beatmap's tags to vote on, in a panel like osu!'s extended view's.</summary>
         private partial class TagsPanel : CompositeDrawable
