@@ -40,6 +40,9 @@ namespace osu.Game.Screens.Play.HUD.Counters
         /// <summary>The play's pp if it were a full combo, as tosu has it: its 100s and 50s so far kept, its misses, slider breaks and the rest of the map 300s.</summary>
         public readonly BindableInt FullComboPerformancePoints = new BindableInt();
 
+        /// <summary>The map's pp for a perfect play (every note a 300, a full combo) with the play's mods: what the play can reach at most.</summary>
+        public readonly BindableInt MaxPerformancePoints = new BindableInt();
+
         public readonly BindableInt Oks = new BindableInt();
         public readonly BindableInt Mehs = new BindableInt();
         public readonly BindableInt Misses = new BindableInt();
@@ -100,6 +103,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                            .ContinueWith(task => Schedule(() =>
                            {
                                timedAttributes = task.GetResultSafely();
+                               updateMaxPerformancePoints();
                                if (lastJudgement != null)
                                    onJudgementChanged(lastJudgement);
                            }), TaskContinuationOptions.OnlyOnRanToCompletion);
@@ -153,8 +157,31 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 return;
 
             scoreProcessor.PopulateScore(scoreInfo);
+            updateMaxPerformancePoints();
             PerformancePoints.Value = round(performanceCalculator.Calculate(scoreInfo, attributesAt(judgement.HitObject.GetEndTime())).Total);
             FullComboPerformancePoints.Value = round(performanceCalculator.Calculate(fullCombo(scoreInfo, timedAttributes[^1].Attributes), timedAttributes[^1].Attributes).Total);
+        }
+
+        // The map played perfectly (known from the start: the maximum statistics are, before any note's hit).
+        private void updateMaxPerformancePoints()
+        {
+            if (MaxPerformancePoints.Value > 0 || timedAttributes == null || timedAttributes.Count == 0 || performanceCalculator == null || scoreInfo == null
+                || scoreProcessor == null)
+                return;
+
+            var attributes = timedAttributes[^1].Attributes;
+            var perfect = scoreInfo.DeepClone();
+            scoreProcessor.PopulateScore(perfect);
+
+            var maximum = new Dictionary<HitResult, int>(perfect.MaximumStatistics);
+            foreach (var miss in maximum.Keys.Where(k => k.IsMiss()).ToList())
+                maximum[miss] = 0;
+
+            perfect.Statistics = maximum;
+            perfect.MaxCombo = attributes.MaxCombo;
+            perfect.Accuracy = 1;
+
+            MaxPerformancePoints.Value = round(performanceCalculator.Calculate(perfect, attributes).Total);
         }
 
         // The play as a full combo, as tosu works it out (its calculateFcScore): the 100s and 50s (and the like) played so far kept as they
