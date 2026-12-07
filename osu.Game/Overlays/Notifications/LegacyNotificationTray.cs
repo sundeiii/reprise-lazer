@@ -39,6 +39,11 @@ namespace osu.Game.Overlays.Notifications
 
         private Texture? texture;
 
+        private const double progress_delay = 1000;
+
+        // Progress notifications waiting to see whether they're still going (shown from the wait, they're in here still, so not waited for again).
+        private readonly HashSet<ProgressNotification> waitedFor = new HashSet<ProgressNotification>();
+
         public bool IsDisplaying => bubbles.Count > 0;
 
         public LegacyNotificationTray()
@@ -64,6 +69,20 @@ namespace osu.Game.Overlays.Notifications
         {
             if (texture == null)
                 return;
+
+            // A task's progress (an import's "Beatmap import is initialising..."): only once it's taken a while, with how far it's got then.
+            // A bubble keeps the text it's shown with, and stable shows just the result, so one done by then (a single beatmap, at once) has
+            // only its result's bubble, not one stuck at the start beside it.
+            if (notification is ProgressNotification progress && waitedFor.Add(progress))
+            {
+                Scheduler.AddDelayed(() =>
+                {
+                    if (progress.State is ProgressNotificationState.Queued or ProgressNotificationState.Active && !progress.WasClosed)
+                        Show(progress);
+                    waitedFor.Remove(progress);
+                }, progress_delay);
+                return;
+            }
 
             LocalisableString text = notification.BubbleText;
 
