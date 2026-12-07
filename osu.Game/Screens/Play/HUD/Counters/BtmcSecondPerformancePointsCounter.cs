@@ -149,9 +149,10 @@ namespace osu.Game.Screens.Play.HUD.Counters
             for (int i = 0; i < names.Length; i++)
             {
                 float y = 8 + pill_step * i;
-                // Its right side just short of the edge, where the edge is at its middle.
-                float right = edge_top + (y + pill_height / 2) * slant - 2;
-                pills.Add(pill(right - pill_width, y, names[i], values[i], colours[i]));
+                // Its right side the edge (where the edge is at its top), its left a pill's width short of the edge at its middle.
+                float edgeAtTop = edge_top + y * slant;
+                float left = edge_top + (y + pill_height / 2) * slant - pill_width;
+                pills.Add(pill(left, y, edgeAtTop - left, names[i], values[i], colours[i]));
             }
 
             return new Container
@@ -161,6 +162,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 Masking = true,
                 Children = new Drawable[]
                 {
+                    pills,
                     // The map's background, darkened, right of the slanted edge (the card's right side straight, as its box is).
                     new Container
                     {
@@ -177,6 +179,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
                                 Shear = new Vector2(slant, 0),
                                 Children = new Drawable[]
                                 {
+                                    // Opaque (with or without a background), so it hides the pills' ends: they're cut along the edge by it.
+                                    new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black },
                                     background = new Container { RelativeSizeAxes = Axes.Both },
                                     new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black, Alpha = 0.55f },
                                 },
@@ -200,7 +204,6 @@ namespace osu.Game.Screens.Play.HUD.Counters
                         Font = torus(15),
                         Shadow = true,
                     },
-                    pills,
                 },
             };
         }
@@ -208,8 +211,12 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private static OsuSpriteText value() => new OsuSpriteText { Font = torus(11.5f) };
 
         // A stat in a rounded pill of its colour (darker to the left): its name over its value, in white.
-        private static Drawable pill(float x, float y, string name, Drawable value, Color4 colour)
+        // Cut off along the slanted edge (only its left side rounded): its right end goes on under the card, which is drawn over it
+        // (`toEdge`: the edge from its left, at its top).
+        private static Drawable pill(float x, float y, float toEdge, string name, Drawable value, Color4 colour)
         {
+            const float under_card = 14;
+
             value.Anchor = Anchor.TopCentre;
             value.Origin = Anchor.TopCentre;
 
@@ -217,14 +224,20 @@ namespace osu.Game.Screens.Play.HUD.Counters
             {
                 Position = new Vector2(x, y),
                 Size = new Vector2(pill_width, pill_height),
-                Masking = true,
-                CornerRadius = 6,
                 Children = new Drawable[]
                 {
-                    new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientHorizontal(colour.Darken(0.35f), colour) },
+                    // Rounded, running on under the card (drawn over it), which cuts it along the slanted edge.
+                    new Container
+                    {
+                        Size = new Vector2(toEdge + under_card, pill_height),
+                        Masking = true,
+                        CornerRadius = 6,
+                        Child = new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientHorizontal(colour.Darken(0.35f), colour) },
+                    },
                     new FillFlowContainer
                     {
-                        Anchor = Anchor.Centre,
+                        X = pill_width / 2,
+                        Anchor = Anchor.CentreLeft,
                         Origin = Anchor.Centre,
                         AutoSizeAxes = Axes.Both,
                         Direction = FillDirection.Vertical,
