@@ -25,6 +25,7 @@ using osu.Game.Rulesets.Osu.Objects;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Ranking.Modern;
+using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Screens.RankingV2.Argon;
 using osu.Game.Skinning.Ranking;
 
@@ -264,7 +265,8 @@ namespace osu.Game.Tests.Visual.Ranking
             AddStep("open advanced info", () => this.ChildrenOfType<OsuClickableContainer>()
                                                      .First(b => b.ChildrenOfType<OsuSpriteText>().Any(t => t.Text == "More Info"))
                                                      .TriggerClick());
-            AddUntilStep("advanced info shown", () => this.ChildrenOfType<AdvancedInfoPage>().SingleOrDefault()?.Alpha == 1);
+            // osu!'s extended statistics view, on its page (shown over the main one).
+            AddUntilStep("more statistics shown", () => this.ChildrenOfType<MoreStatisticsView>().SingleOrDefault()?.FindClosestParent<OsuScrollContainer>()?.Parent?.Alpha == 1);
             AddWaitStep("let it settle", 15);
             AddStep("screenshot", () => Screenshot?.Invoke("modern-advanced"));
             AddWaitStep("saved", 5);
