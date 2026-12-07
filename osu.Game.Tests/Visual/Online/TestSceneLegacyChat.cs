@@ -175,6 +175,25 @@ namespace osu.Game.Tests.Visual.Online
             AddUntilStep("#osu open", () => channelManager.CurrentChannel.Value == osuChannel);
         }
 
+        // Stable's close "x" at a tab's right end: #lobby (as any but #osu, #multiplayer and #spectator) closed by it, left; #osu has none.
+        [Test]
+        public void TestCloseTab()
+        {
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("#lobby's tab", () => closeButtons().Count() == 1);
+            AddAssert("#osu has none", () => closeButtons().Single().FindClosestParent<OsuClickableContainer>()!.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == "#lobby"));
+            AddStep("click #lobby's x", () =>
+            {
+                InputManager.MoveMouseTo(closeButtons().Single());
+                InputManager.Click(MouseButton.Left);
+            });
+            AddUntilStep("#lobby left", () => !channelManager.JoinedChannels.Contains(lobbyChannel));
+            AddUntilStep("its tab gone", () => !text("#lobby"));
+            AddAssert("#osu still there", () => channelManager.JoinedChannels.Contains(osuChannel));
+
+            IEnumerable<Drawable> closeButtons() => legacy.ChildrenOfType<Drawable>().Where(d => d.GetType().Name == "CloseButton");
+        }
+
         // Stable's channel list: its dialog over the screen, the channels with topic and users; one clicked is joined and open, the
         // dialog gone.
         [Test]

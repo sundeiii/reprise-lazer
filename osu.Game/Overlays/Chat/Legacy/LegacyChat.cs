@@ -605,9 +605,10 @@ namespace osu.Game.Overlays.Chat.Legacy
 
                 var channel = channels[i];
 
-                tabs.Add(new ChannelTab(channel, textures.Get(@"Stable/selection-tab@2x"))
+                tabs.Add(new ChannelTab(channel, textures.Get(@"Stable/selection-tab@2x"), textures.Get(@"Stable/selection-tab-close@2x"))
                 {
                     Position = position,
+                    Closed = () => channelManager.LeaveChannel(channel),
                     Dropped = dropTab,
                     Selected = channel == currentChannel.Value,
                     Alerting = alerting.Contains(channel),
@@ -1172,17 +1173,89 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        /// <summary>A channel's tab: its name (a private chat's is the other player's); dragged, it moves to where it's dropped.</summary>
+        /// <summary>
+        /// A channel's tab: its name (a private chat's is the other player's); dragged, it moves to where it's dropped. Stable's pTabChat: one
+        /// that can be closed (all but #osu, #multiplayer and #spectator) has <c>selection-tab-close</c> at its right end, faint while the tab's
+        /// hovered and full while it is, which closes it (leaves the channel, or closes the private chat).
+        /// </summary>
         private partial class ChannelTab : Tab
         {
             private readonly Channel channel;
+            private readonly CloseButton? closeButton;
 
             public Action<Channel, Vector2>? Dropped { get; init; }
 
-            public ChannelTab(Channel channel, Texture? texture)
+            public Action? Closed { get; init; }
+
+            public ChannelTab(Channel channel, Texture? texture, Texture? closeTexture)
                 : base(nameOf(channel), texture, tab_colour, tab_colour_alert)
             {
                 this.channel = channel;
+
+                if (closeTexture != null && channel.Name is not ("#osu" or "#multiplayer" or "#spectator"))
+                {
+                    // Stable's: origin (-49, 8) at the tab's own (70, 12): its top-left 119, 4 into the tab.
+                    Add(closeButton = new CloseButton(closeTexture)
+                    {
+                        Position = new Vector2(119, 4),
+                        Action = () => Closed?.Invoke(),
+                    });
+                }
+            }
+
+            protected override bool OnHover(HoverEvent e)
+            {
+                closeButton?.TabHovered(true);
+                return base.OnHover(e);
+            }
+
+            protected override void OnHoverLost(HoverLostEvent e)
+            {
+                closeButton?.TabHovered(false);
+                base.OnHoverLost(e);
+            }
+
+            /// <summary>Stable's close "x": 40% while its tab's hovered, full while it is; clicked, <c>click-close</c>.</summary>
+            private partial class CloseButton : ClickableContainer
+            {
+                private readonly Sprite sprite;
+                private bool tabHovered;
+                private SkinnableSound sound = null!;
+
+                public CloseButton(Texture texture)
+                {
+                    // 38 by 38 at @2x.
+                    Size = new Vector2(19);
+                    Child = sprite = new Sprite { RelativeSizeAxes = Axes.Both, Texture = texture, Alpha = 0 };
+                }
+
+                [BackgroundDependencyLoader]
+                private void load() => AddInternal(sound = new SkinnableSound(new SampleInfo(@"click-close")));
+
+                public void TabHovered(bool hovered)
+                {
+                    tabHovered = hovered;
+                    updateAlpha();
+                }
+
+                private void updateAlpha() => sprite.Alpha = IsHovered ? 1 : tabHovered ? 0.4f : 0;
+
+                protected override bool OnHover(HoverEvent e)
+                {
+                    updateAlpha();
+                    return true;
+                }
+
+                protected override void OnHoverLost(HoverLostEvent e) => updateAlpha();
+
+                protected override bool OnClick(ClickEvent e)
+                {
+                    sound.Play();
+                    return base.OnClick(e);
+                }
+
+                // Not the tab's drag.
+                protected override bool OnDragStart(DragStartEvent e) => true;
             }
 
             private Vector2 dragStart;
