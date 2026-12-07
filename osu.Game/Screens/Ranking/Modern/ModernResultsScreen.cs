@@ -25,7 +25,9 @@ using osu.Game.Overlays;
 using osu.Framework.Threading;
 using osu.Game.Scoring;
 using osu.Game.Screens.Play.Leaderboards;
+using osu.Game.Beatmaps;
 using osu.Game.Screens.RankingV2.Argon;
+using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 using osu.Game.Skinning.Ranking;
 using osu.Game.Users.Drawables;
@@ -69,13 +71,11 @@ namespace osu.Game.Screens.Ranking.Modern
         [Resolved]
         private ScreenshotManager? screenshots { get; set; }
 
-        private readonly Bindable<int?> countryRank = new Bindable<int?>();
-        private readonly Bindable<int?> teamRank = new Bindable<int?>();
         private IBindable<double?> performance = null!;
 
         private Container mainPage = null!;
         private Container pages = null!;
-        private AdvancedInfoPage? advancedPage;
+        private Drawable? moreStatisticsPage;
         private RankingPage? rankingPage;
         private Page currentPage;
 
@@ -254,8 +254,6 @@ namespace osu.Game.Screens.Ranking.Modern
                 details.StatisticsUpdate.BindValueChanged(_ => updatePersonalBest(), true);
                 details.StatisticsUpdate.BindValueChanged(_ => showRankChange());
             }
-
-            fetchRanks();
         }
 
         // Set a moment into the reveal (once the wedges are in).
@@ -373,15 +371,95 @@ namespace osu.Game.Screens.Ranking.Modern
             }
         }
 
-        /// <summary>The score the pieces inside read (osu!'s results pieces resolve it).</summary>
+        /// <summary>The score the pieces inside read (osu!'s results pieces resolve it), and the player's rank and pp change from it.</summary>
         private partial class ScoreProvider : Container
         {
             [Cached(typeof(IBindable<IScoreInfo>))]
             private readonly Bindable<IScoreInfo> score;
 
-            public ScoreProvider(Bindable<IScoreInfo> score)
+            [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
+            private readonly IBindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate;
+
+            public ScoreProvider(Bindable<IScoreInfo> score, IBindable<ScoreBasedUserStatisticsUpdate?>? statisticsUpdate = null)
             {
                 this.score = score;
+                this.statisticsUpdate = statisticsUpdate ?? new Bindable<ScoreBasedUserStatisticsUpdate?>();
+            }
+        }
+
+        /// <summary>
+        /// "More Info": osu!'s own extended statistics view of its new results screen (osu.Game.Screens.RankingV2.Extended, the same
+        /// design): the beatmap, the player, the score with its timing, the ruleset's statistics, the health graph, the pp breakdown and
+        /// the rank and pp change; as osu!'s screen shows it (over 60% black, scrolling), above the bottom bar. And the beatmap's tags,
+        /// which osu!'s has nowhere yet.
+        /// </summary>
+        private Drawable createMoreStatistics() => new ScoreProvider(shownScore, details.StatisticsUpdate)
+        {
+            RelativeSizeAxes = Axes.Both,
+            Alpha = 0,
+            Children = new Drawable[]
+            {
+                new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black, Alpha = 0.6f },
+                new OsuScrollContainer
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    // Clear of the bottom bar (80 of the design's 1080).
+                    Height = 1 - 80 / 1080f,
+                    Child = new FillFlowContainer
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        Direction = FillDirection.Vertical,
+                        Children = new Drawable[]
+                        {
+                            new MoreStatisticsView(),
+                            new TagsPanel(score.BeatmapInfo!),
+                        }
+                    }
+                },
+            }
+        };
+
+        /// <summary>The beatmap's tags to vote on, in a panel like osu!'s extended view's.</summary>
+        private partial class TagsPanel : CompositeDrawable
+        {
+            private readonly BeatmapInfo beatmap;
+
+            public TagsPanel(BeatmapInfo beatmap)
+            {
+                this.beatmap = beatmap;
+                RelativeSizeAxes = Axes.X;
+                AutoSizeAxes = Axes.Y;
+                Padding = new MarginPadding { Horizontal = 30, Bottom = 20 };
+            }
+
+            [BackgroundDependencyLoader]
+            private void load(OverlayColourProvider colourProvider)
+            {
+                InternalChild = new Container
+                {
+                    RelativeSizeAxes = Axes.X,
+                    AutoSizeAxes = Axes.Y,
+                    Masking = true,
+                    CornerRadius = 10,
+                    Children = new Drawable[]
+                    {
+                        new Box { RelativeSizeAxes = Axes.Both, Colour = colourProvider.Background4 },
+                        new FillFlowContainer
+                        {
+                            RelativeSizeAxes = Axes.X,
+                            AutoSizeAxes = Axes.Y,
+                            Direction = FillDirection.Vertical,
+                            Spacing = new Vector2(10),
+                            Padding = new MarginPadding(20),
+                            Children = new Drawable[]
+                            {
+                                new OsuSpriteText { Text = "Tag the beatmap", Font = OsuFont.Style.Heading2 },
+                                new UserTagControl(beatmap) { RelativeSizeAxes = Axes.X },
+                            }
+                        },
+                    }
+                };
             }
         }
 
@@ -393,134 +471,15 @@ namespace osu.Game.Screens.Ranking.Modern
         {
             currentPage = page;
 
-            // These two are in the design's 1920x1080, as the bottom bar.
-            if (page == Page.AdvancedInfo && advancedPage == null)
-                pages.Add(designScale(advancedPage = new AdvancedInfoPage(score, details, createHeader) { Alpha = 0 }));
+            if (page == Page.AdvancedInfo && moreStatisticsPage == null)
+                pages.Add(moreStatisticsPage = createMoreStatistics());
+            // In the design's 1920x1080, as the bottom bar.
             if (page == Page.Ranking && rankingPage == null)
                 pages.Add(designScale(rankingPage = new RankingPage(score) { Alpha = 0 }));
 
             mainPage.FadeTo(page == Page.Main ? 1 : 0, 200, Easing.OutQuint);
-            advancedPage?.FadeTo(page == Page.AdvancedInfo ? 1 : 0, 200, Easing.OutQuint);
+            moreStatisticsPage?.FadeTo(page == Page.AdvancedInfo ? 1 : 0, 200, Easing.OutQuint);
             rankingPage?.FadeTo(page == Page.Ranking ? 1 : 0, 200, Easing.OutQuint);
-        }
-
-        /// <summary>The play's place among the player's country and team on this beatmap.</summary>
-        private void fetchRanks()
-        {
-            if (!api.IsLoggedIn || score.BeatmapInfo?.OnlineID is not > 0 || score.UserID != api.LocalUser.Value.OnlineID)
-                return;
-
-            foreach (var (scope, target) in new[] { (BeatmapLeaderboardScope.Country, countryRank), (BeatmapLeaderboardScope.Team, teamRank) })
-            {
-                // (A Relax or Autopilot play is on that mode's leaderboard.)
-                var request = new GetScoresRequest(score.BeatmapInfo, score.Ruleset.ForMods(score.Mods), scope);
-                request.Success += scores => Schedule(() => target.Value = scores.UserScore?.Position);
-                api.Queue(request);
-            }
-        }
-
-        // ── the header: the player and their place ───────────────────────────────────────────
-
-        /// <summary>The advanced info's header: "← Basic Info" before it.</summary>
-        private Drawable createHeader()
-        {
-            var user = score.User;
-            int? position = details.UserBestPosition.Value ?? score.Position;
-
-            var header = new Container
-            {
-                RelativeSizeAxes = Axes.X,
-                Height = 60,
-                Y = 73,
-                Padding = new MarginPadding { Left = 176, Right = 24 },
-                Child = new Container
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Masking = true,
-                    CornerRadius = 20,
-                    BorderThickness = 2,
-                    BorderColour = Color4Extensions.FromHex("ffd966"),
-                    Children = new Drawable[]
-                    {
-                        new Box { RelativeSizeAxes = Axes.Both, Colour = BACKGROUND_5 },
-                        new FillFlowContainer
-                        {
-                            AutoSizeAxes = Axes.Both,
-                            Anchor = Anchor.CentreLeft,
-                            Origin = Anchor.CentreLeft,
-                            Direction = FillDirection.Horizontal,
-                            Spacing = new Vector2(10, 0),
-                            Margin = new MarginPadding { Left = 15 },
-                            Children = new Drawable[]
-                            {
-                                new HeaderPillButton("Ranking", FontAwesome.Solid.ArrowLeft, () => showPage(Page.Ranking))
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                },
-                                new OsuSpriteText
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                    Margin = new MarginPadding { Left = 28, Right = 14 },
-                                    Text = position is int place ? $"#{place:N0}" : string.Empty,
-                                    Font = OsuFont.Torus.With(size: 32),
-                                },
-                                new UpdateableAvatar(user, isInteractive: false)
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                    Size = new Vector2(52),
-                                    Masking = true,
-                                    CornerRadius = 8,
-                                },
-                                new UpdateableFlag(user.CountryCode)
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                    Size = new Vector2(30, 20),
-                                },
-                                new OsuSpriteText
-                                {
-                                    Anchor = Anchor.CentreLeft,
-                                    Origin = Anchor.CentreLeft,
-                                    Text = user.Username,
-                                    Font = OsuFont.Torus.With(size: 24, weight: FontWeight.SemiBold),
-                                },
-                            }
-                        },
-                        new FillFlowContainer
-                        {
-                            AutoSizeAxes = Axes.Both,
-                            Anchor = Anchor.CentreRight,
-                            Origin = Anchor.CentreRight,
-                            Direction = FillDirection.Horizontal,
-                            Spacing = new Vector2(8, 0),
-                            Margin = new MarginPadding { Right = 20 },
-                            Children = new Drawable[]
-                            {
-                                new HeaderValue("Country Rank", countryRank),
-                                new HeaderValue("Team Rank", teamRank),
-                                new HeaderValue("Achieved on", score.Date.ToLocalTime().ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture), 131),
-                            }
-                        },
-                    }
-                }
-            };
-
-            return new Container
-            {
-                RelativeSizeAxes = Axes.Both,
-                Children = new Drawable[]
-                {
-                    header,
-                    // "Basic Info", at the header's left: back to the main page.
-                    new PageButton("Basic Info", () => showPage(Page.Main))
-                    {
-                        Position = new Vector2(-100, 73),
-                    },
-                }
-            };
         }
 
         // ── the bottom bar ───────────────────────────────────────────────────────────────────
@@ -620,104 +579,6 @@ namespace osu.Game.Screens.Ranking.Modern
         /// in the light orange lazer writes those stars in.
         /// </summary>
         public static Color4 DifficultyNameColour(OsuColour colours, double stars) => stars >= 6.5 ? colours.Orange1 : colours.ForStarDifficulty(stars);
-
-        /// <summary>A value in the header: its label over it (blank until known).</summary>
-        private partial class HeaderValue : FillFlowContainer
-        {
-            public HeaderValue(string label, IBindable<int?> rank)
-                : this(label, string.Empty)
-            {
-                var value = (OsuSpriteText)Children[1];
-                rank.BindValueChanged(r => value.Text = r.NewValue is int place ? $"#{place:N0}" : "-", true);
-            }
-
-            public HeaderValue(string label, string value, float width = 88)
-            {
-                Width = width;
-                AutoSizeAxes = Axes.Y;
-                Direction = FillDirection.Vertical;
-                Spacing = new Vector2(0, 2);
-                Anchor = Anchor.CentreLeft;
-                Origin = Anchor.CentreLeft;
-                Children = new Drawable[]
-                {
-                    new OsuSpriteText { Text = label, Font = OsuFont.Torus.With(size: 12, weight: FontWeight.SemiBold), Colour = SUB_CONTENT },
-                    new OsuSpriteText { Text = value, Font = OsuFont.Torus.With(size: 16) },
-                };
-            }
-        }
-
-        /// <summary>The header's outlined pill ("← Ranking").</summary>
-        private partial class HeaderPillButton : OsuClickableContainer
-        {
-            public HeaderPillButton(string text, IconUsage icon, Action action)
-            {
-                Action = action;
-                Size = new Vector2(109, 36);
-                Masking = true;
-                CornerRadius = 18;
-                BorderThickness = 3;
-                BorderColour = Color4.White;
-                Children = new Drawable[]
-                {
-                    new Box { RelativeSizeAxes = Axes.Both, Alpha = 0, AlwaysPresent = true },
-                    new FillFlowContainer
-                    {
-                        Anchor = Anchor.Centre,
-                        Origin = Anchor.Centre,
-                        AutoSizeAxes = Axes.Both,
-                        Direction = FillDirection.Horizontal,
-                        Spacing = new Vector2(6, 0),
-                        Children = new Drawable[]
-                        {
-                            new SpriteIcon { Anchor = Anchor.CentreLeft, Origin = Anchor.CentreLeft, Size = new Vector2(14), Icon = icon },
-                            new OsuSpriteText { Anchor = Anchor.CentreLeft, Origin = Anchor.CentreLeft, Text = text, Font = OsuFont.Torus.With(size: 16, weight: FontWeight.SemiBold) },
-                        }
-                    },
-                };
-            }
-        }
-
-        /// <summary>"← Basic Info" at the header's left: a dark box off the screen's edge.</summary>
-        private partial class PageButton : OsuClickableContainer
-        {
-            public PageButton(string text, Action action)
-            {
-                Action = action;
-                Size = new Vector2(268, 60);
-                Masking = true;
-                CornerRadius = 20;
-                Children = new Drawable[]
-                {
-                    new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black, Alpha = 0.8f },
-                    new OsuSpriteText
-                    {
-                        Anchor = Anchor.CentreRight,
-                        Origin = Anchor.CentreRight,
-                        X = -24,
-                        Text = text,
-                        Font = OsuFont.Torus.With(size: 16, weight: FontWeight.SemiBold),
-                    },
-                    new CircledArrow(FontAwesome.Solid.ArrowLeft) { Anchor = Anchor.CentreRight, Origin = Anchor.CentreRight, X = -118 },
-                };
-            }
-        }
-
-        private partial class CircledArrow : CircularContainer
-        {
-            public CircledArrow(IconUsage? icon = null)
-            {
-                Size = new Vector2(42);
-                Masking = true;
-                BorderThickness = 3;
-                BorderColour = Color4.White;
-                Children = new Drawable[]
-                {
-                    new Box { RelativeSizeAxes = Axes.Both, Alpha = 0, AlwaysPresent = true },
-                    new SpriteIcon { Anchor = Anchor.Centre, Origin = Anchor.Centre, Size = new Vector2(18), Icon = icon ?? FontAwesome.Solid.ArrowRight },
-                };
-            }
-        }
 
         /// <summary>The bottom bar's big slanted buttons (Back, Watch Replay, Play Again): a colour fading to a lighter edge.</summary>
         private partial class BigButton : OsuClickableContainer
