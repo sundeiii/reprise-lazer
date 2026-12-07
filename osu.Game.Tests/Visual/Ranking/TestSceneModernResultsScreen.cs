@@ -24,6 +24,9 @@ using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Osu.Objects;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
+using osu.Game.Screens.Footer;
+using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
 using osu.Game.Screens.Ranking.Modern;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Screens.RankingV2.Argon;
@@ -38,6 +41,8 @@ namespace osu.Game.Tests.Visual.Ranking
         public static Action<string>? Screenshot;
 
         private bool exported;
+        private ModernResultsScreen modern = null!;
+        private ScreenFooter footer = null!;
         private readonly Bindable<double?> performance = new Bindable<double?>();
         private readonly Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
         private readonly Bindable<bool> favourited = new Bindable<bool>();
@@ -122,7 +127,16 @@ namespace osu.Game.Tests.Visual.Ranking
                         RelativeSizeAxes = Axes.Both,
                         Colour = ColourInfo.GradientVertical(Color4Extensions.FromHex("e05a7a"), Color4Extensions.FromHex("6a3a8c")),
                     },
-                    new ModernResultsScreen(score, () => { }, () => { }, details),
+                    modern = new ModernResultsScreen(score, () => { }, () => { }, details),
+                    // The game's footer, with what the screen puts in it (as the results screen has it shown).
+                    new PopoverContainer { RelativeSizeAxes = Axes.Both, Child = footer = new ScreenFooter() },
+                };
+
+                footer.OnLoadComplete += _ =>
+                {
+                    footer.Show();
+                    var content = modern.CreateFooterContent();
+                    footer.SetButtons(content.LeftButtons!().ToList(), content.RightButtons!().ToList(), Direction.Horizontal);
                 };
             }
         }
@@ -262,27 +276,31 @@ namespace osu.Game.Tests.Visual.Ranking
         [Test]
         public void TestAdvancedInfo()
         {
-            AddStep("open advanced info", () => this.ChildrenOfType<OsuClickableContainer>()
-                                                     .First(b => b.ChildrenOfType<OsuSpriteText>().Any(t => t.Text == "More Info"))
-                                                     .TriggerClick());
+            AddStep("open more statistics", () => footerButton("More statistics").TriggerClick());
             // osu!'s extended statistics view, on its page (shown over the main one).
             AddUntilStep("more statistics shown", () => this.ChildrenOfType<MoreStatisticsView>().SingleOrDefault()?.FindClosestParent<OsuScrollContainer>()?.Parent?.Alpha == 1);
+            AddAssert("its button lit", () => footerButton("More statistics").OverlayState.Value == Visibility.Visible);
             AddWaitStep("let it settle", 15);
             AddStep("screenshot", () => Screenshot?.Invoke("modern-advanced"));
             AddWaitStep("saved", 5);
+            AddStep("back", () => modern.CloseExtendedPage());
+            AddUntilStep("main page again", () => this.ChildrenOfType<MoreStatisticsView>().Single().FindClosestParent<OsuScrollContainer>()!.Parent!.Alpha == 0);
+            AddAssert("its button off", () => footerButton("More statistics").OverlayState.Value == Visibility.Hidden);
+            AddAssert("back from the main page leaves", () => !modern.CloseExtendedPage());
         }
 
         [Test]
         public void TestRanking()
         {
-            AddStep("open ranking", () => this.ChildrenOfType<OsuClickableContainer>()
-                                              .First(b => b.ChildrenOfType<OsuSpriteText>().Any(t => t.Text == "Ranking") && b.Width == 150)
-                                              .TriggerClick());
+            AddStep("open ranking", () => footerButton("Ranking").TriggerClick());
             AddUntilStep("ranking shown", () => this.ChildrenOfType<RankingPage>().SingleOrDefault()?.Alpha == 1);
             AddWaitStep("let it settle", 15);
             AddStep("screenshot", () => Screenshot?.Invoke("modern-ranking"));
             AddWaitStep("saved", 5);
         }
+
+        private ScreenFooterButton footerButton(string text) =>
+            footer.ChildrenOfType<ScreenFooterButton>().First(b => b.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == text));
 
         [Test]
         public void TestFavouriteAndExport()
@@ -290,6 +308,8 @@ namespace osu.Game.Tests.Visual.Ranking
             AddAssert("not exported", () => !exported);
             AddStep("toggle favourite", () => favourited.Value = !favourited.Value);
             AddAssert("favourited", () => favourited.Value);
+            AddStep("save replay", () => footerButton("Save Replay").TriggerClick());
+            AddAssert("exported", () => exported);
         }
     }
 }

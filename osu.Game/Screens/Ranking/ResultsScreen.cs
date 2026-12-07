@@ -512,8 +512,9 @@ namespace osu.Game.Screens.Ranking
             stableContent.Alpha = replaced ? 1 : 0;
             lazerAudio.Volume.Value = modern ? 0 : 1;
 
-            // osu!stable's layout (and the redesigned screen) have their own back button instead of the game's.
-            FooterContent.Value = ScreenFooterContent.Legacy(showBackButton: !replaced);
+            // osu!stable's layout has its own back button instead of the game's; the redesigned screen the game's footer as osu!'s new
+            // results screen has it.
+            updateFooter();
 
             if (stable != stableShown)
             {
@@ -631,6 +632,15 @@ namespace osu.Game.Screens.Ranking
             stableContent.Child = modern
                 ? new Modern.ModernResultsScreen(score!, retry, watchReplay, details, modernSounds, rank => PlayApplause(rank, fromRedesign: true))
                 : new LegacyRankingScreen(score!, retry, watchReplay, details);
+            updateFooter();
+        }
+
+        private void updateFooter()
+        {
+            if (stableContent.Alpha > 0 && stableContent.Children.FirstOrDefault() is Modern.ModernResultsScreen modernScreen)
+                FooterContent.Value = modernScreen.CreateFooterContent();
+            else
+                FooterContent.Value = ScreenFooterContent.Legacy(showBackButton: stableContent.Alpha == 0);
         }
 
         // The player's best place on the beatmap: as the results open, and again once the server has processed this play (until then a new
@@ -1057,6 +1067,10 @@ namespace osu.Game.Screens.Ranking
 
         public override bool OnBackButton()
         {
+            // The redesigned screen's Ranking or More statistics page: back to its main one first.
+            if (stableContent.Alpha > 0 && stableContent.Children.FirstOrDefault() is Modern.ModernResultsScreen modernScreen && modernScreen.CloseExtendedPage())
+                return true;
+
             if (StatisticsPanel.State.Value == Visibility.Visible)
             {
                 StatisticsPanel.Hide();

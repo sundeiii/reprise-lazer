@@ -24,6 +24,8 @@ using osu.Game.Online.API.Requests;
 using osu.Game.Overlays;
 using osu.Framework.Threading;
 using osu.Game.Scoring;
+using osu.Game.Localisation;
+using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Beatmaps;
 using osu.Game.Screens.RankingV2.Argon;
@@ -67,9 +69,6 @@ namespace osu.Game.Screens.Ranking.Modern
 
         [Resolved]
         private OsuColour colours { get; set; } = null!;
-
-        [Resolved]
-        private ScreenshotManager? screenshots { get; set; }
 
         private IBindable<double?> performance = null!;
 
@@ -190,7 +189,6 @@ namespace osu.Game.Screens.Ranking.Modern
                         }
                     },
                 },
-                designScale(createBottomBar()),
             };
 
             animatables.AddRange(new IAnimatableSkinnable[] { rankDisplay, beatmapPanel, playerPanel, totalScorePanel, statisticsGrid });
@@ -403,8 +401,8 @@ namespace osu.Game.Screens.Ranking.Modern
                 new OsuScrollContainer
                 {
                     RelativeSizeAxes = Axes.Both,
-                    // Clear of the bottom bar (80 of the design's 1080).
-                    Height = 1 - 80 / 1080f,
+                    // Clear of the game's footer.
+                    Padding = new MarginPadding { Bottom = ScreenFooter.HEIGHT },
                     Child = new FillFlowContainer
                     {
                         RelativeSizeAxes = Axes.X,
@@ -463,8 +461,80 @@ namespace osu.Game.Screens.Ranking.Modern
             }
         }
 
-        /// <summary>Over to a page (the bottom bar's tabs), or back to the main one from it.</summary>
+        /// <summary>Over to a page (the footer's buttons), or back to the main one from it.</summary>
         private void togglePage(Page page) => showPage(currentPage == page ? Page.Main : page);
+
+        /// <summary>Back to the main page from another (the back button's first press there, as osu!'s results screen has it).</summary>
+        public bool CloseExtendedPage()
+        {
+            if (currentPage == Page.Main)
+                return false;
+
+            showPage(Page.Main);
+            return true;
+        }
+
+        // The footer's buttons can be made before this screen has loaded (its colours resolved).
+        private static readonly OsuColour footerColours = new OsuColour();
+
+        private ScreenFooterButton? rankingButton;
+        private ScreenFooterButton? moreStatisticsButton;
+
+        /// <summary>
+        /// The game's footer as osu!'s new results screen has it (ArgonResultsFooter): Ranking and More statistics on the left (lit while
+        /// their page is open), Watch Replay and Play Again on the right, the game's back button. Ours third (where osu!'s unfinished Catalogue
+        /// is; three fit at 4:3): Save Replay. (Screenshots: the game's own key.)
+        /// </summary>
+        public ScreenFooterContent CreateFooterContent() => ScreenFooterContent.Argon(
+            leftButtons: () => new[]
+            {
+                rankingButton = new ScreenFooterButton
+                {
+                    Icon = OsuIcon.Ranking,
+                    Text = ResultsScreenStrings.RankingFooterButtonText,
+                    AccentColour = footerColours.Green1,
+                    Action = () => togglePage(Page.Ranking),
+                },
+                moreStatisticsButton = new ScreenFooterButton
+                {
+                    Icon = OsuIcon.Information,
+                    Text = ResultsScreenStrings.MoreStatisticsFooterButtonText,
+                    AccentColour = footerColours.Blue1,
+                    Action = () => togglePage(Page.AdvancedInfo),
+                },
+                new ScreenFooterButton
+                {
+                    Icon = FontAwesome.Solid.Download,
+                    Text = "Save Replay",
+                    AccentColour = footerColours.Blue1,
+                    Action = details.ExportReplay,
+                    Enabled = { Value = details.ExportReplay != null },
+                },
+            },
+            rightButtons: () => new ShearedButton[]
+            {
+                // As osu!'s: widths that don't overflow at 4:3.
+                new ShearedButtonWithIcon
+                {
+                    Width = 150,
+                    Text = ResultsScreenStrings.WatchReplayFooterButtonText,
+                    Icon = OsuIcon.Reel,
+                    Action = watchReplay,
+                    Enabled = { Value = watchReplay != null },
+                    DarkerColour = footerColours.Lime3,
+                    LighterColour = footerColours.Lime1,
+                },
+                new ShearedButtonWithIcon
+                {
+                    Width = 150,
+                    Text = ResultsScreenStrings.PlayAgainFooterButtonText,
+                    Icon = OsuIcon.ArrowCycle,
+                    Action = retry,
+                    Enabled = { Value = retry != null },
+                    DarkerColour = footerColours.Blue3,
+                    LighterColour = footerColours.Blue1,
+                },
+            });
 
         /// <summary>A page (the advanced info and ranking made the first time they're shown).</summary>
         private void showPage(Page page)
@@ -480,61 +550,12 @@ namespace osu.Game.Screens.Ranking.Modern
             mainPage.FadeTo(page == Page.Main ? 1 : 0, 200, Easing.OutQuint);
             moreStatisticsPage?.FadeTo(page == Page.AdvancedInfo ? 1 : 0, 200, Easing.OutQuint);
             rankingPage?.FadeTo(page == Page.Ranking ? 1 : 0, 200, Easing.OutQuint);
+
+            rankingButton?.OverlayState.Value = page == Page.Ranking ? Visibility.Visible : Visibility.Hidden;
+            moreStatisticsButton?.OverlayState.Value = page == Page.AdvancedInfo ? Visibility.Visible : Visibility.Hidden;
         }
 
         // ── the bottom bar ───────────────────────────────────────────────────────────────────
-
-        private Drawable createBottomBar() => new Container
-        {
-            Anchor = Anchor.BottomLeft,
-            Origin = Anchor.BottomLeft,
-            RelativeSizeAxes = Axes.X,
-            Height = 80,
-            Children = new Drawable[]
-            {
-                new Box
-                {
-                    Anchor = Anchor.BottomLeft,
-                    Origin = Anchor.BottomLeft,
-                    RelativeSizeAxes = Axes.X,
-                    Height = 51,
-                    Colour = BACKGROUND_5,
-                },
-                new FillFlowContainer
-                {
-                    X = 47,
-                    AutoSizeAxes = Axes.Both,
-                    Direction = FillDirection.Horizontal,
-                    // An even 4px between the tabs' slanted edges (each tab's shape stays within its width).
-                    Spacing = new Vector2(-6, 0),
-                    Children = new Drawable[]
-                    {
-                        new BigButton("Back", FontAwesome.Solid.ArrowCircleLeft, Color4Extensions.FromHex("de31ae"), Color4Extensions.FromHex("ff86dd"), details.Back, iconFirst: true)
-                        {
-                            Margin = new MarginPadding { Top = 0, Right = 26 },
-                        },
-                        new TabButton("Save Replay", FontAwesome.Solid.Download, Color4Extensions.FromHex("66ccff"), details.ExportReplay),
-                        new TabButton("Screenshot", FontAwesome.Solid.Camera, Color4Extensions.FromHex("ff66ab"), () => screenshots?.TakeScreenshotAsync()),
-                        new TabButton("Ranking", FontAwesome.Solid.Sitemap, Color4Extensions.FromHex("8c66ff"), () => togglePage(Page.Ranking)),
-                        new TabButton("More Info", FontAwesome.Solid.InfoCircle, Color4Extensions.FromHex("8c66ff"), () => togglePage(Page.AdvancedInfo)),
-                    }
-                },
-                new FillFlowContainer
-                {
-                    Anchor = Anchor.TopRight,
-                    Origin = Anchor.TopRight,
-                    X = -40,
-                    AutoSizeAxes = Axes.Both,
-                    Direction = FillDirection.Horizontal,
-                    Spacing = new Vector2(-6, 0),
-                    Children = new Drawable[]
-                    {
-                        new BigButton("Watch Replay", FontAwesome.Solid.PlayCircle, Color4Extensions.FromHex("7fcc33"), Color4Extensions.FromHex("b2ff66"), watchReplay),
-                        new BigButton("Play Again", FontAwesome.Solid.Redo, Color4Extensions.FromHex("3399cc"), Color4Extensions.FromHex("66ccff"), retry, width: 338),
-                    }
-                },
-            }
-        };
 
         // ── parts ────────────────────────────────────────────────────────────────────────────
 
@@ -579,140 +600,5 @@ namespace osu.Game.Screens.Ranking.Modern
         /// in the light orange lazer writes those stars in.
         /// </summary>
         public static Color4 DifficultyNameColour(OsuColour colours, double stars) => stars >= 6.5 ? colours.Orange1 : colours.ForStarDifficulty(stars);
-
-        /// <summary>The bottom bar's big slanted buttons (Back, Watch Replay, Play Again): a colour fading to a lighter edge.</summary>
-        private partial class BigButton : OsuClickableContainer
-        {
-            private readonly Container body;
-
-            public BigButton(string text, IconUsage icon, Color4 colour, Color4 light, Action? action, bool iconFirst = false, float width = 238)
-            {
-                Action = action;
-                Size = new Vector2(width, 70);
-                Alpha = action != null ? 1 : 0;
-
-                var label = new OsuSpriteText
-                {
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    // Off the middle, away from the icon.
-                    X = iconFirst ? 20 : -24,
-                    Text = text,
-                    Font = OsuFont.TorusAlternate.With(size: 20, weight: FontWeight.SemiBold),
-                };
-                var symbol = new SpriteIcon
-                {
-                    Anchor = iconFirst ? Anchor.CentreLeft : Anchor.CentreRight,
-                    Origin = Anchor.Centre,
-                    X = iconFirst ? 48 : -40,
-                    Size = new Vector2(30),
-                    Icon = icon,
-                };
-
-                Child = body = new Container
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Children = new Drawable[]
-                    {
-                        new SlantedBox(ColourInfo.GradientVertical(colour, colour), edge: light, cornerRadius: 10) { RelativeSizeAxes = Axes.Both },
-                        symbol,
-                        label,
-                    }
-                };
-            }
-
-            protected override bool OnHover(HoverEvent e)
-            {
-                body.FadeColour(Color4.White.Opacity(0.85f), 100);
-                return base.OnHover(e);
-            }
-
-            protected override void OnHoverLost(HoverLostEvent e)
-            {
-                body.FadeColour(Color4.White, 100);
-                base.OnHoverLost(e);
-            }
-        }
-
-        /// <summary>The bottom bar's tabs (Save Replay, Screenshot, Ranking, More Info): an icon over a label, a coloured line under.</summary>
-        private partial class TabButton : OsuClickableContainer
-        {
-            private readonly Box glow;
-
-            private const float width = 150;
-            private const float height = 80;
-
-            // Sheared about its top, as SlantedBox is: the top starts this far in, the bottom at the left edge, so it stays within its
-            // own width (it reached under the tab to its left).
-            private const float slant = SHEAR * height;
-
-            /// <summary>How far right of the button's middle the slanted shape's middle is, at <paramref name="y"/> from its top.</summary>
-            private static float across(float y) => slant * (0.5f - y / height);
-
-            public TabButton(string text, IconUsage icon, Color4 colour, Action? action)
-            {
-                Action = action;
-                Size = new Vector2(width, height);
-                Alpha = action != null ? 1 : 0.4f;
-
-                Children = new Drawable[]
-                {
-                    new Container
-                    {
-                        X = slant,
-                        Size = new Vector2(width - slant, height),
-                        Shear = new Vector2(SHEAR, 0),
-                        Masking = true,
-                        CornerRadius = 10,
-                        Children = new Drawable[]
-                        {
-                            new Box { RelativeSizeAxes = Axes.Both, Colour = BACKGROUND_3 },
-                            glow = new Box { RelativeSizeAxes = Axes.Both, Colour = ColourInfo.GradientVertical(colour.Opacity(0), colour.Opacity(0.25f)) },
-                        }
-                    },
-                    new SpriteIcon
-                    {
-                        Anchor = Anchor.TopCentre,
-                        Origin = Anchor.TopCentre,
-                        // Each piece centred on the slant at its own height.
-                        X = across(11 + 22 / 2f),
-                        Y = 11,
-                        Size = new Vector2(22),
-                        Icon = icon,
-                    },
-                    new OsuSpriteText
-                    {
-                        Anchor = Anchor.TopCentre,
-                        Origin = Anchor.TopCentre,
-                        X = across(44 + 8),
-                        Y = 44,
-                        Text = text,
-                        Font = OsuFont.TorusAlternate.With(size: 16, weight: FontWeight.SemiBold),
-                    },
-                    new Container
-                    {
-                        Anchor = Anchor.BottomCentre,
-                        Origin = Anchor.BottomCentre,
-                        X = across(height - 1.5f),
-                        Size = new Vector2(121, 3),
-                        Masking = true,
-                        CornerRadius = 1.5f,
-                        Child = new Box { RelativeSizeAxes = Axes.Both, Colour = colour },
-                    },
-                };
-            }
-
-            protected override bool OnHover(HoverEvent e)
-            {
-                glow.FadeTo(2, 100);
-                return base.OnHover(e);
-            }
-
-            protected override void OnHoverLost(HoverLostEvent e)
-            {
-                glow.FadeTo(1, 100);
-                base.OnHoverLost(e);
-            }
-        }
     }
 }
