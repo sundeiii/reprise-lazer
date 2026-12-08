@@ -654,7 +654,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             }
 
             // Out of its pp if full combo'd (with its accuracy so far), not a perfect play's.
-            stats.FullComboPerformancePoints.BindValueChanged(v => maxPp.Text = $"/ {v.NewValue.ToString(@"#,0", CultureInfo.InvariantCulture)}PP if FC", true);
+            stats.FullComboPerformancePoints.BindValueChanged(v => maxPp.Text = $"/ {v.NewValue.ToString(@"#,0", CultureInfo.InvariantCulture)} pp if FC", true);
             stats.Oks.BindValueChanged(v => oks.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);
             stats.Mehs.BindValueChanged(v => mehs.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);
             stats.Misses.BindValueChanged(v => misses.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);

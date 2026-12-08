@@ -54,7 +54,7 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddUntilStep("into the map", () => Player.GameplayClockContainer.CurrentTime > Beatmap.Value.Beatmap.HitObjects[40].StartTime);
             AddUntilStep("pp going up", () => stats().PerformancePoints.Value > 0);
             AddAssert("no more than the most", () => stats().PerformancePoints.Value <= stats().MaxPerformancePoints.Value);
-            AddAssert("if FC shown", () => texts().Any(t => t == $"/ {stats().FullComboPerformancePoints.Value:#,0}PP if FC"));
+            AddAssert("if FC shown", () => texts().Any(t => t == $"/ {stats().FullComboPerformancePoints.Value:#,0} pp if FC"));
             AddAssert("map shown", () => texts().Any(t => t == Beatmap.Value.BeatmapInfo.DifficultyName));
             AddAssert("hits shown", () => texts().Count(t => t == "0") >= 3);
             AddWaitStep("settle", 5);
