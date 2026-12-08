@@ -1239,7 +1239,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
         }
 
         /// <summary>A line of text, scrolling round (8s a turn, its copy 20px behind) when it's wider than its place, as the overlay's titles do.</summary>
-        private partial class Marquee : CompositeDrawable
+        /// <summary>A line of text that scrolls round (a gap, then itself again) when it's wider than its room.</summary>
+        internal partial class Marquee : CompositeDrawable
         {
             private readonly FontUsage font;
             private readonly float lineHeight;
@@ -1276,10 +1277,13 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 }
             }
 
+            public bool Shadow { get; init; }
+
             private OsuSpriteText line() => new OsuSpriteText
             {
                 Text = text,
                 Font = font,
+                Shadow = Shadow,
             };
 
             protected override void UpdateAfterChildren()

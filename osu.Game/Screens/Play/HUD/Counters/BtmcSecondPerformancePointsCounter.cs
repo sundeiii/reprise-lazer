@@ -77,13 +77,15 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private OsuSpriteText mehs = null!;
         private OsuSpriteText misses = null!;
         private Container background = null!;
-        private OsuSpriteText title = null!;
+        private BtmcPerformancePointsCounter.Marquee title = null!;
         private OdometerText bpm = null!;
         private OsuSpriteText stars = null!;
         private OsuSpriteText cs = null!;
         private OsuSpriteText ar = null!;
         private OsuSpriteText od = null!;
         private OsuSpriteText hp = null!;
+
+        private const float title_x = edge_top + 10 * slant + edge_width + 6;
 
         private double rate = 1;
 
@@ -197,11 +199,11 @@ namespace osu.Game.Screens.Play.HUD.Counters
                         Size = new Vector2(width, edge_width),
                         Colour = teal,
                     },
-                    title = new OsuSpriteText
+                    // Scrolling round when it's longer than the card.
+                    title = new BtmcPerformancePointsCounter.Marquee(torus(15), 1.2f, width - title_x - 8)
                     {
-                        X = edge_top + 10 * slant + edge_width + 6,
-                        Y = 8,
-                        Font = torus(15),
+                        X = title_x,
+                        Y = 7,
                         Shadow = true,
                     },
                 },
