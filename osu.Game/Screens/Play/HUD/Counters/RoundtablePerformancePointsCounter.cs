@@ -32,7 +32,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
     /// Reprise: a pp counter in the look of The Roundtable (Spoo's "The Roundtable 2026" skin, BTMC's team's): a dark red space panel with its
     /// thin gold border, stars and a big striped red planet in it; the play's mods by the skin's ringed "MODS" planet; the map (its background,
     /// title, difficulty, star rating with the play's mods, BPM, CS, AR, OD and HP, labelled in the skin's gold); its 100s, 50s and misses over
-    /// bars in the skin's judgement colours; and its pp, in the current skin's score digits, out of the map's most.
+    /// bars in the skin's judgement colours; and its pp, in the current skin's score digits, out of its pp if full combo'd.
     /// </summary>
     public partial class RoundtablePerformancePointsCounter : CompositeDrawable, ISerialisableDrawable
     {
@@ -398,7 +398,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
 
         private static OsuSpriteText value() => new OsuSpriteText { Font = torus(13), Text = @"0", Shadow = true };
 
-        // Its 100s, 50s and misses over bars in the skin's colours, and its pp out of the map's most.
+        // Its 100s, 50s and misses over bars in the skin's colours, and its pp out of its pp if full combo'd.
         private Drawable createScore() => new Container
         {
             X = right_x + 8,
@@ -653,7 +653,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 });
             }
 
-            stats.MaxPerformancePoints.BindValueChanged(v => maxPp.Text = $"/ {v.NewValue.ToString(@"#,0", CultureInfo.InvariantCulture)}", true);
+            // Out of its pp if full combo'd (with its accuracy so far), not a perfect play's.
+            stats.FullComboPerformancePoints.BindValueChanged(v => maxPp.Text = $"/ {v.NewValue.ToString(@"#,0", CultureInfo.InvariantCulture)} FC", true);
             stats.Oks.BindValueChanged(v => oks.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);
             stats.Mehs.BindValueChanged(v => mehs.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);
             stats.Misses.BindValueChanged(v => misses.Text = v.NewValue.ToString(CultureInfo.InvariantCulture), true);
