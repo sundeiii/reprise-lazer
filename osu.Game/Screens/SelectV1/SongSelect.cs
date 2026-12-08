@@ -160,6 +160,8 @@ namespace osu.Game.Screens.SelectV1
 
         private Bindable<bool> configBackgroundBlur = null!;
 
+        private Bindable<bool> configStoryboard = null!;
+
         [BackgroundDependencyLoader(true)]
         private void load(AudioManager audio, OsuColour colours, ManageCollectionsDialog? manageCollectionsDialog, DifficultyRecommender? recommender, OsuConfigManager config)
         {
@@ -170,6 +172,16 @@ namespace osu.Game.Screens.SelectV1
                     return;
 
                 ApplyToBackground(applyBlurToBackground);
+            });
+
+            // Reprise: the map's storyboard and video behind song select (OsuSetting.SongSelectStoryboard), as the new song select has it.
+            configStoryboard = config.GetBindable<bool>(OsuSetting.SongSelectStoryboard);
+            configStoryboard.BindValueChanged(_ =>
+            {
+                if (!this.IsCurrentScreen())
+                    return;
+
+                ApplyToBackground(b => b.WithStoryboard = configStoryboard.Value);
             });
 
             // initial value transfer is required for FilterControl (it uses our re-cached bindables in its async load for the initial filter).
@@ -882,6 +894,7 @@ namespace osu.Game.Screens.SelectV1
             {
                 ApplyToBackground(backgroundModeBeatmap =>
                 {
+                    backgroundModeBeatmap.WithStoryboard = configStoryboard.Value;
                     backgroundModeBeatmap.Beatmap = beatmap;
                     backgroundModeBeatmap.IgnoreUserSettings.Value = true;
                     backgroundModeBeatmap.FadeColour(Color4.White, 250);
@@ -910,6 +923,9 @@ namespace osu.Game.Screens.SelectV1
                 BeatmapOptions.Hide();
             }
         }
+
+        // Reprise: with the map's storyboard and video when OsuSetting.SongSelectStoryboard is on.
+        protected override BackgroundScreen CreateBackground() => new BackgroundScreenBeatmap(Beatmap.Value) { WithStoryboard = configStoryboard.Value };
 
         private void applyBlurToBackground(BackgroundScreenBeatmap backgroundModeBeatmap)
         {

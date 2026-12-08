@@ -36,6 +36,7 @@ namespace osu.Game.Tests.Visual.SongSelect
         private RealmRulesetStore rulesets = null!;
         private RealmDetachedBeatmapStore beatmapStore = null!;
         private TestPlaySongSelect songSelect = null!;
+        private OsuConfigManager config = null!;
 
         [Cached]
         private readonly LeaderboardManager leaderboardManager = new LeaderboardManager();
@@ -69,7 +70,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             dependencies.Cache(rulesets = new RealmRulesetStore(Realm));
             dependencies.Cache(Realm);
             dependencies.Cache(beatmaps = new BeatmapManager(LocalStorage, Realm, null, Dependencies.Get<AudioManager>(), Resources, Dependencies.Get<GameHost>(), Beatmap.Default));
-            var config = new OsuConfigManager(LocalStorage);
+            config = new OsuConfigManager(LocalStorage);
             dependencies.Cache(config);
             dependencies.Cache(new ScoreManager(rulesets, () => beatmaps, LocalStorage, Realm, API, config));
             dependencies.CacheAs<BeatmapStore>(beatmapStore = new RealmDetachedBeatmapStore());
@@ -110,7 +111,17 @@ namespace osu.Game.Tests.Visual.SongSelect
             // The mod select's multiplier (and ranked state) needs the ruleset: it showed 1.00x whatever the mods.
             AddAssert("mod select has the ruleset", () => songSelect.ModSelectOverlay.Ruleset.Value, () => Is.EqualTo(Ruleset.Value));
             AddAssert("mod select has the beatmap", () => songSelect.ModSelectOverlay.Beatmap.Value, () => Is.EqualTo(Beatmap.Value));
+
+            // Its "Storyboard and video in the background" setting (it did nothing here, only in the new song select).
+            AddStep("storyboard setting on", () => config.SetValue(OsuSetting.SongSelectStoryboard, true));
+            AddUntilStep("background with the storyboard", () => background()?.WithStoryboard, () => Is.True);
+            AddStep("storyboard setting off", () => config.SetValue(OsuSetting.SongSelectStoryboard, false));
+            AddUntilStep("background without it", () => background()?.WithStoryboard, () => Is.False);
+            AddStep("storyboard setting on", () => config.SetValue(OsuSetting.SongSelectStoryboard, true));
+            AddUntilStep("background with it again", () => background()?.WithStoryboard, () => Is.True);
         }
+
+        private Screens.Backgrounds.BackgroundScreenBeatmap? background() => this.ChildrenOfType<Screens.Backgrounds.BackgroundScreenBeatmap>().LastOrDefault();
 
         private partial class TestPlaySongSelect : PlaySongSelect
         {
