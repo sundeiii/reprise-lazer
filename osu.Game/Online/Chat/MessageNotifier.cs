@@ -106,7 +106,9 @@ namespace osu.Game.Online.Chat
                 return;
 
             // Only send notifications if ChatOverlay or the target channel aren't visible, or if the window is unfocused
-            if (chatOverlay.IsPresent && channelManager.CurrentChannel.Value == channel && host.IsActive.Value)
+            // (Reprise: open, not just present: the stable chat stays on the screen while it's closed, for its ticker, so a message in its
+            // current tab never notified.)
+            if (chatOverlay.State.Value == osu.Framework.Graphics.Containers.Visibility.Visible && channelManager.CurrentChannel.Value == channel && host.IsActive.Value)
                 return;
 
             // Reprise: a conversation's unread messages arriving together (its history, loaded when it opens) give one notification, the
