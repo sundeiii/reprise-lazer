@@ -457,13 +457,12 @@ namespace osu.Game.Screens.Ranking.Modern
             // Its pp as the screen has it (the server's, coming in later).
             performance.BindValueChanged(_ => updateOpenedScoreRanking());
 
-            // Its place: from the leaderboard it was opened from, else the beatmap's (A Relax or Autopilot play: that mode's), found
-            // among its top scores or as the player's own best. Not on it (not the player's best, or not ranked): none.
-            int? known = details.UserBestPosition.Value ?? score.Position;
-
-            if (known != null || !api.IsLoggedIn || score.BeatmapInfo?.OnlineID is not > 0 || score.OnlineID <= 0 && score.LegacyOnlineID <= 0)
+            // Its place on the beatmap's global board (a Relax or Autopilot play: that mode's), found among its top scores or as the
+            // player's own best. Not the place on the board it was opened from: opened from Country or Friends, #1 there isn't #1 on
+            // the map. Not on it (not the player's best, or not ranked): none.
+            if (!api.IsLoggedIn || score.BeatmapInfo?.OnlineID is not > 0 || score.OnlineID <= 0 && score.LegacyOnlineID <= 0)
             {
-                setOpenedScorePosition(known);
+                setOpenedScorePosition(null);
                 return;
             }
 

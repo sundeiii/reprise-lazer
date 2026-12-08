@@ -63,7 +63,9 @@ namespace osu.Game.Tests.Visual.Ranking
                 score.Accuracy = 0.9768;
                 score.MaxCombo = 1_402;
                 score.Rank = ScoreRank.S;
+                // #1 on the board it was opened from (as from Country), 3rd on the map's global board: the place shown is the global one.
                 score.Position = 1;
+                score.OnlineID = 102;
                 score.PP = 284;
                 score.Mods = new osu.Game.Rulesets.Mods.Mod[] { new OsuModHardRock(), new OsuModHidden(), new OsuModDoubleTime { SpeedChange = { Value = 1.16 } } };
                 score.Statistics[HitResult.Great] = 1_201;
@@ -284,7 +286,7 @@ namespace osu.Game.Tests.Visual.Ranking
             AddUntilStep("overall ranking filled in", () =>
             {
                 var texts = this.ChildrenOfType<GlobalStatisticsUpdatePanel>().Single().ChildrenOfType<OsuSpriteText>().Select(t => t.Text.ToString()).ToList();
-                return texts.Any(t => t.StartsWith('#')) && texts.Any(t => t.EndsWith("pp", StringComparison.Ordinal));
+                return texts.Contains("#3") && texts.Any(t => t.EndsWith("pp", StringComparison.Ordinal));
             });
             AddWaitStep("let it settle", 15);
             AddStep("screenshot", () => Screenshot?.Invoke("modern-advanced"));
