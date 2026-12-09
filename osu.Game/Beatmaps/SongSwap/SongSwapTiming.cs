@@ -161,7 +161,8 @@ namespace osu.Game.Beatmaps.SongSwap
             // A bar of the map (its meter where it's lined up), for moving the song without breaking its phrases.
             double bar = Math.Max(1, map.ControlPointInfo.TimingPointAt(SyncTime(map)).TimeSignature.Numerator);
 
-            var anchors = new List<(Anchor by, double offset)>();
+            // Each with the map beat (a downbeat) it's lined up on.
+            var anchors = new List<(Anchor by, double offset, double mapBeat)>();
             addAnchor(Anchor.Kiai, KiaiTime(map), KiaiTime(song));
             // Each one's best part: its kiai, else its preview point. A kiai starts exactly on its chorus, a preview point only roughly where
             // its mapper liked (a bootleg's 3 beats before its chorus, the map's on its own), so where only one has a kiai, its kiai's start is
@@ -174,23 +175,25 @@ namespace osu.Game.Beatmaps.SongSwap
 
             Anchor by;
             double offset;
+            // Where on the map the song's bars are lined up with the map's (null: only by beats, not bars).
+            double? alignedAt = null;
             bool looping = false;
             int exact = anchors.FindIndex(a => fits(a.offset));
 
             if (exact >= 0)
-                (by, offset) = anchors[exact];
+                (by, offset, alignedAt) = anchors[exact];
             else if (earliest <= latest + 1e-7)
             {
                 // Long enough, but not where it'd be best: moved by whole bars (its phrases kept on the map's), else whole beats, else as
                 // little as covering the map takes (a tight fit can need a fractional offset).
-                var shifted = anchors.Select(a => (a.by, preferred: a.offset, offset: shiftedIntoRange(a.offset, bar)))
+                var shifted = anchors.Select(a => (a.by, preferred: a.offset, offset: shiftedIntoRange(a.offset, bar), a.mapBeat))
                                      .Where(a => a.offset != null)
                                      .OrderBy(a => Math.Abs(a.offset!.Value - a.preferred))
                                      .ThenBy(a => a.by)
                                      .ToList();
 
                 if (shifted.Count > 0)
-                    (by, offset) = (shifted[0].by, shifted[0].offset!.Value);
+                    (by, offset, alignedAt) = (shifted[0].by, shifted[0].offset!.Value, shifted[0].mapBeat);
                 else
                 {
                     by = anchors[0].by;
@@ -205,7 +208,7 @@ namespace osu.Game.Beatmaps.SongSwap
                     throw new InvalidOperationException("The replacement song is too short after matching the map's tempo. Pick a longer song, or turn on looping.");
 
                 // Its best part where it's best; only moved (by whole bars) if it'd start after the map's first note. The end's looped.
-                (by, offset) = anchors[0];
+                (by, offset, alignedAt) = anchors[0];
                 if (offset > latest + 1e-7)
                     offset -= Math.Ceiling((offset - latest - 1e-7) / bar) * bar;
                 looping = true;
@@ -251,6 +254,9 @@ namespace osu.Game.Beatmaps.SongSwap
                 }
             }
 
+            if (alignedAt != null)
+                pieces = withOddBars(pieces, alignedAt.Value);
+
             var sections = new List<Section>();
             foreach (var piece in pieces)
                 addPiece(piece.from, piece.to, piece.mapBeat, piece.seam);
@@ -272,9 +278,10 @@ namespace osu.Game.Beatmaps.SongSwap
 
                 double at = target.BeatAt(mapTime.Value) + factor * (songDownbeat - songBeat);
                 double mapPhase = barPhase(map, target, at, out double mapBar);
-                double o = at + toDownbeat(mapPhase, mapBar, mapLoose) - factor * songDownbeat;
+                double mapDownbeat = at + toDownbeat(mapPhase, mapBar, mapLoose);
+                double o = mapDownbeat - factor * songDownbeat;
 
-                anchors.Add((anchor, Math.Round(o, 6)));
+                anchors.Add((anchor, Math.Round(o, 6), mapDownbeat));
             }
 
             // Beats to a downbeat from this far into a bar: the nearest one, or (loose) the one at or after it, within half a beat before.
@@ -282,6 +289,79 @@ namespace osu.Game.Beatmaps.SongSwap
                 loose ? (phase <= 0.5 ? -phase : bar - phase) : (phase <= bar / 2 ? -phase : bar - phase);
 
             bool fits(double o) => o >= earliest - 1e-7 && o <= latest + 1e-7;
+
+            // Reprise: the song's bars kept on the map's on both sides of each of the map's odd bars (snow storm -euphoria-'s 2 beats before its
+            // last chorus: its bars start again 2 beats off the old ones there). The song, with no odd bar of its own there, lined up on the
+            // map's chorus was half a bar off the map's phrases before it (84 seconds of the map: on the beat, yet off), so it jumps there as
+            // the map's music does: at the odd bar's start, by as many beats as it's short (forward, its lead-in into the chorus kept).
+            List<(double from, double to, double mapBeat, bool seam)> withOddBars(List<(double from, double to, double mapBeat, bool seam)> plan, double alignedBeat)
+            {
+                var regions = BarRegions(map, target, bar, target.BeatAt(playStart), target.BeatAt(playEnd));
+                if (regions.Count < 2)
+                    return plan;
+
+                int aligned = regions.FindLastIndex(r => r.start <= alignedBeat + 1e-6);
+                if (aligned < 0)
+                    aligned = 0;
+
+                // How much later (map beats) the song is in each region than where it's lined up.
+                double[] delta = new double[regions.Count];
+                for (int r = aligned - 1; r >= 0; r--)
+                    delta[r] = delta[r + 1] + jump(regions[r].phase - regions[r + 1].phase);
+                for (int r = aligned + 1; r < regions.Count; r++)
+                    delta[r] = delta[r - 1] - jump(regions[r - 1].phase - regions[r].phase);
+
+                // Still from the map's first note to its end (else the other way round by a bar: beats repeated rather than skipped).
+                if (offset + delta[0] > latest + 1e-7)
+                    delta[0] -= bar;
+                if (!looping && plan.Count == 1 && offset + delta[^1] < earliest - 1e-7)
+                    delta[^1] += bar;
+                if (offset + delta[0] > latest + 1e-7 || (!looping && plan.Count == 1 && offset + delta[^1] < earliest - 1e-7))
+                    return plan;
+
+                var result = new List<(double from, double to, double mapBeat, bool seam)>();
+
+                foreach (var piece in plan)
+                {
+                    // Each piece as it was, as much later as its region's song is, jumping at each odd bar it reaches.
+                    int r = regionAt(piece.mapBeat);
+                    double from = piece.from;
+                    double at = piece.mapBeat + delta[r];
+                    bool seam = piece.seam;
+
+                    while (true)
+                    {
+                        double next = r + 1 < regions.Count ? regions[r + 1].start : double.PositiveInfinity;
+                        double reaches = from + (next - at) / factor;
+
+                        if (reaches >= piece.to - 1e-9)
+                        {
+                            if (piece.to > from + 1e-9)
+                                result.Add((from, piece.to, at, seam));
+                            break;
+                        }
+
+                        if (reaches > from + 1e-9)
+                            result.Add((from, reaches, at, seam));
+
+                        from = Math.Max(sourceFirst, reaches + (delta[r] - delta[r + 1]) / factor);
+                        at = next;
+                        seam = true;
+                        r++;
+                    }
+                }
+
+                return result;
+
+                int regionAt(double beat) => Math.Max(0, regions.FindLastIndex(x => x.start <= beat + 1e-9));
+
+                // Beats the song jumps (forward, if positive) between two regions: the fewest, forward on a tie (a half bar).
+                double jump(double d)
+                {
+                    d = (d % bar + bar) % bar;
+                    return d > bar / 2 + 1e-9 ? d - bar : d;
+                }
+            }
 
             double? shiftedIntoRange(double o, double step)
             {
@@ -485,6 +565,83 @@ namespace osu.Game.Beatmaps.SongSwap
             }
 
             return best;
+        }
+
+        /// <summary>The fewest of a map's beats on either side of an odd bar for its bars to be taken to start again there (8 bars of 4/4).</summary>
+        private const double odd_bar_region_bars = 8;
+
+        /// <summary>
+        /// Reprise: the stretches of a map whose bars are on one grid (map beats): each from the start of the odd bar its bars start again
+        /// after (a timing point a whole number of beats off the old bar lines: snow storm -euphoria-'s 2/4 bar before its last chorus), with
+        /// where in a bar of the map's first grid its bars start. Only stretches of at least 8 bars within the map's notes count (shorter runs
+        /// are notation, or after its end); one region where its bars never move.
+        /// </summary>
+        public static IReadOnlyList<(double start, double phase)> BarRegions(IBeatmap map, double startBeat, double endBeat)
+        {
+            var target = new BeatTimeline(SteadyTimingPoints(map.ControlPointInfo.TimingPoints));
+            double bar = Math.Max(1, map.ControlPointInfo.TimingPointAt(SyncTime(map)).TimeSignature.Numerator);
+            return BarRegions(map, target, bar, startBeat, endBeat);
+        }
+
+        private static List<(double start, double phase)> BarRegions(IBeatmap map, BeatTimeline target, double bar, double startBeat, double endBeat)
+        {
+            var points = map.ControlPointInfo.TimingPoints;
+            var single = new List<(double start, double phase)> { (double.NegativeInfinity, 0) };
+
+            if (points.Count < 2)
+                return single;
+
+            // Where each grid starts (its first timing point's beat) and its phase. Only the map's own meter's timing points say where its bars
+            // are: one in another meter is the odd bar itself (snow storm's 2/4 at 83975), its next in the map's meter where the bars go on.
+            var grids = new List<(double beat, double phase)>();
+
+            foreach (var point in points.Where(p => p.TimeSignature.Numerator == (int)bar))
+            {
+                double beat = Math.Round(target.BeatAt(point.Time));
+                double phase = (beat % bar + bar) % bar;
+
+                if (grids.Count > 0 && beat >= endBeat)
+                    break;
+                if (grids.Count == 0 || phase != grids[^1].phase)
+                    grids.Add((grids.Count == 0 ? double.NegativeInfinity : beat, phase));
+            }
+
+            double minimum = odd_bar_region_bars * bar;
+            bool changed = true;
+
+            while (changed && grids.Count > 1)
+            {
+                changed = false;
+
+                for (int i = 0; i < grids.Count; i++)
+                {
+                    double from = Math.Max(grids[i].beat, startBeat);
+                    double to = i + 1 < grids.Count ? Math.Min(grids[i + 1].beat, endBeat) : endBeat;
+                    if (to - from >= minimum)
+                        continue;
+
+                    if (i == 0)
+                        grids[1] = (double.NegativeInfinity, grids[1].phase);
+                    grids.RemoveAt(i);
+                    changed = true;
+                    break;
+                }
+
+                for (int i = grids.Count - 1; i > 0; i--)
+                {
+                    if (grids[i].phase != grids[i - 1].phase)
+                        continue;
+
+                    grids.RemoveAt(i);
+                    changed = true;
+                }
+            }
+
+            if (grids.Count < 2)
+                return single;
+
+            // Each from its odd bar's start: the old grid's last bar line before it.
+            return grids.Select((g, i) => (i == 0 ? double.NegativeInfinity : g.beat - ((g.beat - grids[i - 1].phase) % bar + bar) % bar, g.phase)).ToList();
         }
 
         /// <summary>A map's kiai sections of at least 5 seconds (its choruses), in order.</summary>

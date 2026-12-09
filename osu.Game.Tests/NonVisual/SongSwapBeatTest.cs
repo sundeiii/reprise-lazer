@@ -11,6 +11,7 @@ using NUnit.Framework;
 using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Beatmaps.SongSwap;
+using osu.Game.Beatmaps.Timing;
 using osu.Game.Rulesets.Osu.Objects;
 
 namespace osu.Game.Tests.NonVisual
@@ -109,6 +110,43 @@ namespace osu.Game.Tests.NonVisual
 
             Assert.That(plan.By, Is.EqualTo(SongSwapTiming.Anchor.Preview));
             Assert.That(placedAt(plan, 62000), Is.EqualTo(40000).Within(0.01));
+        }
+
+        [Test]
+        public void TestOddBarKeepsBarsOnBarsBothSides()
+        {
+            // 120 BPM both. The map's bars start again 2 beats off at 61s (a 2/4 bar from 60s, as snow storm -euphoria-'s before its last
+            // chorus); the song's chorus (80s) goes on it. Before it, the song's bars are on the map's old bar lines (not half a bar off), and at
+            // the odd bar it jumps 2 beats on, its lead-in into the chorus (79-80s) played in the map's short bar.
+            var target = map(0, 500, 2000, 100000);
+            target.ControlPointInfo.Add(60000, new TimingControlPoint { BeatLength = 500, TimeSignature = new TimeSignature(2) });
+            target.ControlPointInfo.Add(61000, new TimingControlPoint { BeatLength = 500 });
+            target.Metadata.PreviewTime = 61000;
+            var song = withKiai(map(0, 500, 1000, 170000), 80000, 100000);
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+
+            Assert.That(placedAt(plan, 80000), Is.EqualTo(61000).Within(0.01), "its chorus on the map's");
+            Assert.That(placedAt(plan, 40000), Is.EqualTo(22000).Within(0.01), "its bars on the map's bars before the odd bar");
+            var seam = plan.Sections.Single(s => s.Seam);
+            Assert.That(seam.MapStart, Is.EqualTo(60000).Within(0.01));
+            Assert.That(seam.SongStart, Is.EqualTo(79000).Within(0.01));
+        }
+
+        [Test]
+        public void TestShortOddBarRunNotFollowed()
+        {
+            // Bars off for only 4 of the map's beats before its end: notation, not where its music's bars move. No jump.
+            var target = map(0, 500, 2000, 100000);
+            target.ControlPointInfo.Add(98000, new TimingControlPoint { BeatLength = 500 });
+            target.ControlPointInfo.Add(99000, new TimingControlPoint { BeatLength = 500 });
+            target.Metadata.PreviewTime = 40000;
+            var song = withKiai(map(0, 500, 1000, 170000), 80000, 100000);
+
+            var plan = SongSwapTiming.Create(target, song, 180000);
+
+            Assert.That(plan.Sections.Any(s => s.Seam), Is.False);
+            Assert.That(placedAt(plan, 80000), Is.EqualTo(40000).Within(0.01));
         }
 
         [Test]
