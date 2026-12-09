@@ -44,7 +44,9 @@ namespace osu.Game.Overlays.Notifications
         // Progress notifications waiting to see whether they're still going (shown from the wait, they're in here still, so not waited for again).
         private readonly HashSet<ProgressNotification> waitedFor = new HashSet<ProgressNotification>();
 
-        public bool IsDisplaying => bubbles.Count > 0;
+        // Also while waiting on a task: the overlay only updates (and runs the wait) while something of its own is shown, so a task's bubble
+        // never came when nothing else was up.
+        public bool IsDisplaying => bubbles.Count > 0 || waitedFor.Count > 0;
 
         public LegacyNotificationTray()
         {
@@ -70,9 +72,9 @@ namespace osu.Game.Overlays.Notifications
             if (texture == null)
                 return;
 
-            // A task's progress (an import's "Beatmap import is initialising..."): only once it's taken a while, with how far it's got then.
-            // A bubble keeps the text it's shown with, and stable shows just the result, so one done by then (a single beatmap, at once) has
-            // only its result's bubble, not one stuck at the start beside it.
+            // A task's progress (an import's "Beatmap import is initialising..."): only once it's taken a while. Its bubble follows the task
+            // (its text as it goes, up until it ends, then gone for the result's bubble), so it's never left at the start beside the result.
+            // One done by then (a single beatmap, at once) has only its result's bubble.
             if (notification is ProgressNotification progress && waitedFor.Add(progress))
             {
                 Scheduler.AddDelayed(() =>
@@ -90,12 +92,17 @@ namespace osu.Game.Overlays.Notifications
             if (bubbles.Any(b => !b.Closed && b.Text == text.ToString()))
                 return;
 
-            var bubble = new Bubble(texture, text.ToString(), notification.BubbleColour ?? colourOf(notification), notification.BubbleDuration ?? durationOf(text.ToString()), DrawHeight)
+            var bubble = new Bubble(texture, text.ToString(), notification.BubbleColour ?? colourOf(notification), notification.BubbleDuration ?? durationOf(text.ToString()), DrawHeight,
+                notification as ProgressNotification)
             {
                 Anchor = Anchor.BottomRight,
                 Origin = Anchor.BottomRight,
                 Activated = () =>
                 {
+                    // A task still going isn't stopped by clicking its bubble away (closing its notification would cancel it).
+                    if (notification is ProgressNotification { State: ProgressNotificationState.Queued or ProgressNotificationState.Active })
+                        return;
+
                     notification.Read = true;
 
                     if (notification.Activated?.Invoke() != false)
@@ -194,7 +201,7 @@ namespace osu.Game.Overlays.Notifications
             private const float top_height = 13;
             private const float bottom_height = 30;
 
-            public readonly string Text;
+            public string Text { get; private set; }
             public Action? Activated;
             public bool Closed { get; private set; }
             public float TargetY;
@@ -208,11 +215,15 @@ namespace osu.Game.Overlays.Notifications
             private readonly OsuTextFlowContainer content;
             private bool hovered;
 
-            public Bubble(Texture texture, string text, Color4 colour, double duration, float screenHeight)
+            /// <summary>A task it follows: its text as it goes, shown until it ends.</summary>
+            private readonly ProgressNotification? progress;
+
+            public Bubble(Texture texture, string text, Color4 colour, double duration, float screenHeight, ProgressNotification? progress = null)
             {
                 Text = text;
                 this.colour = colour;
                 this.duration = duration;
+                this.progress = progress;
 
                 Width = width;
                 Alpha = 0;
@@ -247,6 +258,29 @@ namespace osu.Game.Overlays.Notifications
                 };
             }
 
+            protected override void Update()
+            {
+                base.Update();
+
+                if (progress == null || Closed)
+                    return;
+
+                if (progress.State is ProgressNotificationState.Queued or ProgressNotificationState.Active && !progress.WasClosed)
+                {
+                    string now = progress.BubbleText.ToString();
+
+                    if (now != Text)
+                        content.Text = Text = now;
+                }
+                else
+                {
+                    // Ended: gone at once, its result's bubble (if it has one) taking over.
+                    Closed = true;
+                    ClearTransforms(targetMember: nameof(Alpha));
+                    this.FadeOut(200).Expire();
+                }
+            }
+
             protected override void UpdateAfterChildren()
             {
                 base.UpdateAfterChildren();
@@ -273,6 +307,14 @@ namespace osu.Game.Overlays.Notifications
             private void scheduleFadeOut(double after, double fadeIn = 0)
             {
                 ClearTransforms(targetMember: nameof(Alpha));
+
+                // A task's stays up until it ends.
+                if (progress != null)
+                {
+                    this.FadeIn(fadeIn);
+                    return;
+                }
+
                 this.FadeIn(fadeIn).Then().Delay(Math.Max(0, 200 + after - 500 - fadeIn)).FadeOut(500, Easing.In).Expire();
             }
 

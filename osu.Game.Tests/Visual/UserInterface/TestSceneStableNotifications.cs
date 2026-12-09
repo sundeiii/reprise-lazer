@@ -110,6 +110,42 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddUntilStep("gone", () => bubbles.Length == 0);
         }
 
+        private static string textOf(Drawable bubble) =>
+            string.Concat(bubble.ChildrenOfType<osu.Framework.Graphics.Sprites.SpriteText>().Select(t => t.Text.ToString())).Trim();
+
+        [Test]
+        public void TestProgressBubbleFollowsItsTask()
+        {
+            ProgressNotification progress = null!;
+            bool clicked = false;
+
+            AddStep("post a task", () => notifications.Post(progress = new ProgressNotification
+            {
+                Text = "Beatmap import is initialising...",
+                State = ProgressNotificationState.Active,
+            }));
+            AddUntilStep("a bubble after a while", () => bubbles.Length == 1 && bubbles[0].Alpha > 0.9f);
+            AddStep("it gets on", () => progress.Text = "Importing (1 of 3)");
+            AddUntilStep("its text follows", () => textOf(bubbles[0]) == "Importing (1 of 3)");
+            AddWaitStep("longer than a bubble's time", 40);
+            AddAssert("still up while it runs", () => bubbles.Length == 1 && bubbles[0].Alpha > 0.9f);
+            AddStep("click it", () =>
+            {
+                clicked = true;
+                InputManager.MoveMouseTo(bubbles[0]);
+                InputManager.Click(MouseButton.Left);
+            });
+            AddAssert("the task isn't cancelled", () => clicked && progress.State == ProgressNotificationState.Active);
+            AddStep("post another task", () => notifications.Post(progress = new ProgressNotification
+            {
+                Text = "Beatmap import is initialising...",
+                State = ProgressNotificationState.Active,
+            }));
+            AddUntilStep("its bubble", () => bubbles.Length == 1 && bubbles[0].Alpha > 0.9f);
+            AddStep("it ends", () => progress.State = ProgressNotificationState.Completed);
+            AddUntilStep("its bubble goes at once", () => bubbles.All(b => !textOf(b).Contains("initialising", System.StringComparison.Ordinal)));
+        }
+
         [Test]
         public void TestToastsWithoutTheSetting()
         {
