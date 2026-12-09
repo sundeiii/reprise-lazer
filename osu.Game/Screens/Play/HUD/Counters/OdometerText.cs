@@ -139,13 +139,20 @@ namespace osu.Game.Screens.Play.HUD.Counters
             if (!shown || Counts)
                 return;
 
-            bool rolling = false;
-
             foreach (var c in columns)
-                rolling |= c.Update(Time.Current);
+                c.Update(Time.Current);
 
-            // Done: a leading digit no longer needed (the number fell under a power of ten) goes.
-            if (!rolling && trimLeading())
+            // A leading digit no longer needed (the number fell under a power of ten: 1,030 to 984) goes as soon as it's rolled to its 0,
+            // not once every digit's stopped: pp changes on every judgement, so the others hardly stop, and "0,984" stayed up.
+            bool trimmed = false;
+
+            while (columns.Count > digitCount(value) && !columns[^1].Rolling)
+            {
+                columns.RemoveAt(columns.Count - 1);
+                trimmed = true;
+            }
+
+            if (trimmed)
                 layout();
         }
 
@@ -227,6 +234,8 @@ namespace osu.Game.Screens.Play.HUD.Counters
             private bool rolling;
 
             private long shownWhole = long.MinValue;
+
+            public bool Rolling => rolling;
 
             public DigitColumn(OdometerText owner)
             {
