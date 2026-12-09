@@ -39,14 +39,7 @@ namespace osu.Game.Overlays.Notifications
 
         private Texture? texture;
 
-        private const double progress_delay = 1000;
-
-        // Progress notifications waiting to see whether they're still going (shown from the wait, they're in here still, so not waited for again).
-        private readonly HashSet<ProgressNotification> waitedFor = new HashSet<ProgressNotification>();
-
-        // Also while waiting on a task: the overlay only updates (and runs the wait) while something of its own is shown, so a task's bubble
-        // never came when nothing else was up.
-        public bool IsDisplaying => bubbles.Count > 0 || waitedFor.Count > 0;
+        public bool IsDisplaying => bubbles.Count > 0;
 
         public LegacyNotificationTray()
         {
@@ -72,19 +65,11 @@ namespace osu.Game.Overlays.Notifications
             if (texture == null)
                 return;
 
-            // A task's progress (an import's "Beatmap import is initialising..."): only once it's taken a while. Its bubble follows the task
-            // (its text as it goes, up until it ends, then gone for the result's bubble), so it's never left at the start beside the result.
-            // One done by then (a single beatmap, at once) has only its result's bubble.
-            if (notification is ProgressNotification progress && waitedFor.Add(progress))
-            {
-                Scheduler.AddDelayed(() =>
-                {
-                    if (progress.State is ProgressNotificationState.Queued or ProgressNotificationState.Active && !progress.WasClosed)
-                        Show(progress);
-                    waitedFor.Remove(progress);
-                }, progress_delay);
+            // A task's progress (an import's "Beatmap import is initialising..."), at once: its bubble follows the task (its text as it goes,
+            // up until it ends, then gone for the result's bubble), so it's never left at the start beside the result. (It used to wait a
+            // second first, to leave out quick ones, which made an import's bubble late.) One already over has only its result's.
+            if (notification is ProgressNotification progress && progress.State is not (ProgressNotificationState.Queued or ProgressNotificationState.Active))
                 return;
-            }
 
             LocalisableString text = notification.BubbleText;
 

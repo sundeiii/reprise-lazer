@@ -119,12 +119,18 @@ namespace osu.Game.Tests.Visual.UserInterface
             ProgressNotification progress = null!;
             bool clicked = false;
 
-            AddStep("post a task", () => notifications.Post(progress = new ProgressNotification
+            double posted = 0;
+
+            AddStep("post a task", () =>
             {
-                Text = "Beatmap import is initialising...",
-                State = ProgressNotificationState.Active,
-            }));
-            AddUntilStep("a bubble after a while", () => bubbles.Length == 1 && bubbles[0].Alpha > 0.9f);
+                posted = Time.Current;
+                notifications.Post(progress = new ProgressNotification
+                {
+                    Text = "Beatmap import is initialising...",
+                    State = ProgressNotificationState.Active,
+                });
+            });
+            AddUntilStep("a bubble at once", () => bubbles.Length == 1 && bubbles[0].Alpha > 0.9f && Time.Current - posted < 500);
             AddStep("it gets on", () => progress.Text = "Importing (1 of 3)");
             AddUntilStep("its text follows", () => textOf(bubbles[0]) == "Importing (1 of 3)");
             AddWaitStep("longer than a bubble's time", 40);
