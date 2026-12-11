@@ -67,11 +67,11 @@ namespace osu.Game.Beatmaps.SongSwap
             map.BeatmapSet != null && song.BeatmapSet?.ID == map.BeatmapSet.ID
                                    && string.Equals(song.Metadata.AudioFile, map.Metadata.AudioFile, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>A song made to swap in (see <see cref="Prepare"/>), ready to put in place (see <see cref="Apply"/>).</summary>
+        /// <summary>A song made to swap in (see <see cref="Prepare(BeatmapInfo, BeatmapInfo, bool, bool, bool, Action{double}?, bool)"/>), ready to put in place (see <see cref="Apply"/>).</summary>
         public record PreparedSwap(BeatmapSetInfo Set, string AudioFile, byte[] Song, byte[]? Original, string SongName);
 
         /// <summary>
-        /// Swaps <paramref name="map"/>'s song for <paramref name="song"/>'s: <see cref="Prepare"/> then <see cref="Apply"/>, both here (on the
+        /// Swaps <paramref name="map"/>'s song for <paramref name="song"/>'s: <see cref="Prepare(BeatmapInfo, BeatmapInfo, bool, bool, bool, Action{double}?, bool)"/> then <see cref="Apply"/>, both here (on the
         /// update thread; slow).
         /// </summary>
         public void Swap(BeatmapInfo map, BeatmapInfo song, bool loop = true, bool keepPitch = true, bool instrumental = false, bool swapBeats = false) =>
@@ -134,7 +134,31 @@ namespace osu.Game.Beatmaps.SongSwap
                 return new PreparedSwap(mapSet, audioFile, own, ownOriginal, $@"{song.Metadata.Artist} - {song.Metadata.Title}{describe(instrumental, swapBeats)}");
             }
 
-            var (mapBeatmap, songData, plan) = makePlan(map, song, loop, instrumental, progress);
+            var (songBeatmap, songData) = readSong(song, instrumental, progress);
+            return prepare(map, songBeatmap, songData, loop, keepPitch, swapBeats, $@"{song.Metadata.Artist} - {song.Metadata.Title}{describe(instrumental, swapBeats)}");
+        }
+
+        /// <summary>
+        /// Makes a song from the player's computer ready to swap in for <paramref name="map"/>'s (see the other <see cref="Prepare(BeatmapInfo, BeatmapInfo, bool, bool, bool, Action{double}?, bool)"/>):
+        /// planned on the timing found in it.
+        /// </summary>
+        public PreparedSwap Prepare(BeatmapInfo map, SongSwapFile song, bool loop = true, bool keepPitch = true, bool instrumental = false,
+                                    Action<double>? progress = null, bool swapBeats = false)
+        {
+            byte[] songData = instrumental ? VocalRemoval.Instrumental(song.Audio, progress) : song.Audio;
+            return prepare(map, song.Timing, songData, loop, keepPitch, swapBeats, $@"{song.Name}{describe(instrumental, swapBeats)}");
+        }
+
+        private PreparedSwap prepare(BeatmapInfo map, IBeatmap songBeatmap, byte[] songData, bool loop, bool keepPitch, bool swapBeats, string songName)
+        {
+            var mapSet = map.BeatmapSet ?? throw new InvalidOperationException("The map has no set.");
+            string audioFile = map.Metadata.AudioFile;
+
+            if (string.IsNullOrEmpty(audioFile) || storagePath(mapSet, audioFile) == null)
+                throw new InvalidOperationException("The map has no song of its own to swap.");
+
+            var mapBeatmap = beatmaps.GetWorkingBeatmap(map).Beatmap;
+            var plan = SongSwapTiming.Create(mapBeatmap, songBeatmap, SongSwapping.LengthOf(songData), loop);
             double mapEnd = SongSwapping.EndTime(mapBeatmap);
             var options = new SongSwapRenderOptions(keepPitch, FirstNote: SongSwapping.FirstObjectTime(mapBeatmap));
             var joined = plan.Joined();
@@ -151,7 +175,7 @@ namespace osu.Game.Beatmaps.SongSwap
             // The set's own song, to keep (unless it's swapped already: that one's kept already).
             byte[]? original = IsSwapped(mapSet) ? null : ReadFile(mapSet, audioFile);
 
-            return new PreparedSwap(mapSet, audioFile, rendered, original, $@"{song.Metadata.Artist} - {song.Metadata.Title}{describe(instrumental, swapBeats)}");
+            return new PreparedSwap(mapSet, audioFile, rendered, original, songName);
         }
 
         private static string describe(bool instrumental, bool swapBeats) =>
@@ -163,7 +187,7 @@ namespace osu.Game.Beatmaps.SongSwap
 
         /// <summary>
         /// About 20 seconds of <paramref name="map"/> played to <paramref name="song"/>, from just before its kiai (else its preview point, else
-        /// its first note), with its notes ticked over it to hear how it lines up. Much quicker than <see cref="Prepare"/>: in the background.
+        /// its first note), with its notes ticked over it to hear how it lines up. Much quicker than <see cref="Prepare(BeatmapInfo, BeatmapInfo, bool, bool, bool, Action{double}?, bool)"/>: in the background.
         /// </summary>
         public Preview RenderPreview(BeatmapInfo map, BeatmapInfo song, bool loop = true, bool keepPitch = true, bool instrumental = false,
                                      Action<double>? progress = null, bool swapBeats = false)
@@ -187,7 +211,22 @@ namespace osu.Game.Beatmaps.SongSwap
                 return new Preview(SongSwapping.Render(own, same, SongSwapping.EndTime(ownMap), ownOptions), SongSwapTiming.Anchor.FirstNotes, 0, 0);
             }
 
-            var (mapBeatmap, songData, plan) = makePlan(map, song, loop, instrumental, progress);
+            var (songBeatmap, songData) = readSong(song, instrumental, progress);
+            return renderPreview(map, songBeatmap, songData, loop, keepPitch, swapBeats);
+        }
+
+        /// <summary>A preview of a song from the player's computer on <paramref name="map"/> (see the other <see cref="RenderPreview(BeatmapInfo, BeatmapInfo, bool, bool, bool, Action{double}?, bool)"/>).</summary>
+        public Preview RenderPreview(BeatmapInfo map, SongSwapFile song, bool loop = true, bool keepPitch = true, bool instrumental = false,
+                                     Action<double>? progress = null, bool swapBeats = false)
+        {
+            byte[] songData = instrumental ? VocalRemoval.Instrumental(song.Audio, progress) : song.Audio;
+            return renderPreview(map, song.Timing, songData, loop, keepPitch, swapBeats);
+        }
+
+        private Preview renderPreview(BeatmapInfo map, IBeatmap songBeatmap, byte[] songData, bool loop, bool keepPitch, bool swapBeats)
+        {
+            var mapBeatmap = beatmaps.GetWorkingBeatmap(map).Beatmap;
+            var plan = SongSwapTiming.Create(mapBeatmap, songBeatmap, SongSwapping.LengthOf(songData), loop);
             double mapEnd = SongSwapping.EndTime(mapBeatmap);
             double from = Math.Max(0, SongSwapTiming.HighlightTime(mapBeatmap) - 2000);
             var ticks = mapBeatmap.HitObjects.Where(h => !SongSwapping.IsSpinner(h)).Select(h => h.StartTime).ToList();
@@ -214,21 +253,18 @@ namespace osu.Game.Beatmaps.SongSwap
                                                      out double overall) =>
             SongSwapAnalysis.MatchFeel(plan, mapBeatmap, SongSwapAnalysis.OnsetStrength(mapAudio), SongSwapAnalysis.OnsetStrength(rendered), renderedFrom, out overall);
 
-        private (IBeatmap map, byte[] songData, SongSwapTiming.Plan plan) makePlan(BeatmapInfo map, BeatmapInfo song, bool loop, bool instrumental,
-                                                                                   Action<double>? progress)
+        // A map's song (its original, if its set's swapped: its timing is still the original's) and its timing; its instrumental instead (the same
+        // length, so its timing is the same).
+        private (IBeatmap songBeatmap, byte[] songData) readSong(BeatmapInfo song, bool instrumental, Action<double>? progress)
         {
             var songSet = song.BeatmapSet ?? throw new InvalidOperationException("The song's map has no set.");
-            var mapBeatmap = beatmaps.GetWorkingBeatmap(map).Beatmap;
             var songBeatmap = beatmaps.GetWorkingBeatmap(song).Beatmap;
-
-            // A previously swapped set still has its original timing data. Use its original audio as the source as well.
             byte[] songData = readOriginalSong(songSet, song.Metadata.AudioFile);
 
-            // Its instrumental instead (the same length, so its timing is the same).
             if (instrumental)
                 songData = VocalRemoval.Instrumental(songData, progress);
 
-            return (mapBeatmap, songData, SongSwapTiming.Create(mapBeatmap, songBeatmap, SongSwapping.LengthOf(songData), loop));
+            return (songBeatmap, songData);
         }
 
         private byte[] readOriginalSong(BeatmapSetInfo set, string filename)

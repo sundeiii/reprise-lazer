@@ -32,6 +32,7 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Utils;
 using osuTK;
 
 namespace osu.Game.Overlays.SongSwap
@@ -52,6 +53,9 @@ namespace osu.Game.Overlays.SongSwap
 
         /// <summary>The song picked (its map).</summary>
         public BeatmapInfo? Picked => picked.Value?.Song;
+
+        /// <summary>Reprise: the song picked when it's a file from the player's computer (<see cref="Picked"/> is only its name then).</summary>
+        public SongSwapFile? PickedFile => picked.Value?.File;
 
         [Resolved]
         private SongSwapOverlay overlay { get; set; } = null!;
@@ -95,12 +99,20 @@ namespace osu.Game.Overlays.SongSwap
 
         private IReadOnlyList<Candidate> candidates = Array.Empty<Candidate>();
 
+        // Reprise: a song from the player's computer (offered first, for every map until another's picked or it's cleared).
+        private FormFileSelector fileSelector = null!;
+        private SongSwapFile? file;
+        private int fileToken;
+
         /// <summary>A song, represented by the longest visible difficulty using that audio file.</summary>
         /// <param name="Loops">Whether it's shorter than the map (once stretched), so it'd be looped.</param>
         /// <param name="Own">Whether it's the map's own song (offered with its vocals out).</param>
-        public record Candidate(BeatmapInfo Song, double Factor, double Stretch, bool Loops = false, bool Own = false)
+        /// <param name="File">Reprise: a song from the player's computer (its timing found in it; <paramref name="Song"/> only holds its name).</param>
+        public record Candidate(BeatmapInfo Song, double Factor, double Stretch, bool Loops = false, bool Own = false, SongSwapFile? File = null)
         {
-            public string Title => $@"{Song.Metadata.Artist} - {Song.Metadata.Title}{(Own ? " (this map's song)" : string.Empty)}";
+            public string Title => File != null
+                ? $@"{File.Name} (from your computer)"
+                : $@"{Song.Metadata.Artist} - {Song.Metadata.Title}{(Own ? " (this map's song)" : string.Empty)}";
 
             public string Detail
             {
@@ -118,7 +130,7 @@ namespace osu.Game.Overlays.SongSwap
                         _ => "1:1 beat match",
                     };
 
-                    return $@"{Song.BPM:0.#} BPM  ·  {pulse}{(Loops ? "  ·  loops (shorter than the map)" : string.Empty)}";
+                    return $@"{Song.BPM:0.#} BPM{(File != null ? " (found in the file)" : string.Empty)}  ·  {pulse}{(Loops ? "  ·  loops (shorter than the map)" : string.Empty)}";
                 }
             }
 
@@ -220,6 +232,13 @@ namespace osu.Game.Overlays.SongSwap
                     HintText = "Every bar's second and fourth beats trade places, cut on the map's own beats. Works on the map's own song too (it's first in the list with this on).",
                     Current = swapBeats,
                 },
+                fileSelector = new FormFileSelector(SupportedExtensions.AUDIO_EXTENSIONS)
+                {
+                    Caption = "A song from your computer",
+                    HintText = "Any song file (mp3, ogg or wav) with one steady tempo: its beat, bars and loudest parts (its chorus) are found in it, then it's played to the map like the songs below.",
+                    PlaceholderText = "Click to pick a file, or drop one here",
+                    AllowClear = true,
+                },
                 search = new BasicSearchTextBox
                 {
                     RelativeSizeAxes = Axes.X,
@@ -289,6 +308,8 @@ namespace osu.Game.Overlays.SongSwap
                 },
             };
 
+            fileSelector.Current.BindValueChanged(f => readFile(f.NewValue));
+
             search.Current.BindValueChanged(_ =>
             {
                 filterDelegate?.Cancel();
@@ -324,6 +345,47 @@ namespace osu.Game.Overlays.SongSwap
                 StopPreview();
                 Refresh();
             });
+        }
+
+        // Reads a song file in the background (its timing found in it), then offers it first and picks it.
+        private void readFile(FileInfo? info)
+        {
+            int token = ++fileToken;
+            file = null;
+            StopPreview();
+
+            if (info == null)
+            {
+                Refresh();
+                return;
+            }
+
+            picked.Value = null;
+            updateSelectionText($"Finding the beat of {Path.GetFileNameWithoutExtension(info.Name)}...");
+
+            Task.Run(() => SongSwapFile.Read(info.FullName)).ContinueWith(t => Schedule(() =>
+            {
+                if (token != fileToken)
+                    return;
+
+                if (t.IsFaulted)
+                {
+                    Logger.Error(t.Exception, $"Couldn't read {info.Name} for a song swap");
+                    updateSelectionText($"Can't play it to {info.Name}: {t.Exception?.InnerException?.Message}");
+                    return;
+                }
+
+                file = t.GetResultSafely();
+                Logger.Log($"Song swap: {info.Name} is {file.BPM:0.###} BPM (beat clarity x{file.Clarity:0.0}), first downbeat at "
+                           + $"{file.Timing.ControlPointInfo.TimingPoints[0].Time:0}ms, kiai at {string.Join(", ", SongSwapTiming.KiaiRanges(file.Timing).Select(k => $"{k.start / 1000:0.0}-{k.end / 1000:0.0}s"))}");
+                Refresh();
+
+                var offered = candidates.FirstOrDefault(c => c.File == file);
+                if (offered != null)
+                    picked.Value = offered;
+                else
+                    updateSelectionText($"{file.Name} is {file.BPM:0.#} BPM: too far from this map's tempo to fit it (or too short; try turning on looping).");
+            }));
         }
 
         private void ownSongOptionChanged()
@@ -380,11 +442,15 @@ namespace osu.Game.Overlays.SongSwap
             previewButton.Text = "Stop";
             updateSelectionText("Making a preview of the map's best part...");
 
-            Task.Run(() => swaps.RenderPreview(map, candidate.Song, loops, pitch, vocalsOut, p => Schedule(() =>
+            Action<double> progress = p => Schedule(() =>
             {
                 if (token == previewToken)
                     updateSelectionText($"Taking the vocals out of the song ({p:0%}; the first time only)...");
-            }), beats)).ContinueWith(t => Schedule(() =>
+            });
+
+            Task.Run(() => candidate.File is SongSwapFile songFile
+                ? swaps.RenderPreview(map, songFile, loops, pitch, vocalsOut, progress, beats)
+                : swaps.RenderPreview(map, candidate.Song, loops, pitch, vocalsOut, progress, beats)).ContinueWith(t => Schedule(() =>
             {
                 if (token != previewToken)
                     return;
@@ -514,6 +580,15 @@ namespace osu.Game.Overlays.SongSwap
             // Reprise: the map's own song first, to play it to its instrumental (or with its beats swapped).
             if ((instrumental.Value || swapBeats.Value) && !string.IsNullOrEmpty(map.Metadata.AudioFile))
                 candidates = candidates.Prepend(new Candidate(map.Detach(), 1, 1, Own: true)).ToList();
+
+            // Reprise: the song picked from the player's computer, first of all.
+            if (file != null && SongSwapping.Fit(map.BPM, file.BPM) is var (factor, stretch))
+            {
+                bool loops = !SongSwapping.LongEnough(file.Length, stretch, map.Length);
+                var song = new BeatmapInfo { BPM = file.BPM, Metadata = new BeatmapMetadata { Title = file.Name } };
+                if (loop.Value || !loops)
+                    candidates = candidates.Prepend(new Candidate(song, factor, stretch, loops, File: file)).ToList();
+            }
 
             filter();
         }

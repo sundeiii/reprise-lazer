@@ -77,8 +77,13 @@ namespace osu.Game.Overlays.SongSwap
         {
             (CurrentScreen as ScreenSongSwap)?.StopPreview();
 
-            if (CurrentScreen is ScreenSongSwap screen && Map != null && screen.Picked != null)
-                Swap(Map, screen.Picked);
+            if (CurrentScreen is ScreenSongSwap screen && Map != null)
+            {
+                if (screen.PickedFile != null)
+                    Swap(Map, screen.PickedFile);
+                else if (screen.Picked != null)
+                    Swap(Map, screen.Picked);
+            }
 
             base.ShowNextStep();
         }
@@ -90,12 +95,21 @@ namespace osu.Game.Overlays.SongSwap
         }
 
         /// <summary>Swaps the map's song (in the background), with a notification of how it went.</summary>
-        public void Swap(BeatmapInfo map, BeatmapInfo song)
+        public void Swap(BeatmapInfo map, BeatmapInfo song) =>
+            swap(map, song.Metadata.Title, $@"{song.Metadata.Artist} - {song.Metadata.Title}",
+                (loop, keepPitch, instrumental, progress, beats) => swaps.Prepare(map, song, loop, keepPitch, instrumental, progress, beats));
+
+        /// <summary>Reprise: swaps the map's song for a song from the player's computer (in the background), with a notification of how it went.</summary>
+        public void Swap(BeatmapInfo map, SongSwapFile song) =>
+            swap(map, song.Name, song.Name,
+                (loop, keepPitch, instrumental, progress, beats) => swaps.Prepare(map, song, loop, keepPitch, instrumental, progress, beats));
+
+        private void swap(BeatmapInfo map, string songTitle, string songName, Func<bool, bool, bool, Action<double>, bool, SongSwapManager.PreparedSwap> prepare)
         {
             var progress = new ProgressNotification
             {
-                Text = $"Swapping the song of {map.Metadata.Title} for {song.Metadata.Title}...",
-                CompletionText = $"{map.Metadata.Title} now plays to {song.Metadata.Artist} - {song.Metadata.Title}.",
+                Text = $"Swapping the song of {map.Metadata.Title} for {songTitle}...",
+                CompletionText = $"{map.Metadata.Title} now plays to {songName}.",
                 State = ProgressNotificationState.Active,
             };
 
@@ -109,11 +123,10 @@ namespace osu.Game.Overlays.SongSwap
                 try
                 {
                     // Made in the background; put in place here (it writes to the database).
-                    bool instrumental = config.Get<bool>(OsuSetting.SongSwapInstrumental);
-                    var prepared = swaps.Prepare(map, song, config.Get<bool>(OsuSetting.SongSwapLoop), config.Get<bool>(OsuSetting.SongSwapKeepPitch),
-                        instrumental, p => Schedule(() =>
+                    var prepared = prepare(config.Get<bool>(OsuSetting.SongSwapLoop), config.Get<bool>(OsuSetting.SongSwapKeepPitch),
+                        config.Get<bool>(OsuSetting.SongSwapInstrumental), p => Schedule(() =>
                         {
-                            progress.Text = $"Taking the vocals out of {song.Metadata.Title} ({p:0%})...";
+                            progress.Text = $"Taking the vocals out of {songTitle} ({p:0%})...";
                             progress.Progress = (float)(p * 0.9);
                         }), config.Get<bool>(OsuSetting.SongSwapBeats));
 
