@@ -186,7 +186,7 @@ namespace osu.Game.Overlays.Toolbar
                                             new ToolbarRankingsButton(),
                                             new ToolbarBeatmapListingButton(),
                                             new ToolbarChatButton(),
-                                            new ToolbarSocialButton(),
+                                            new ToolbarDashboardButton(),
                                             new ToolbarMusicButton(),
                                             //new ToolbarButton
                                             //{

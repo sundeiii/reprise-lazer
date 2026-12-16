@@ -8,6 +8,7 @@ using NUnit.Framework;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Testing;
@@ -214,7 +215,8 @@ namespace osu.Game.Tests.Visual.Ranking
             AddStep("screenshot", () => Screenshot?.Invoke("modern-counting"));
             AddUntilStep("revealing", () => this.ChildrenOfType<ArgonTotalScorePanel>().Single().Parent!.Alpha == 1);
             AddStep("finish", () => this.ChildrenOfType<ModernResultsScreen>().Single().FinishAnimation());
-            AddAssert("score in full", () => this.ChildrenOfType<ArgonTotalScorePanel>().Single().ChildrenOfType<OsuSpriteText>()
+            // (osu!'s total score draws each digit on its own to make them jump: the whole number is the text holding them.)
+            AddAssert("score in full", () => this.ChildrenOfType<ArgonTotalScorePanel>().Single().ChildrenOfType<Drawable>().OfType<IHasText>()
                                                  .Any(t => new string(t.Text.ToString().Where(char.IsDigit).ToArray()) == "956789"));
         }
 

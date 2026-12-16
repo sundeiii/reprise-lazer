@@ -20,8 +20,8 @@ namespace osu.Game.Beatmaps
         private readonly IOnlineBeatmapMetadataSource apiMetadataSource;
         private readonly IOnlineBeatmapMetadataSource localCachedMetadataSource;
 
-        public BeatmapUpdaterMetadataLookup(IAPIProvider api, Storage storage)
-            : this(new APIBeatmapMetadataSource(api), new LocalCachedBeatmapMetadataSource(storage))
+        public BeatmapUpdaterMetadataLookup(IAPIProvider api, LocalCachedBeatmapMetadataSource localMetadataCache)
+            : this(new APIBeatmapMetadataSource(api), localMetadataCache)
         {
         }
 

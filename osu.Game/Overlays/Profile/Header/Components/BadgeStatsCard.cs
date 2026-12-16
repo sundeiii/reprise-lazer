@@ -97,11 +97,11 @@ namespace osu.Game.Overlays.Profile.Header.Components
         public static Badge? PinnedBadge(UserProfileData? data)
         {
             var user = data?.User;
-            string? pinned = user?.ProfilePinnedBadge;
+            string? pinned = user?.PinnedBadgeImageName;
 
             return string.IsNullOrEmpty(pinned)
                 ? null
-                : user!.Badges?.FirstOrDefault(b => b.Image == pinned);
+                : user!.Badges?.FirstOrDefault(b => b.ImageName == pinned);
         }
 
         protected override void UpdateDisplay(UserProfileData? data)

@@ -382,6 +382,8 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.DashboardDisplayStyle, OverlayPanelDisplayStyle.Card);
 
             SetDefault(OsuSetting.PMFriendsOnly, false);
+
+            SetDefault(OsuSetting.UseResultsV2, false);
         }
 
         /// <summary>
@@ -730,6 +732,11 @@ namespace osu.Game.Configuration
         /// </summary>
         PMFriendsOnly,
         HitsoundVolume,
+
+        /// <summary>
+        /// Whether to use the new results screen game-wide.
+        /// </summary>
+        UseResultsV2,
 
         /// <summary>
         /// Reprise: whether this config has been moved to the Circles intro (once, on updating).

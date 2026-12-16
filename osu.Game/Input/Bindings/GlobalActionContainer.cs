@@ -112,14 +112,14 @@ namespace osu.Game.Input.Bindings
             // Reprise: standardised and classic scoring, either way.
             new KeyBinding(InputKey.F7, GlobalAction.ToggleScoringMode),
             new KeyBinding(InputKey.F12, GlobalAction.TakeScreenshot),
-            new KeyBinding(new[] { InputKey.Shift, InputKey.F12 }, GlobalAction.TakeAndUploadScreeshot),
+            new KeyBinding(new[] { InputKey.Shift, InputKey.F12 }, GlobalAction.TakeAndUploadScreenshot),
         };
 
         private static IEnumerable<KeyBinding> overlayKeyBindings => new[]
         {
             new KeyBinding(InputKey.F8, GlobalAction.ToggleChat),
             new KeyBinding(InputKey.F6, GlobalAction.ToggleNowPlaying),
-            new KeyBinding(InputKey.F9, GlobalAction.ToggleSocial),
+            new KeyBinding(InputKey.F9, GlobalAction.ToggleDashboard),
             new KeyBinding(new[] { InputKey.Control, InputKey.F8 }, GlobalAction.ToggleStableOnlineUsers),
             // Reprise: the console (CS's is `; that's quick retry here).
             new KeyBinding(new[] { InputKey.Shift, InputKey.Tilde }, GlobalAction.ToggleConsole),
@@ -281,8 +281,8 @@ namespace osu.Game.Input.Bindings
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleChat))]
         ToggleChat,
 
-        [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleSocial))]
-        ToggleSocial,
+        [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleDashboard))]
+        ToggleDashboard,
 
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ResetInputSettings))]
         ResetInputSettings,
@@ -315,7 +315,7 @@ namespace osu.Game.Input.Bindings
         TakeScreenshot,
 
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.TakeAndUploadScreenshot))]
-        TakeAndUploadScreeshot,
+        TakeAndUploadScreenshot,
 
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.ToggleGameplayMouseButtons))]
         ToggleGameplayMouseButtons,

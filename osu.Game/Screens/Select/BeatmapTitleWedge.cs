@@ -165,7 +165,6 @@ namespace osu.Game.Screens.Select
                                 lengthStatistic = new Statistic(OsuIcon.Clock),
                                 bpmStatistic = new Statistic(OsuIcon.Metronome)
                                 {
-                                    TooltipText = BeatmapsetsStrings.ShowStatsBpm,
                                     Margin = new MarginPadding { Left = 5f },
                                 },
                             },
@@ -306,9 +305,14 @@ namespace osu.Game.Screens.Select
                         ? $"{bpmMin}"
                         : LocalisableString.Interpolate($"{bpmMin}-{bpmMax} ({SongSelectStrings.MostlyBPM(mostCommonBPM)})");
 
-                    bpmStatistic.TooltipText = timewarp
-                        ? LocalisableString.Interpolate($"{BeatmapsetsStrings.ShowStatsBpm} with Timewarp {timewarpText}x (normal speed: {(normalBpmMin == normalBpmMax ? $"{normalBpmMin}" : $"{normalBpmMin}-{normalBpmMax}")})")
+                    double onlineOffset = beatmap.BeatmapInfo.BeatmapSet?.OnlineOffset ?? 0;
+                    LocalisableString bpmTooltip = onlineOffset != 0
+                        ? LocalisableString.Interpolate($@"{BeatmapsetsStrings.ShowStatsBpm} ({BeatmapsetsStrings.ShowStatsOffset(onlineOffset.ToString(@"N0", CultureInfo.CurrentCulture))})")
                         : BeatmapsetsStrings.ShowStatsBpm;
+
+                    bpmStatistic.TooltipText = timewarp
+                        ? LocalisableString.Interpolate($"{bpmTooltip} with Timewarp {timewarpText}x (normal speed: {(normalBpmMin == normalBpmMax ? $"{normalBpmMin}" : $"{normalBpmMin}-{normalBpmMax}")})")
+                        : bpmTooltip;
                 });
             }, token);
         }

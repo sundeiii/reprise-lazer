@@ -383,11 +383,5 @@ namespace osu.Game.Screens.Play
                     return exception.Message;
             }
         }
-
-        protected override ResultsScreen CreateResults(ScoreInfo score) => new SoloResultsScreen(score)
-        {
-            AllowRetry = true,
-            IsLocalPlay = true,
-        };
     }
 }

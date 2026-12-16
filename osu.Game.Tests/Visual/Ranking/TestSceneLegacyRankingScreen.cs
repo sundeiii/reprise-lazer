@@ -369,8 +369,8 @@ namespace osu.Game.Tests.Visual.Ranking
             {
                 switch (request)
                 {
-                    case osu.Game.Online.API.Requests.GetBeatmapsetRatingRequest get:
-                        get.TriggerSuccess(new osu.Game.Online.API.Requests.GetBeatmapsetRatingRequest.Response { TotalRating = 7.5 });
+                    case osu.Game.Online.API.Requests.GetBeatmapSetRatingRequest get:
+                        get.TriggerSuccess(new osu.Game.Online.API.Requests.Responses.APIBeatmapSetRating { TotalRating = 7.5f });
                         return true;
 
                     case osu.Game.Online.API.Requests.PostBeatmapsetRatingRequest post:

@@ -97,7 +97,7 @@ namespace osu.Game.Skinning.Ranking
 
             message.Text = "Please take a second to rate this beatmap by clicking a star below!";
 
-            var request = new GetBeatmapsetRatingRequest(beatmapSetId);
+            var request = new GetBeatmapSetRatingRequest(beatmapSetId);
             request.Success += rating => Schedule(() =>
             {
                 if (rating.DisallowRatingReason != null)

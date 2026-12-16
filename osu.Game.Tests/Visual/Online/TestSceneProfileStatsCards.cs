@@ -85,7 +85,7 @@ namespace osu.Game.Tests.Visual.Online
             {
                 new Badge
                 {
-                    Image = "contributor.png",
+                    ImageName = "contributor.png",
                     Description = "Outstanding help by being a voluntary test subject.",
                     ImageUrl = "https://assets.ppy.sh/profile-badges/contributor@2x.png",
                     ImageUrlLowRes = "https://assets.ppy.sh/profile-badges/contributor.png",
@@ -93,7 +93,7 @@ namespace osu.Game.Tests.Visual.Online
                 },
                 new Badge
                 {
-                    Image = "contributor-new.png",
+                    ImageName = "contributor-new.png",
                     Name = "Community Contributor",
                     Description = "Outstanding contribution to the community.",
                     ImageUrl = "https://assets.ppy.sh/profile-badges/contributor-new@2x.png",
@@ -101,7 +101,7 @@ namespace osu.Game.Tests.Visual.Online
                     AwardedAt = new DateTimeOffset(2023, 8, 1, 0, 0, 0, TimeSpan.Zero),
                 },
             },
-            ProfilePinnedBadge = "contributor-new.png",
+            PinnedBadgeImageName = "contributor-new.png",
             DailyChallengeStatistics = new APIUserDailyChallengeStatistics
             {
                 UserID = 4,

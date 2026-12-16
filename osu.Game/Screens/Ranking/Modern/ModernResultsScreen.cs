@@ -5,8 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
@@ -24,6 +27,8 @@ using osu.Game.Online.API.Requests;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
 using osu.Framework.Testing;
+using osu.Game.Rulesets.Difficulty;
+using osu.Framework.Logging;
 using osu.Framework.Threading;
 using osu.Game.Scoring;
 using osu.Game.Localisation;
@@ -106,6 +111,19 @@ namespace osu.Game.Screens.Ranking.Modern
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
+        // The play's star rating with its mods: osu!'s beatmap panel takes it from the screen showing it (the map's stored one until worked out).
+        [Cached(typeof(IBindable<StarDifficulty>))]
+        private readonly Bindable<StarDifficulty> starDifficulty = new Bindable<StarDifficulty>();
+
+        // The play's pp against a perfect play's, for osu!'s breakdown chart in More Info (it takes it from the screen too). Only there:
+        // osu!'s statistics grid would show its pp over the score's, and the main page shows the server's (reprise.pw's Relax/Autopilot pp).
+        private readonly Bindable<PerformanceBreakdown?> performanceBreakdown = new Bindable<PerformanceBreakdown?>();
+
+        [Resolved(canBeNull: true)]
+        private BeatmapDifficultyCache? difficultyCache { get; set; }
+
+        private readonly CancellationTokenSource difficultyCancellation = new CancellationTokenSource();
+
         // Whether the grade ring plays the results' sounds (score ticks, the rank, applause): for the play just finished (the game's
         // own results underneath are silent under this screen, so they come in time with this reveal, not the unseen one's).
         private readonly bool sounds;
@@ -118,6 +136,12 @@ namespace osu.Game.Screens.Ranking.Modern
         private const double applause_delay = 545;
 
         private ArgonScoreRankDisplay rankDisplay = null!;
+
+        protected override void Dispose(bool isDisposing)
+        {
+            difficultyCancellation.Cancel();
+            base.Dispose(isDisposing);
+        }
 
         public ModernResultsScreen(ScoreInfo score, Action? retry, Action? watchReplay, LegacyRankingDetails? details = null, bool sounds = false,
                                    Action<ScoreRank>? applause = null)
@@ -136,6 +160,31 @@ namespace osu.Game.Screens.Ranking.Modern
         private void load()
         {
             shownScore.Value = withDetails(details.Performance.Value ?? score.PP);
+
+            starDifficulty.Value = new StarDifficulty(score.BeatmapInfo?.StarRating ?? 0, 0);
+            if (difficultyCache != null && score.BeatmapInfo != null)
+            {
+                var cancellationToken = difficultyCancellation.Token;
+                Task.Run(async () =>
+                {
+                    if (await difficultyCache.GetDifficultyAsync(score.BeatmapInfo, score.Ruleset, score.Mods, cancellationToken).ConfigureAwait(false) is not StarDifficulty stars)
+                        return;
+
+                    Schedule(() => starDifficulty.Value = stars);
+
+                    if (stars.DifficultyAttributes == null || stars.PerformanceAttributes == null)
+                        return;
+
+                    var calculator = score.Ruleset.CreateInstance().CreatePerformanceCalculator();
+                    if (calculator == null)
+                        return;
+
+                    var breakdown = new PerformanceBreakdown(
+                        await calculator.CalculateAsync(score, stars.DifficultyAttributes, cancellationToken).ConfigureAwait(false),
+                        stars.PerformanceAttributes);
+                    Schedule(() => performanceBreakdown.Value = breakdown);
+                }, cancellationToken).ContinueWith(t => Logger.Log($@"Results: working out the difficulty failed: {t.Exception}"), TaskContinuationOptions.OnlyOnFaulted);
+            }
 
             ArgonBeatmapInfoPanel beatmapPanel;
             ArgonPlayerInfoPanel playerPanel;
@@ -384,6 +433,8 @@ namespace osu.Game.Screens.Ranking.Modern
 
             private readonly IBindable<OpenedScoreRanking?>? openedScoreRanking;
 
+            public IBindable<PerformanceBreakdown?>? PerformanceBreakdown { get; init; }
+
             public ScoreProvider(Bindable<IScoreInfo> score, IBindable<ScoreBasedUserStatisticsUpdate?>? statisticsUpdate = null,
                                  IBindable<OpenedScoreRanking?>? openedScoreRanking = null)
             {
@@ -400,6 +451,9 @@ namespace osu.Game.Screens.Ranking.Modern
                 if (openedScoreRanking != null)
                     dependencies.CacheAs(openedScoreRanking);
 
+                if (PerformanceBreakdown != null)
+                    dependencies.CacheAs(PerformanceBreakdown);
+
                 return dependencies;
             }
         }
@@ -412,6 +466,7 @@ namespace osu.Game.Screens.Ranking.Modern
         /// </summary>
         private Drawable createMoreStatistics() => new ScoreProvider(shownScore, overallRanking, details.StatisticsUpdateExpected ? null : openedScoreRanking)
         {
+            PerformanceBreakdown = performanceBreakdown,
             RelativeSizeAxes = Axes.Both,
             Alpha = 0,
             Children = new Drawable[]
