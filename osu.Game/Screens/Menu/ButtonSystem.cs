@@ -122,6 +122,20 @@ namespace osu.Game.Screens.Menu
                 {
                     stableIdle = false;
                     logo?.FadeColour(Color4.White, 200);
+
+                    // Back to these buttons with the menu open: the logo from stable's place and size into theirs (updateLogoState only
+                    // moves it when the state changes, and it stays the same here).
+                    if (logo != null && state is ButtonSystemState.TopLevel or ButtonSystemState.Play or ButtonSystemState.Edit or ButtonSystemState.Multi)
+                    {
+                        logoDelayedAction?.Cancel();
+                        logo.ClearTransforms(targetMember: nameof(Position));
+
+                        logoTracking?.Dispose();
+                        logoTracking = logoTrackingContainer.StartTracking(logo, 200, Easing.OutQuint);
+
+                        logo.ScaleTo(0.5f, 200, Easing.OutQuint);
+                        return;
+                    }
                 }
 
                 updateLogoState(state);

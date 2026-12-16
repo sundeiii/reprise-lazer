@@ -9,6 +9,7 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.IO.Stores;
 using osu.Framework.Screens;
 using osu.Framework.Testing;
+using osu.Framework.Utils;
 using osu.Game.Configuration;
 using osu.Game.Screens.Menu;
 using osu.Game.Skinning;
@@ -91,6 +92,7 @@ namespace osu.Game.Tests.Visual.Menus
             AddStep("stop using stable layouts", () => Game.LocalConfig.SetValue(OsuSetting.StableMainMenu, false));
             AddUntilStep("game's menu", () => !Game.ChildrenOfType<LegacyMainMenu>().Any() && !buttons.StableLayout);
             AddUntilStep("game's logo seen again", () => Game.ChildrenOfType<OsuLogo>().Single().Colour == Color4.White);
+            AddUntilStep("game's logo at its size again", () => Precision.AlmostEquals(Game.ChildrenOfType<OsuLogo>().Single().Scale.X, 0.5f, 0.01f));
         }
 
         [Test]
