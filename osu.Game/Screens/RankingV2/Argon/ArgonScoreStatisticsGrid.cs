@@ -29,6 +29,7 @@ using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
+using osu.Game.Screens.Ranking.Modern;
 using osu.Game.Screens.Play.HUD;
 using osu.Game.Skinning;
 using osu.Game.Utils;
@@ -55,6 +56,12 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         [Resolved]
         private IBindable<PerformanceBreakdown?>? performance { get; set; }
+
+        // Reprise: on our results screen, the play's pp as reprise.pw has it (Relax/Autopilot pp by its rules), which can come in late.
+        [Resolved(canBeNull: true)]
+        private ModernResultsDetails? repriseDetails { get; set; }
+
+        private IBindable<double?>? repriseDetailsPerformance;
 
         [Resolved]
         private OsuColour colours { get; set; } = null!;
@@ -138,6 +145,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             score.BindValueChanged(_ => updateScore(), true);
             performance?.BindValueChanged(_ => setPerformanceValue(score.Value, performance.Value), true);
+            repriseDetailsPerformance = repriseDetails?.Performance.GetBoundCopy();
+            repriseDetailsPerformance?.BindValueChanged(_ => setPerformanceValue(score.Value, performance?.Value));
         }
 
         protected override void Update()
@@ -209,7 +218,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         {
             var ruleset = score.Ruleset.CreateInstance();
             var mods = score.Mods.Select(m => m.ToMod(ruleset)).ToArray();
-            double? pp = performanceBreakdown?.Performance.Total ?? score.PP;
+            double? pp = performanceBreakdown?.Performance.Total ?? repriseDetails?.Performance.Value ?? score.PP;
 
             if (pp.HasValue)
             {

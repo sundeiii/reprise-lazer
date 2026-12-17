@@ -22,5 +22,12 @@ namespace osu.Game.Skinning
 
         [LocalisableDescription(typeof(SkinEditorStrings), nameof(SkinEditorStrings.Results))]
         Results,
+
+        /// <summary>
+        /// Reprise: our results screen's main page (<see cref="Screens.Ranking.Modern.ModernResultsScreen"/>). Its own layout, not
+        /// osu!'s <see cref="Results"/>: a legacy skin's is stable's results screen, and ours keeps the same look whatever the skin.
+        /// </summary>
+        [LocalisableDescription(typeof(SkinEditorStrings), nameof(SkinEditorStrings.Results))]
+        ModernResults,
     }
 }

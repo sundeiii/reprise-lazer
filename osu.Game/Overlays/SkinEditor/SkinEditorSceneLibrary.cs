@@ -30,7 +30,6 @@ namespace osu.Game.Overlays.SkinEditor
         [Resolved]
         private IPerformFromScreenRunner? performer { get; set; }
 
-        private IBindable<bool> useResultsV2 = null!;
 
         [Resolved]
         private SkinEditorOverlay? skinEditorOverlay { get; set; }
@@ -43,8 +42,6 @@ namespace osu.Game.Overlays.SkinEditor
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider overlayColourProvider, OsuConfigManager config)
         {
-            useResultsV2 = config.GetBindable<bool>(OsuSetting.UseResultsV2);
-
             InternalChildren = new Drawable[]
             {
                 new Box
@@ -99,8 +96,8 @@ namespace osu.Game.Overlays.SkinEditor
                                     Text = SkinEditorStrings.Results,
                                     Anchor = Anchor.CentreLeft,
                                     Origin = Anchor.CentreLeft,
+                                    // Reprise: also without osu!'s new results screen: ours is editable too.
                                     Action = () => skinEditorOverlay?.PresentResults(),
-                                    Enabled = { BindTarget = useResultsV2 },
                                 }
                             }
                         },

@@ -97,13 +97,14 @@ namespace osu.Game.Screens.Ranking.Modern
         // in late (the server's).
         private readonly Bindable<IScoreInfo> shownScore = new Bindable<IScoreInfo>();
 
-        private Container statisticsHolder = null!;
-        private ArgonScoreStatisticsGrid statisticsGrid = null!;
-        private double? statisticsPP;
+        // The main page's pieces: the skin's layout for this screen (GlobalSkinnableContainers.ModernResults), editable in the skin editor.
+        private ModernResultsContainer resultsContainer = null!;
 
-        private readonly List<IAnimatableSkinnable> animatables = new List<IAnimatableSkinnable>();
+        // What the pieces find of the play beyond the score (the server's pp, personal best, rank change).
+        [Cached]
+        private readonly ModernResultsDetails resultsDetails;
+
         private bool animationStarted;
-        private RankChangePanel rankChangePanel = null!;
 
         // Whether the play just set is the player's new best on the beatmap, by the server's scores (null until it's known).
         private readonly Bindable<bool?> personalBest = new Bindable<bool?>();
@@ -135,8 +136,6 @@ namespace osu.Game.Screens.Ranking.Modern
         // As long after the grade lands as the game's own grade ring has it (AccuracyCircle).
         private const double applause_delay = 545;
 
-        private ArgonScoreRankDisplay rankDisplay = null!;
-
         protected override void Dispose(bool isDisposing)
         {
             difficultyCancellation.Cancel();
@@ -152,6 +151,16 @@ namespace osu.Game.Screens.Ranking.Modern
             this.retry = retry;
             this.watchReplay = watchReplay;
             this.details = details ?? new LegacyRankingDetails();
+
+            resultsDetails = new ModernResultsDetails
+            {
+                Performance = this.details.Performance,
+                // A score looked at later keeps osu!'s personal best (the best of the scores stored here).
+                PersonalBest = this.details.HasSecondPage ? personalBest : null,
+                // And by how much it beat the last best.
+                PreviousBest = this.details.HasSecondPage ? this.details.PreviousBest : null,
+                StatisticsUpdate = this.details.HasSecondPage ? this.details.StatisticsUpdate : null,
+            };
 
             RelativeSizeAxes = Axes.Both;
         }
@@ -186,15 +195,6 @@ namespace osu.Game.Screens.Ranking.Modern
                 }, cancellationToken).ContinueWith(t => Logger.Log($@"Results: working out the difficulty failed: {t.Exception}"), TaskContinuationOptions.OnlyOnFaulted);
             }
 
-            ArgonBeatmapInfoPanel beatmapPanel;
-            ArgonPlayerInfoPanel playerPanel;
-            ArgonTotalScorePanel totalScorePanel;
-
-            // As osu!'s Argon skin places them (ArgonSkin, GlobalSkinnableContainers.Results): the wedges down the left, each further
-            // left by the slant the lower it is.
-            var leftWedgeBase = new Vector2(-ShearedButton.CORNER_RADIUS);
-            static Vector2 leftWedgeOffset(float y) => new Vector2(-y * OsuGame.SHEAR.X, y);
-
             InternalChildren = new Drawable[]
             {
                 // The beatmap's background shows through, darkened a little (the design's 25% black).
@@ -210,57 +210,76 @@ namespace osu.Game.Screens.Ranking.Modern
                         // the pieces only set themselves up (LoadComplete) when it is.
                         Alpha = 0,
                         AlwaysPresent = true,
-                        Children = new Drawable[]
+                        // Silent unless this screen plays the results' sounds (see sounds).
+                        Child = new AudioContainer
                         {
-                            // Silent unless this screen plays the results' sounds (see sounds).
-                            new AudioContainer
-                            {
-                                RelativeSizeAxes = Axes.Both,
-                                Volume = { Value = sounds ? 1 : 0 },
-                                Child = rankDisplay = new ArgonScoreRankDisplay
-                                {
-                                    // Where osu!'s Argon skin puts it (it no longer places itself): on the right, in the middle above the bottom bar.
-                                    Anchor = Anchor.CentreRight,
-                                    Origin = Anchor.CentreRight,
-                                    Position = new Vector2(0, -ScreenFooter.HEIGHT / 2f),
-                                },
-                            },
-                            beatmapPanel = new ArgonBeatmapInfoPanel { Position = leftWedgeBase },
-                            playerPanel = new ArgonPlayerInfoPanel { Position = leftWedgeBase + leftWedgeOffset(161) },
-                            // Reprise: what the play did to the player's rank and pp, next to them (once the server says).
-                            rankChangePanel = new RankChangePanel { Position = leftWedgeBase + leftWedgeOffset(161) + new Vector2(ArgonBeatmapInfoPanel.WIDTH + 24, 0) },
-                            totalScorePanel = new ArgonTotalScorePanel
-                            {
-                                Position = leftWedgeBase + leftWedgeOffset(233),
-                                // "Personal best" for a play just set by the server's scores (osu!'s goes by the scores stored here,
-                                // which missed it); a score looked at later keeps osu!'s.
-                                PersonalBest = this.details.HasSecondPage ? personalBest : null,
-                                // And by how much it beat the last best.
-                                PreviousBest = this.details.HasSecondPage ? this.details.PreviousBest : null,
-                            },
-                            statisticsHolder = new Container
-                            {
-                                RelativeSizeAxes = Axes.Both,
-                                Child = createStatistics(details.Performance.Value ?? score.PP),
-                            },
-                        }
+                            RelativeSizeAxes = Axes.Both,
+                            Volume = { Value = sounds ? 1 : 0 },
+                            Child = resultsContainer = new ModernResultsContainer(),
+                        },
                     },
                 },
             };
 
-            animatables.AddRange(new IAnimatableSkinnable[] { rankDisplay, beatmapPanel, playerPanel, totalScorePanel, statisticsGrid });
+            resultsContainer.OnComponentsLoaded += _ => onComponentsLoaded();
         }
 
-        /// <summary>The statistics (accuracy, combo, pp, the judgements and mods), with the given pp, reading a score of their own.</summary>
-        private Drawable createStatistics(double? pp)
+        /// <summary>
+        /// The main page as it is without a skin's own layout for it: osu!'s pieces where osu!'s Argon skin places them on its results
+        /// screen (ArgonSkin, GlobalSkinnableContainers.Results): the wedges down the left, each further left by the slant the lower it
+        /// is, the statistics under them and the grade ring on the right. And ours: the rank and pp change next to the player.
+        /// </summary>
+        public static Container CreateDefaultLayout()
         {
-            statisticsPP = pp;
+            var leftWedgeBase = new Vector2(-ShearedButton.CORNER_RADIUS);
+            static Vector2 leftWedgeOffset(float y) => new Vector2(-y * OsuGame.SHEAR.X, y);
 
-            return new ScoreProvider(new Bindable<IScoreInfo>(withDetails(pp)))
+            var container = new Container
             {
                 RelativeSizeAxes = Axes.Both,
-                Child = statisticsGrid = new ArgonScoreStatisticsGrid { Position = new Vector2(20, 354) },
+                Children = new Drawable[]
+                {
+                    new ArgonScoreRankDisplay
+                    {
+                        Anchor = Anchor.CentreRight,
+                        Origin = Anchor.CentreRight,
+                        Position = new Vector2(0, -ScreenFooter.HEIGHT / 2f),
+                    },
+                    new ArgonBeatmapInfoPanel { Position = leftWedgeBase },
+                    new ArgonPlayerInfoPanel { Position = leftWedgeBase + leftWedgeOffset(161) },
+                    new RankChangePanel { Position = leftWedgeBase + leftWedgeOffset(161) + new Vector2(ArgonBeatmapInfoPanel.WIDTH + 24, 0) },
+                    new ArgonTotalScorePanel { Position = leftWedgeBase + leftWedgeOffset(233) },
+                    new ArgonScoreStatisticsGrid { Position = new Vector2(20, 354) },
+                }
             };
+
+            foreach (var d in container.Children.OfType<ISerialisableDrawable>())
+                d.UsesFixedAnchor = true;
+
+            return container;
+        }
+
+        /// <summary>The main page's skinnable layout: the skin's own for this screen, else <see cref="CreateDefaultLayout"/>.</summary>
+        public partial class ModernResultsContainer : SkinnableContainer
+        {
+            public ModernResultsContainer()
+                : base(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.ModernResults))
+            {
+                RelativeSizeAxes = Axes.Both;
+                // So the pieces load fully while the page is hidden.
+                AlwaysPresent = true;
+            }
+
+            public override void Reload() => Reload(CurrentSkin.GetDrawableComponent(new UserSkinComponentLookup(Lookup)) as Container ?? CreateDefaultLayout());
+        }
+
+        private IEnumerable<IAnimatableSkinnable> animatables => resultsContainer.Components.OfType<IAnimatableSkinnable>();
+
+        // The skin's layout came in again (another skin, or the skin editor reverting it) after the reveal: shown as it ends up.
+        private void onComponentsLoaded()
+        {
+            if (animationStarted)
+                Schedule(() => resultsContainer.FinishAnimationSequence());
         }
 
         /// <summary>
@@ -289,19 +308,8 @@ namespace osu.Game.Screens.Ranking.Modern
         {
             base.LoadComplete();
 
-            // The play's pp: the server's (Reprise's rules), else what the results screen worked out, else the score's own.
+            // The play's pp: the server's (Reprise's rules), else what the results screen worked out (the pieces read it from resultsDetails).
             performance = details.Performance.GetBoundCopy();
-            performance.BindValueChanged(pp =>
-            {
-                if (pp.NewValue == null || pp.NewValue == statisticsPP)
-                    return;
-
-                // The statistics made again with it (as they end up, if they've already animated): a score bindable won't take a copy of
-                // the same score with another pp (realm objects' equality), and changing the others' would start their animations over.
-                animatables.Remove(statisticsGrid);
-                statisticsHolder.Child = createStatistics(pp.NewValue);
-                animatables.Add(statisticsGrid);
-            }, true);
 
             loadOverallRanking();
 
@@ -309,18 +317,7 @@ namespace osu.Game.Screens.Ranking.Modern
             {
                 details.PreviousBest.BindValueChanged(_ => updatePersonalBest());
                 details.StatisticsUpdate.BindValueChanged(_ => updatePersonalBest(), true);
-                details.StatisticsUpdate.BindValueChanged(_ => showRankChange());
             }
-        }
-
-        // Set a moment into the reveal (once the wedges are in).
-        private bool rankChangeReady;
-
-        // Reprise: the rank and pp change, once the reveal has got going and the server's update for the play is in (whichever is later).
-        private void showRankChange()
-        {
-            if (rankChangeReady && details.StatisticsUpdate.Value is ScoreBasedUserStatisticsUpdate update)
-                rankChangePanel.Show(update);
         }
 
         private void updatePersonalBest()
@@ -339,7 +336,7 @@ namespace osu.Game.Screens.Ranking.Modern
             base.Update();
 
             // Once the pieces have set themselves up (their LoadComplete runs after this screen's).
-            if (!animationStarted && animatables.All(a => ((Drawable)a).IsLoaded))
+            if (!animationStarted && resultsContainer.ComponentsLoaded && resultsContainer.Components.All(c => ((Drawable)c).IsLoaded))
             {
                 animationStarted = true;
 
@@ -361,16 +358,6 @@ namespace osu.Game.Screens.Ranking.Modern
         {
             startAnimation();
             mainPage.Show();
-
-            // The rank and pp change once the wedges are in.
-            if (details.HasSecondPage)
-            {
-                Scheduler.AddDelayed(() =>
-                {
-                    rankChangeReady = true;
-                    showRankChange();
-                }, 800);
-            }
         }
 
         /// <summary>
@@ -383,6 +370,7 @@ namespace osu.Game.Screens.Ranking.Modern
                 a.FinishAnimating();
 
             double endTime = Time.Current;
+            bool applauseScheduled = false;
 
             foreach (var group in animatables.GroupBy(a => a.GroupNumber).OrderBy(g => g.Key))
             {
@@ -393,13 +381,21 @@ namespace osu.Game.Screens.Ranking.Modern
                     endTime = Math.Max(endTime, a.StartAnimating(groupStart));
 
                     // The applause once the grade has landed (osu!'s ring lands it when the total score has finished rolling).
-                    if (a == rankDisplay && sounds && applause != null)
+                    if (a is ArgonScoreRankDisplay && sounds && applause != null)
                     {
+                        applauseScheduled = true;
                         pendingApplause?.Cancel();
                         pendingApplause = Scheduler.AddDelayed(playApplause,
                             groupStart + ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION + applause_delay - Time.Current);
                     }
                 }
+            }
+
+            // The skin's layout without the ring: the applause once everything is in.
+            if (!applauseScheduled && sounds && applause != null)
+            {
+                pendingApplause?.Cancel();
+                pendingApplause = Scheduler.AddDelayed(playApplause, Math.Max(0, endTime - Time.Current));
             }
         }
 

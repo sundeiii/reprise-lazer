@@ -31,6 +31,7 @@ using osu.Framework.Graphics.Cursor;
 using osu.Game.Screens.Ranking.Modern;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Screens.RankingV2.Argon;
+using osu.Game.Skinning;
 using osu.Game.Skinning.Ranking;
 
 namespace osu.Game.Tests.Visual.Ranking
@@ -196,6 +197,36 @@ namespace osu.Game.Tests.Visual.Ranking
             }
 
             return events;
+        }
+
+        [Test]
+        public void TestEditableLayout()
+        {
+            AddStep("load as just set", () => loadScreen(true));
+            AddUntilStep("revealed", () => this.ChildrenOfType<ArgonTotalScorePanel>().SingleOrDefault()?.Parent!.Alpha == 1);
+
+            // What the skin editor edits: our own layout, not osu!'s results screen's (a legacy skin's is stable's).
+            AddAssert("the skin's layout for it", () => layout().Lookup.Lookup == GlobalSkinnableContainers.ModernResults);
+            AddAssert("all the pieces in it", () => layout().Components.Select(c => c.GetType()), () => Is.EquivalentTo(new[]
+            {
+                typeof(ArgonScoreRankDisplay), typeof(ArgonBeatmapInfoPanel), typeof(ArgonPlayerInfoPanel), typeof(RankChangePanel),
+                typeof(ArgonTotalScorePanel), typeof(ArgonScoreStatisticsGrid),
+            }));
+
+            // Saved into the skin and read back (as a skin's layout file is).
+            AddAssert("saves and loads", () => ((ISerialisableDrawableContainer)layout()).CreateSerialisedInfo().Select(i => i.CreateInstance().GetType()),
+                () => Is.EquivalentTo(layout().Components.Select(c => c.GetType())));
+
+            AddStep("a layout without the rank change", () => layout().Reload(new Container
+            {
+                RelativeSizeAxes = Axes.Both,
+                Children = new Drawable[] { new ArgonTotalScorePanel(), new ArgonScoreStatisticsGrid() },
+            }));
+            AddUntilStep("as the layout has it", () => layout().ComponentsLoaded && !this.ChildrenOfType<RankChangePanel>().Any());
+            AddUntilStep("shown in full", () => this.ChildrenOfType<ArgonTotalScorePanel>().Single().ChildrenOfType<Drawable>().OfType<IHasText>()
+                                                    .Any(t => new string(t.Text.ToString().Where(char.IsDigit).ToArray()) == "956789"));
+
+            ModernResultsScreen.ModernResultsContainer layout() => this.ChildrenOfType<ModernResultsScreen.ModernResultsContainer>().Single();
         }
 
         [Test]

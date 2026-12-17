@@ -96,6 +96,7 @@ namespace osu.Game.Overlays.SkinEditor
         {
             config.BindWith(OsuSetting.BeatmapSkins, beatmapSkins);
             config.BindWith(OsuSetting.HUDVisibilityMode, configVisibilityMode);
+            config.BindWith(OsuSetting.UseResultsV2, useResultsV2);
         }
 
         protected override void LoadComplete()
@@ -216,20 +217,26 @@ namespace osu.Game.Overlays.SkinEditor
             }, new[] { typeof(Player), typeof(SoloSongSelect), typeof(Screens.SelectV1.PlaySongSelect) });
         }
 
-        public void PresentResults() => performer?.PerformFromScreen(screen =>
+        public void PresentResults()
         {
-            if (State.Value != Visibility.Visible)
-                return;
+            // Reprise: osu!'s new results screen, or ours (Screens.Ranking.Modern.ModernResultsScreen, over the game's results screen).
+            Type resultsScreen = useResultsV2.Value ? typeof(IResultsScreenV2) : typeof(Screens.Ranking.ResultsScreen);
 
-            if (screen is IResultsScreenV2)
-                return;
+            performer?.PerformFromScreen(screen =>
+            {
+                if (State.Value != Visibility.Visible)
+                    return;
 
-            var anyScore = scores?.Query(s => !s.DeletePending && !string.IsNullOrEmpty(s.Hash));
-            if (anyScore == null)
-                return;
+                if (resultsScreen.IsInstanceOfType(screen))
+                    return;
 
-            game?.PresentScore(anyScore, ScorePresentType.Results);
-        }, [typeof(IResultsScreenV2)]);
+                var anyScore = scores?.Query(s => !s.DeletePending && !string.IsNullOrEmpty(s.Hash));
+                if (anyScore == null)
+                    return;
+
+                game?.PresentScore(anyScore, ScorePresentType.Results);
+            }, [resultsScreen]);
+        }
 
         protected override void Update()
         {
@@ -351,6 +358,7 @@ namespace osu.Game.Overlays.SkinEditor
         private LeasedBindable<bool>? leasedBeatmapSkins;
 
         private readonly Bindable<HUDVisibilityMode> configVisibilityMode = new Bindable<HUDVisibilityMode>();
+        private readonly Bindable<bool> useResultsV2 = new Bindable<bool>();
         private LeasedBindable<HUDVisibilityMode>? leasedVisibilityMode;
 
         private void overrideSkinEditorRelevantSettings()

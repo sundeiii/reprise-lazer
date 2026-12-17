@@ -3,6 +3,7 @@
 
 using System;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -11,25 +12,48 @@ using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Online;
+using osu.Game.Configuration;
+using osu.Game.Localisation.SkinComponents;
 using osu.Game.Overlays;
+using osu.Game.Overlays.SkinEditor;
 using osu.Game.Screens.RankingV2.Argon;
+using osu.Game.Skinning;
 using osuTK;
 
 namespace osu.Game.Screens.Ranking.Modern
 {
     /// <summary>
     /// Reprise: what a play did to the player's global rank and total pp, next to the player on the results screen: each counting from
-    /// before to after, with how much it went up (or down). Shows once the server's update for the play is in (<see cref="Show(ScoreBasedUserStatisticsUpdate)"/>).
+    /// before to after, with how much it went up (or down). Shows once the server's update for the play is in (<see cref="Show(ScoreBasedUserStatisticsUpdate)"/>),
+    /// a moment into the reveal. A piece of the results screen's skin layout (<see cref="GlobalSkinnableContainers.ModernResults"/>), so it can be moved.
     /// </summary>
-    public partial class RankChangePanel : CompositeDrawable
+    public partial class RankChangePanel : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
         public const float WIDTH = 360;
         // A little shorter than the player panel beside it, clear of the personal best badge below.
         private const float height = 52;
         private const double count_duration = 1500;
 
+        // How long into the reveal it comes in (once the wedges are in), if the server's update is in by then.
+        private const double reveal_delay = 800;
+
         [Resolved]
         private OsuColour colours { get; set; } = null!;
+
+        // The play's update, from our results screen (none elsewhere, or for a score looked at later).
+        [Resolved(canBeNull: true)]
+        private ModernResultsDetails? details { get; set; }
+
+        // Shown, with nothing in it, while the skin editor is open: else it can't be seen to be moved.
+        [Resolved(canBeNull: true)]
+        private SkinEditorOverlay? skinEditor { get; set; }
+
+        private IBindable<ScoreBasedUserStatisticsUpdate?>? statisticsUpdate;
+        private IBindable<Visibility>? skinEditorState;
+
+        // Whether the reveal has got far enough for it (no reveal: at once).
+        private bool ready = true;
+        private bool animationStarted;
 
         private Container content = null!;
         private OsuSpriteText rankText = null!;
@@ -65,11 +89,19 @@ namespace osu.Game.Screens.Ranking.Modern
         /// <summary>Whether a change is shown (the server's update had one).</summary>
         public bool HasChange { get; private set; }
 
+        public RankChangePanel()
+        {
+            // (In the constructor, so the skin's size for it isn't overridden.)
+            Width = WIDTH;
+            Height = height;
+
+            // Hidden until the server's update, but still updated: its timer for the reveal runs while it's unseen.
+            AlwaysPresent = true;
+        }
+
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
-            Width = WIDTH;
-            Height = height;
             Alpha = 0;
 
             InternalChild = content = new Container
@@ -143,6 +175,88 @@ namespace osu.Game.Screens.Ranking.Modern
                 ],
             };
 
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            statisticsUpdate = details?.StatisticsUpdate?.GetBoundCopy();
+            statisticsUpdate?.BindValueChanged(_ => showIfReady(), true);
+
+            skinEditorState = skinEditor?.State.GetBoundCopy();
+            skinEditorState?.BindValueChanged(_ => updateEditorPreview(), true);
+        }
+
+        private void showIfReady()
+        {
+            if (ready && statisticsUpdate?.Value is ScoreBasedUserStatisticsUpdate update)
+                Show(update);
+        }
+
+        private bool showingPreview;
+
+        private void updateEditorPreview()
+        {
+            bool preview = skinEditorState?.Value == Visibility.Visible && !HasChange;
+
+            if (preview == showingPreview)
+                return;
+
+            showingPreview = preview;
+
+            if (preview)
+            {
+                rankText.Text = "#-";
+                ppText.Text = "-pp";
+                rankChangeText.Alpha = ppChangeText.Alpha = 0;
+                this.FadeTo(0.5f, 200);
+            }
+            else if (!HasChange)
+                this.FadeOut(200);
+        }
+
+        #region ISerialisableDrawable
+
+        public bool UsesFixedAnchor { get; set; }
+
+        #endregion
+
+        #region IAnimatableSkinnable
+
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        public BindableInt GroupNumber { get; } = new BindableInt(1)
+        {
+            MinValue = 0,
+            MaxValue = 10,
+        };
+
+        int IAnimatableSkinnable.GroupNumber => GroupNumber.Value;
+
+        public double StartAnimating(double startTime)
+        {
+            animationStarted = true;
+            ready = false;
+
+            Scheduler.AddDelayed(() =>
+            {
+                ready = true;
+                showIfReady();
+            }, Math.Max(0, startTime + reveal_delay - Time.Current));
+
+            return startTime;
+        }
+
+        public void FinishAnimating()
+        {
+            if (!animationStarted || ready)
+                return;
+
+            ready = true;
+            showIfReady();
+            FinishTransforms(true);
+        }
+
+        #endregion
+
         /// <summary>
         /// Shows what the play did (counting from before to after), if it changed the rank or pp; otherwise stays hidden.
         /// </summary>
@@ -156,9 +270,12 @@ namespace osu.Game.Screens.Ranking.Modern
 
             HasChange = rankAfter != null && (rankAfter != rankBefore || Math.Round(ppAfter) != Math.Round(ppBefore));
 
+            showingPreview = false;
+
             if (!HasChange)
             {
                 this.FadeOut(200);
+                updateEditorPreview();
                 return;
             }
 

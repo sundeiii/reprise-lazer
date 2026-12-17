@@ -29,6 +29,7 @@ using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
+using osu.Game.Screens.Ranking.Modern;
 using osu.Game.Scoring.Legacy;
 using osu.Game.Skinning;
 using osuTK;
@@ -76,6 +77,15 @@ namespace osu.Game.Screens.RankingV2.Argon
         /// Reprise: the player's best on the beatmap before this score (the server's), once known: a personal best says by how much it beat it.
         /// </summary>
         public IBindable<SoloScoreInfo?>? PreviousBest { get; init; }
+
+        // Reprise: on our results screen, whose skin makes this panel (so nothing hands it these), the screen's.
+        [Resolved(canBeNull: true)]
+        private ModernResultsDetails? repriseDetails { get; set; }
+
+        private IBindable<bool?>? personalBest => PersonalBest ?? repriseDetails?.PersonalBest;
+        private IBindable<SoloScoreInfo?>? previousBest => PreviousBest ?? repriseDetails?.PreviousBest;
+        private IBindable<bool?>? boundPersonalBest;
+        private IBindable<SoloScoreInfo?>? boundPreviousBest;
 
         // When the reveal brings in the personal best indicator (Reprise: it's shown then, or once it's known if that's later).
         private double? personalBestRevealTime;
@@ -207,14 +217,17 @@ namespace osu.Game.Screens.RankingV2.Argon
             score.BindValueChanged(_ => updateState());
             scoringMode.BindValueChanged(_ => updateState(), true);
 
-            PersonalBest?.BindValueChanged(_ => updatePersonalBest());
-            PreviousBest?.BindValueChanged(_ => updatePersonalBestMargin());
+            // (Copies: the screen's outlive this panel, which the skin editor can remove or remake.)
+            boundPersonalBest = personalBest?.GetBoundCopy();
+            boundPersonalBest?.BindValueChanged(_ => updatePersonalBest());
+            boundPreviousBest = previousBest?.GetBoundCopy();
+            boundPreviousBest?.BindValueChanged(_ => updatePersonalBestMargin());
         }
 
         // Reprise: "+84,299" on the badge (in the score display's mode, classic or standardised) for a play that beat a best set before.
         private void updatePersonalBestMargin()
         {
-            var previous = PreviousBest?.Value;
+            var previous = previousBest?.Value;
             long margin = previous == null ? 0 : score.Value.GetDisplayScore(scoringMode.Value) - previous.GetDisplayScore(scoringMode.Value);
 
             personalBestMarginText.Text = $"+{margin.ToLocalisableString(@"N0")}";
@@ -274,8 +287,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         private bool isScorePersonalBest(IScoreInfo newScore)
         {
-            if (PersonalBest != null)
-                return PersonalBest.Value == true;
+            if (this.personalBest != null)
+                return this.personalBest.Value == true;
 
             if (newScore.Beatmap == null)
                 return false;
