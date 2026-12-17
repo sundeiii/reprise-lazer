@@ -217,7 +217,13 @@ namespace osu.Game.Screens.Ranking.Modern
                             {
                                 RelativeSizeAxes = Axes.Both,
                                 Volume = { Value = sounds ? 1 : 0 },
-                                Child = rankDisplay = new ArgonScoreRankDisplay(),
+                                Child = rankDisplay = new ArgonScoreRankDisplay
+                                {
+                                    // Where osu!'s Argon skin puts it (it no longer places itself): on the right, in the middle above the bottom bar.
+                                    Anchor = Anchor.CentreRight,
+                                    Origin = Anchor.CentreRight,
+                                    Position = new Vector2(0, -ScreenFooter.HEIGHT / 2f),
+                                },
                             },
                             beatmapPanel = new ArgonBeatmapInfoPanel { Position = leftWedgeBase },
                             playerPanel = new ArgonPlayerInfoPanel { Position = leftWedgeBase + leftWedgeOffset(161) },

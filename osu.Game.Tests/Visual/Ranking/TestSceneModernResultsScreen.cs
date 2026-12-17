@@ -225,6 +225,11 @@ namespace osu.Game.Tests.Visual.Ranking
         {
             AddStep("load as just set", () => loadScreen(true));
             AddUntilStep("revealed", () => this.ChildrenOfType<ArgonTotalScorePanel>().SingleOrDefault()?.Parent!.Alpha == 1);
+            AddAssert("rank on the right", () =>
+            {
+                var screen = this.ChildrenOfType<ModernResultsScreen>().Single().ScreenSpaceDrawQuad;
+                return this.ChildrenOfType<ArgonScoreRankDisplay>().Single().ScreenSpaceDrawQuad.Centre.X > screen.Centre.X;
+            });
             AddAssert("score's pp", () => ppTexts().Any(t => t == "284pp"));
             AddStep("server's pp comes in", () => performance.Value = 301.4);
             AddUntilStep("server's pp", () => ppTexts().Any(t => t == "301pp"));
