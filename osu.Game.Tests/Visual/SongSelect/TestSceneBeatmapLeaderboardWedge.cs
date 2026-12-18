@@ -15,6 +15,7 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Platform;
 using osu.Framework.Testing;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.API.Requests.Responses;
@@ -24,6 +25,7 @@ using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Rulesets.Osu.Mods;
+using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.Select;
@@ -124,6 +126,64 @@ namespace osu.Game.Tests.Visual.SongSelect
                 return s;
             })));
         }
+
+        [Resolved]
+        private OsuConfigManager config { get; set; } = null!;
+
+        // Reprise: in stable's scorings the board is ranked by the score it shows, not the server's (lazer's) order.
+        [Test]
+        public void TestStableScoringsRankByTheScoreShown()
+        {
+            ScoreInfo[] scores = null!;
+
+            setScope(BeatmapLeaderboardScope.Global);
+            AddStep("standardised", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+            AddStep("scores whose ScoreV1 order is the other way round", () =>
+            {
+                scores = GenerateSampleScores(new BeatmapInfo()).Take(3).ToArray();
+                for (int i = 0; i < scores.Length; i++)
+                {
+                    scores[i].OnlineID = 100 + i;
+                    scores[i].TotalScore = 900_000 - i * 100_000;
+                    scores[i].StableScoreV1 = 1_000_000 + i * 1_000_000;
+                }
+
+                leaderboard.SetScores(scores, scores[0]);
+            });
+            AddUntilStep("server's order", () => shownOrder(), () => Is.EqualTo(new long[] { 100, 101, 102 }));
+
+            AddStep("ScoreV1", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.ScoreV1));
+            AddUntilStep("highest ScoreV1 first", () => shownOrder(), () => Is.EqualTo(new long[] { 102, 101, 100 }));
+            AddAssert("ranks follow", () => topScores().Select(s => s.Rank), () => Is.EqualTo(new int?[] { 1, 2, 3 }));
+            AddAssert("own best is #3 here", () => personalBest()?.Rank, () => Is.EqualTo(3));
+
+            AddStep("standardised again", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+            AddUntilStep("server's order again", () => shownOrder(), () => Is.EqualTo(new long[] { 100, 101, 102 }));
+            AddAssert("own best back at the server's place", () => personalBest()?.Rank, () => Is.EqualTo(scores[0].Position));
+        }
+
+        [Test]
+        public void TestScoringModeKeyGoesThroughEveryScoring()
+        {
+            AddAssert("standardised → classic → ScoreV1 → ScoreV2 → standardised", () => new[]
+            {
+                OsuGame.NextScoringMode(ScoringMode.Standardised),
+                OsuGame.NextScoringMode(ScoringMode.Classic),
+                OsuGame.NextScoringMode(ScoringMode.ScoreV1),
+                OsuGame.NextScoringMode(ScoringMode.ScoreV2),
+            }, () => Is.EqualTo(new[] { ScoringMode.Classic, ScoringMode.ScoreV1, ScoringMode.ScoreV2, ScoringMode.Standardised }));
+        }
+
+        private bool isPersonalBest(BeatmapLeaderboardScore score) => score.FindClosestParent<Container<BeatmapLeaderboardScore>>() != null;
+
+        private BeatmapLeaderboardScore[] topScores() => leaderboard.ChildrenOfType<BeatmapLeaderboardScore>()
+                                                                    .Where(s => !isPersonalBest(s))
+                                                                    .OrderBy(s => s.ScreenSpaceDrawQuad.TopLeft.Y)
+                                                                    .ToArray();
+
+        private long[] shownOrder() => topScores().Select(s => s.Score.OnlineID).ToArray();
+
+        private BeatmapLeaderboardScore? personalBest() => leaderboard.ChildrenOfType<BeatmapLeaderboardScore>().FirstOrDefault(isPersonalBest);
 
         [Test]
         public void TestPersonalBestWithNullPosition()

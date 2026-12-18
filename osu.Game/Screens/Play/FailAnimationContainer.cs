@@ -18,6 +18,7 @@ using osu.Game.Audio.Effects;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.UI;
 using osu.Game.Skinning;
@@ -53,6 +54,9 @@ namespace osu.Game.Screens.Play
 
         [Resolved]
         private OsuConfigManager config { get; set; } = null!;
+
+        [Resolved(canBeNull: true)]
+        private SkinManager? skinManager { get; set; }
 
         protected override Container<Drawable> Content { get; } = new Container
         {
@@ -115,6 +119,13 @@ namespace osu.Game.Screens.Play
 
             started = true;
 
+            // Reprise: osu!stable's, with its pause and fail menus (OsuSetting.StablePauseMenu) and a legacy skin.
+            if (config.Get<bool>(OsuSetting.StablePauseMenu) && skinManager?.CurrentSkin.Value is LegacySkin)
+            {
+                startStable();
+                return;
+            }
+
             this.TransformBindableTo(trackFreq, 0, duration).OnComplete(_ =>
             {
                 // Don't reset frequency as the pause screen may appear post transform, causing a second frequency sweep.
@@ -128,6 +139,7 @@ namespace osu.Game.Screens.Play
 
             track.AddAdjustment(AdjustableProperty.Frequency, trackFreq);
             track.AddAdjustment(AdjustableProperty.Volume, volumeAdjustment);
+            volumeAdjusted = true;
 
             applyToPlayfield(drawableRuleset.Playfield);
             drawableRuleset.Playfield.HitObjectContainer.FadeOut(duration / 2);
@@ -171,7 +183,8 @@ namespace osu.Game.Screens.Play
             if (resetTrackFrequency)
                 track.RemoveAdjustment(AdjustableProperty.Frequency, trackFreq);
 
-            track.RemoveAdjustment(AdjustableProperty.Volume, volumeAdjustment);
+            if (volumeAdjusted)
+                track.RemoveAdjustment(AdjustableProperty.Volume, volumeAdjustment);
 
             if (filters.Parent == null)
                 return;
@@ -183,11 +196,107 @@ namespace osu.Game.Screens.Play
         {
             base.Update();
 
-            if (!started)
+            if (!started || stable)
                 return;
 
             applyToPlayfield(drawableRuleset.Playfield);
         }
+
+        private bool volumeAdjusted;
+
+        #region Reprise: osu!stable's fail
+
+        // osu!stable's fail, as its Player.updateFailed does it, a step every 60th of a second until the music has stopped: the song's
+        // frequency down 300 Hz a step (from 44.1 kHz: 147 steps, about 2.45 s, the last at 300 Hz), so it slows and drops in pitch as one, the notes
+        // with it; the hit objects fading 0.007 a step; each object falling (its height ×1.01 a step, so the lower the faster; above the
+        // playfield ×0.6) and turning (a random ±0.02 rad first, then 0.01 rad more a step, the way it started). Then the fail menu.
+        // No filters, red flash, darkening, shrinking or quieter music: those are lazer's. The fail sound plays as lazer's.
+
+        private const double stable_step = 1000 / 60.0;
+        private const int stable_initial_frequency = 44100;
+        private const int stable_frequency_step = 300;
+
+        /// <summary>osu!stable's steps until the music stops (it goes on while the frequency is above 101 Hz).</summary>
+        public const int STABLE_STEPS = (stable_initial_frequency - 101 + stable_frequency_step - 1) / stable_frequency_step;
+
+        /// <summary>How long osu!stable's fail takes, before its fail menu.</summary>
+        public const double STABLE_DURATION = STABLE_STEPS * stable_step;
+
+        private bool stable;
+
+        /// <summary>Whether this fail is osu!stable's.</summary>
+        public bool IsStable => stable;
+        private double stableStartTime;
+        private readonly Dictionary<HitObjectLifetimeEntry, StableFall> stableFalls = new Dictionary<HitObjectLifetimeEntry, StableFall>();
+
+        private sealed class StableFall
+        {
+            public Vector2 Position;
+            public int FirstStep;
+            public float FirstRotation;
+        }
+
+        private void startStable()
+        {
+            stable = true;
+            stableStartTime = Time.Current;
+
+            // Its last step's frequency (300 Hz of 44.1 kHz), reached as stable's, evenly.
+            double endFrequency = (stable_initial_frequency - (STABLE_STEPS - 1) * stable_frequency_step) / (double)stable_initial_frequency;
+
+            this.TransformBindableTo(trackFreq, endFrequency, STABLE_DURATION).OnComplete(_ =>
+            {
+                removeFilters(false);
+                OnComplete?.Invoke();
+            });
+
+            failSample.Play();
+            track.AddAdjustment(AdjustableProperty.Frequency, trackFreq);
+
+            drawableRuleset.Playfield.HitObjectContainer.FadeTo(Math.Max(0, 1 - STABLE_STEPS * 0.007f), STABLE_DURATION);
+        }
+
+        protected override void UpdateAfterChildren()
+        {
+            base.UpdateAfterChildren();
+
+            // The falling: osu!'s objects (whose positions are the playfield's, as stable's sprites').
+            if (stable && drawableRuleset.Ruleset.RulesetInfo.OnlineID == 0)
+                applyStableFall(drawableRuleset.Playfield, Math.Min(STABLE_STEPS, (int)((Time.Current - stableStartTime) / stable_step) + 1));
+        }
+
+        private void applyStableFall(Playfield playfield, int steps)
+        {
+            foreach (var nested in playfield.NestedPlayfields)
+                applyStableFall(nested, steps);
+
+            foreach (var entry in playfield.HitObjectContainer.AliveEntries)
+            {
+                var obj = entry.Value;
+
+                if (!stableFalls.TryGetValue(entry.Key, out var fall))
+                {
+                    // Stable stops its movement (and turns from where it is).
+                    obj.ClearTransforms(false, nameof(Position));
+                    obj.ClearTransforms(false, nameof(Rotation));
+                    stableFalls[entry.Key] = fall = new StableFall
+                    {
+                        Position = obj.Position,
+                        FirstStep = steps,
+                        FirstRotation = RNG.NextSingle(-0.02f, 0.02f),
+                    };
+                }
+
+                int n = steps - fall.FirstStep + 1;
+                float y = fall.Position.Y < 0 ? fall.Position.Y * MathF.Pow(0.6f, n) : fall.Position.Y * MathF.Pow(1.01f, n);
+                float radians = fall.FirstRotation + MathF.Sign(fall.FirstRotation) * 0.01f * (n - 1);
+
+                obj.Position = new Vector2(fall.Position.X, y);
+                obj.Rotation = MathHelper.RadiansToDegrees(radians);
+            }
+        }
+
+        #endregion
 
         private readonly List<DrawableHitObject> appliedObjects = new List<DrawableHitObject>();
 

@@ -1186,6 +1186,13 @@ namespace osu.Game
             };
         }
 
+        /// <summary>Reprise: the scoring the scoring mode key switches to after <paramref name="mode"/>: each in turn, then the first again.</summary>
+        public static ScoringMode NextScoringMode(ScoringMode mode)
+        {
+            var all = Enum.GetValues<ScoringMode>();
+            return all[(Array.IndexOf(all, mode) + 1) % all.Length];
+        }
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
@@ -2060,10 +2067,10 @@ case GlobalAction.ToggleMute:
                     mouseDisableButtons.Value = !mouseDisableButtons.Value;
                     return true;
 
-                // Reprise: standardised and classic scoring, either way (shown on screen as the setting changes).
+                // Reprise: through every scoring: standardised, classic, stable's ScoreV1 and ScoreV2 (shown on screen as the setting changes).
                 case GlobalAction.ToggleScoringMode:
                     var scoringMode = LocalConfig.GetBindable<ScoringMode>(OsuSetting.ScoreDisplayMode);
-                    scoringMode.Value = scoringMode.Value == ScoringMode.Standardised ? ScoringMode.Classic : ScoringMode.Standardised;
+                    scoringMode.Value = NextScoringMode(scoringMode.Value);
                     return true;
 
                 case GlobalAction.ToggleProfile:

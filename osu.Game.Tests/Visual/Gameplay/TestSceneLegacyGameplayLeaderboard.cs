@@ -16,6 +16,9 @@ using osu.Game.Scoring;
 using osu.Game.Screens.Play.HUD;
 using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Skinning;
+using osu.Game.Rulesets.Osu;
+using osu.Game.Screens.Play;
+using osu.Game.Tests.Gameplay;
 
 namespace osu.Game.Tests.Visual.Gameplay
 {
@@ -202,6 +205,30 @@ namespace osu.Game.Tests.Visual.Gameplay
             });
             AddWaitStep("a while", 5);
             AddAssert("still shown", () => contentAlpha, () => Is.EqualTo(1));
+        }
+
+        // Stable's stays through the end of a passed play (it used to fade out as the play passed); a failed one's goes.
+        [Test]
+        public void TestKeptAfterPassing_GoneAfterFailing()
+        {
+            GameplayState state = null!;
+
+            AddStep("with the play's state", () =>
+            {
+                state = TestGameplayState.Create(new OsuRuleset());
+                Child = new DependencyProvidingContainer
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    CachedDependencies = new (Type, object)[] { (typeof(IGameplayLeaderboardProvider), provider), (typeof(GameplayState), state) },
+                    Child = new LegacyGameplayLeaderboard { IsBreakTime = breakTime },
+                };
+            });
+            AddUntilStep("shown", () => contentAlpha, () => Is.EqualTo(1));
+            AddStep("passed", () => state.HasPassed = true);
+            AddWaitStep("a while", 5);
+            AddAssert("still shown", () => contentAlpha, () => Is.EqualTo(1));
+            AddStep("failed", () => state.HasFailed = true);
+            AddUntilStep("faded out", () => contentAlpha, () => Is.EqualTo(0));
         }
 
         private float contentAlpha => this.ChildrenOfType<LegacyGameplayLeaderboard>().Single().ChildrenOfType<Container>()

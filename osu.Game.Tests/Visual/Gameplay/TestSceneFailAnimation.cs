@@ -2,12 +2,16 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Linq;
 using NUnit.Framework;
+using osu.Framework.Allocation;
+using osu.Framework.Testing;
 using osu.Framework.Graphics.Containers;
 using osu.Game.Configuration;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Screens.Play;
+using osu.Game.Skinning;
 
 namespace osu.Game.Tests.Visual.Gameplay
 {
@@ -25,6 +29,34 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddStep("Disable red tint", () => Config.SetValue(OsuSetting.FadePlayfieldWhenHealthLow, false));
             TestOsu();
             AddStep("Enable red tint", () => Config.SetValue(OsuSetting.FadePlayfieldWhenHealthLow, true));
+        }
+
+        [Resolved]
+        private SkinManager skins { get; set; } = null!;
+
+        // Reprise: osu!stable's fail (its pause and fail menus on, a legacy skin): the song winding down as stable's, then the fail menu.
+        [Test]
+        public void TestOsuStable()
+        {
+            AddStep("stable pause and fail menus, classic skin", () =>
+            {
+                Config.SetValue(OsuSetting.StablePauseMenu, true);
+                skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo;
+            });
+            TestOsu();
+            AddAssert("stable's fail", () => Player.ChildrenOfType<FailAnimationContainer>().Single().IsStable);
+            AddStep("back to lazer's", () =>
+            {
+                Config.SetValue(OsuSetting.StablePauseMenu, false);
+                skins.CurrentSkinInfo.SetDefault();
+            });
+        }
+
+        [Test]
+        public void TestOsuLazer()
+        {
+            TestOsu();
+            AddAssert("lazer's fail", () => !Player.ChildrenOfType<FailAnimationContainer>().Single().IsStable);
         }
 
         protected override void AddCheckSteps()

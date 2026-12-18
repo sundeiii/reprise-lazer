@@ -20,6 +20,7 @@ using osu.Framework.Input.Events;
 using osu.Framework.Threading;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Cursor;
@@ -32,7 +33,9 @@ using osu.Game.Online.Placeholders;
 using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
+using osu.Game.Scoring.Legacy;
 using osu.Game.Screens.Play.Leaderboards;
 using osuTK;
 using osuTK.Graphics;
@@ -89,6 +92,9 @@ namespace osu.Game.Screens.Select
 
         private readonly IBindable<LeaderboardScores?> fetchedScores = new Bindable<LeaderboardScores?>();
 
+        // Reprise: stable's scorings rank the board by the score they show (see SetScores).
+        private readonly Bindable<ScoringMode> scoringMode = new Bindable<ScoringMode>();
+
         private const float personal_best_height = 112;
 
         private const float scores_scroll_left_padding = 80f;
@@ -120,8 +126,9 @@ namespace osu.Game.Screens.Select
         private readonly List<ScheduledDelegate> scoreSfxDelegates = new List<ScheduledDelegate>();
 
         [BackgroundDependencyLoader]
-        private void load(AudioManager audio)
+        private void load(AudioManager audio, OsuConfigManager config)
         {
+            config.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
             RelativeSizeAxes = Axes.Both;
 
             Child = new OsuContextMenuContainer
@@ -221,6 +228,12 @@ namespace osu.Game.Screens.Select
             beatmap.BindValueChanged(_ => RefetchScores());
             ruleset.BindValueChanged(_ => RefetchScores());
             mods.BindValueChanged(_ => refetchScoresFromMods());
+            // Into or out of stable's scorings the order changes (the fetched scores, put in order again).
+            scoringMode.BindValueChanged(m =>
+            {
+                if (shown != null && (isStableScoring(m.OldValue) || isStableScoring(m.NewValue)))
+                    SetScores(shown.Value.Scores, shown.Value.UserScore, shown.Value.TotalCount);
+            });
 
             RefetchScores();
         }
@@ -302,8 +315,33 @@ namespace osu.Game.Screens.Select
                 SetScores(scores.TopScores, scores.UserScore, scores.TotalScores);
         }
 
+        private static bool isStableScoring(ScoringMode mode) => mode is ScoringMode.ScoreV1 or ScoringMode.ScoreV2;
+
+        /// <summary>Reprise: the scores shown, as given (in the server's order), to show again in another scoring's.</summary>
+        private (IReadOnlyList<ScoreInfo> Scores, ScoreInfo? UserScore, int? TotalCount)? shown;
+
         protected void SetScores(IEnumerable<ScoreInfo> scores, ScoreInfo? userScore = null, int? totalCount = null)
         {
+            var given = scores.ToList();
+            shown = (given, userScore, totalCount);
+            scores = given;
+
+            // Reprise: in stable's scorings, ranked by the score shown (as stable's): the server ranks by lazer's, and the two disagree
+            // (lazer plays' ScoreV1 is the server's or estimated, ScoreV2 estimated), so the numbers were out of order and the #s wrong.
+            // A local board sorted another way (date, accuracy, ...) keeps its order.
+            int? userRank = userScore?.Position;
+
+            if (isStableScoring(scoringMode.Value) && (Scope.Value != BeatmapLeaderboardScope.Local || Sorting.Value == LeaderboardSortMode.Score))
+            {
+                var mode = scoringMode.Value;
+                var ordered = scores.OrderByDescending(s => s.GetDisplayScore(mode)).ToList();
+                scores = ordered;
+
+                // The player's best: its place on this board, where it's on it (beyond it, the server's).
+                if (userScore != null && ordered.FindIndex(s => s.OnlineID > 0 && s.OnlineID == userScore.OnlineID) is var at and >= 0)
+                    userRank = at + 1;
+            }
+
             cancellationTokenSource?.Cancel();
             cancellationTokenSource = new CancellationTokenSource();
 
@@ -393,7 +431,7 @@ namespace osu.Game.Screens.Select
                 personalBestScoreContainer.Child = new BeatmapLeaderboardScore(userScore)
                 {
                     Highlight = BeatmapLeaderboardScore.HighlightType.Own,
-                    Rank = userScore.Position,
+                    Rank = userRank,
                     SelectedMods = { BindTarget = mods },
                     Action = () => onLeaderboardScoreClicked(userScore),
                 };
@@ -444,6 +482,10 @@ namespace osu.Game.Screens.Select
 
         protected void SetState(LeaderboardState state)
         {
+            // Reprise: no scores shown (loading, none, an error): none to show again in another scoring.
+            if (state != LeaderboardState.Success)
+                shown = null;
+
             if (state == displayedState)
                 return;
 

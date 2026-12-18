@@ -358,10 +358,12 @@ namespace osu.Game.Screens.Play.HUD
             explosion.FadeOut(fade).Expire();
         }
 
-        /// <summary>Whether stable would show it now (breaks, or toggled on; never after the play passed or failed).</summary>
+        /// <summary>
+        /// Whether stable would show it now (breaks, or toggled on). It stays through the end of a passed play, as stable's does
+        /// (it used to fade out as the play passed); a failed play's goes, for the fail screen.
+        /// </summary>
         public bool ShouldShow =>
-            gameplayState?.HasPassed != true && gameplayState?.HasFailed != true
-                                             && (leaderboardVisible.Value || IsBreakTime?.Value != false);
+            gameplayState?.HasFailed != true && (leaderboardVisible.Value || IsBreakTime?.Value != false);
 
         protected override void Update()
         {
