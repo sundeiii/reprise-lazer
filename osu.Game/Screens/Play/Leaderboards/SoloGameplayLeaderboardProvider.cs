@@ -106,6 +106,18 @@ namespace osu.Game.Screens.Play.Leaderboards
 
         /// <summary>A board score's place as the board had it, less one below the watched score (it's off the board).</summary>
         private int? initialPosition(GameplayLeaderboardScore score)
+        {
+            // Reprise: in stable's scorings, its place among the board's by the score shown (the server's places are by lazer's score:
+            // shown in ScoreV1's order they jumped about, 74, 49, 75, 77, and the player's own had none between them).
+            if (stablePositions != null)
+                return stablePositions.TryGetValue(score, out int stablePosition) ? stablePosition : null;
+
+            return score.InitialPosition is int position && watchedPosition is int watched && position > watched ? position - 1 : score.InitialPosition;
+        }
+
+        private Dictionary<GameplayLeaderboardScore, int>? stablePositions;
+
+        private int? initialPositionOnBoard(GameplayLeaderboardScore score)
             => score.InitialPosition is int position && watchedPosition is int watched && position > watched ? position - 1 : score.InitialPosition;
 
         private static bool isSameScore(ScoreInfo a, ScoreInfo b)
@@ -119,6 +131,21 @@ namespace osu.Game.Screens.Play.Leaderboards
 
             // Reprise: in stable's scorings, by the score shown (the board's order the server's, by lazer's score, otherwise disagreed).
             var mode = scoringMode?.Value ?? ScoringMode.Standardised;
+
+            if (mode is ScoringMode.ScoreV1 or ScoringMode.ScoreV2)
+            {
+                // The board's own (not the ones being played), by the score shown, numbered from the first of them the board had.
+                var board = scores.Where(i => !i.Tracked).ToList();
+                int first = board.Select(i => initialPositionOnBoard(i)).Where(p => p != null).Select(p => p!.Value).DefaultIfEmpty(1).Min();
+
+                stablePositions = board.OrderByDescending(i => i.GetDisplayScore(mode))
+                                       .ThenBy(i => i.TotalScoreTiebreaker)
+                                       .Select((i, index) => (i, index))
+                                       .ToDictionary(x => x.i, x => first + x.index);
+            }
+            else
+                stablePositions = null;
+
             var orderedByScore = (mode is ScoringMode.ScoreV1 or ScoringMode.ScoreV2
                                      ? scores.OrderByDescending(i => i.GetDisplayScore(mode))
                                      : scores.OrderByDescending(i => i.TotalScore.Value))
