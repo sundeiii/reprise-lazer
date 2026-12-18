@@ -4,6 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using System.IO;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -15,6 +17,9 @@ using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Online.API;
 using osu.Game.Rulesets;
+using osu.Game.Rulesets.Osu;
+using osu.Game.Rulesets.Mods;
+using osu.Game.IO.Archives;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
@@ -327,6 +332,47 @@ namespace osu.Game.Tests.Database
             AddAssert("the first estimate is replaced, higher", () => Realm.Run(r => r.Find<ScoreInfo>(wrong.ID)!.LegacyTotalScore > first));
             AddAssert("its own stays", () => Realm.Run(r => r.Find<ScoreInfo>(own.ID)!.LegacyTotalScore == 4_321_000));
             AddStep("standardised again", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+        }
+
+        [Resolved]
+        private ScoreManager scoreManager { get; set; } = null!;
+
+        // Reprise: the settings' replay scan gives a stored play its ScoreV1 from its replay file.
+        [Test]
+        public void TestReplayScanKeepsTheReplaysScoreV1()
+        {
+            Guid id = Guid.Empty;
+            StableScoreV1ReplayScan scan = null!;
+            Task scanned = null!;
+
+            AddStep("a stored play with a replay", () =>
+            {
+                var beatmap = Realm.Run(r => r.All<BeatmapInfo>().AsEnumerable().First(b => b.Ruleset.OnlineID == 0 && b.BeatmapSet!.ID == importedSet.ID).Detach());
+                var working = beatmapManager.GetWorkingBeatmap(beatmap);
+                var playable = working.GetPlayableBeatmap(new OsuRuleset().RulesetInfo, Array.Empty<Mod>());
+
+                var score = new OsuRuleset().GetAutoplayMod().CreateScoreFromReplayData(playable, Array.Empty<Mod>());
+                score.ScoreInfo.Mods = Array.Empty<Mod>();
+                score.ScoreInfo.BeatmapInfo = beatmap;
+                score.ScoreInfo.BeatmapHash = beatmap.Hash;
+                score.ScoreInfo.Ruleset = new OsuRuleset().RulesetInfo;
+                score.ScoreInfo.LegacyTotalScore = 1234;
+
+                using (var stream = new MemoryStream())
+                {
+                    new LegacyScoreEncoder(score, playable).Encode(stream);
+                    id = scoreManager.Import(score.ScoreInfo.DeepClone(), new ByteArrayArchiveReader(stream.ToArray(), "replay.osr"))!.ID;
+                }
+            });
+
+            AddStep("scan", () =>
+            {
+                Add(scan = new StableScoreV1ReplayScan());
+                scanned = scan.Start();
+            });
+            AddUntilStep("scanned", () => scanned.IsCompleted);
+            AddAssert("its replay's ScoreV1", () => Realm.Run(r => r.Find<ScoreInfo>(id)!.LegacyTotalScore > 1234));
+            AddStep("remove the scan", () => Remove(scan, true));
         }
 
         public partial class TestStableScoreV1Backfill : StableScoreV1Backfill

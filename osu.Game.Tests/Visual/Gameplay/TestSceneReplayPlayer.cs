@@ -1,9 +1,11 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using osu.Framework.Extensions;
 using osu.Framework.Screens;
 using osu.Framework.Testing;
 using osu.Game.Beatmaps;
@@ -12,6 +14,11 @@ using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Rulesets.Osu.Replays;
+using osu.Game.Database;
+using osu.Game.Rulesets.Osu.Mods;
+using osu.Game.Rulesets.Osu.Objects;
+using osu.Game.Rulesets.Scoring;
+using osu.Game.Scoring.Legacy;
 using osu.Game.Scoring;
 using osu.Game.Screens.Play;
 using osu.Game.Screens.Play.HUD;
@@ -299,6 +306,60 @@ namespace osu.Game.Tests.Visual.Gameplay
 
             AddUntilStep("to its end", () => player.IsLoaded && !player.IsCurrentScreen());
             AddUntilStep("the replay's ScoreV1 kept", () => Realm.Run(r => r.Find<ScoreInfo>(id)!.LegacyTotalScore), () => Is.GreaterThan(1234));
+        }
+
+        // Reprise: the settings' replay scan judges a replay off-screen to the same ScoreV1 as watching it (misses, spinners, rate mods).
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TestReplayScanJudgesAsWatching(bool doubleTime)
+        {
+            Mod[] mods = doubleTime ? new Mod[] { new OsuModDoubleTime() } : Array.Empty<Mod>();
+            Replay replay = null!;
+            ReplayPlayer player = null!;
+            long watched = 0;
+            int misses = 0;
+            ReplayScoreV1Judge judge = null!;
+
+            Score scoreOf(Replay r) => new Score
+            {
+                ScoreInfo = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo, Mods = mods },
+                Replay = r,
+            };
+
+            AddStep("a replay with misses", () =>
+            {
+                // Its first minute (spinners and sliders in it), to watch quickly.
+                var map = new TestBeatmap(new OsuRuleset().RulesetInfo);
+                map.HitObjects.RemoveAll(h => h.StartTime > 60000);
+                Beatmap.Value = CreateWorkingBeatmap(map);
+                SelectedMods.Value = mods;
+                var playable = Beatmap.Value.GetPlayableBeatmap(new OsuRuleset().RulesetInfo, mods);
+                replay = new OsuRuleset().GetAutoplayMod().CreateScoreFromReplayData(playable, mods).Replay;
+
+                // No presses around some circles: missed (not in sliders, where when a tick counts depends on how frames fall, watching too).
+                var missed = playable.HitObjects.Where((h, i) => i % 3 == 1 && h is HitCircle).Select(h => h.StartTime).ToArray();
+                foreach (var frame in replay.Frames.OfType<OsuReplayFrame>())
+                {
+                    if (missed.Any(t => Math.Abs(frame.Time - t) < 100))
+                        frame.Actions.Clear();
+                }
+            });
+
+            AddStep("watch it", () => LoadScreen(player = new ReplayPlayer((_, _) => scoreOf(replay))));
+            AddUntilStep("to its end", () => player.IsLoaded && player.GameplayState.ScoreProcessor.HasCompleted.Value);
+            AddStep("its ScoreV1", () =>
+            {
+                watched = player.GameplayState.ScoreProcessor.GetStableScore(ScoringMode.ScoreV1)!.Value;
+                misses = player.GameplayState.ScoreProcessor.Statistics.GetValueOrDefault(HitResult.Miss);
+            });
+            AddStep("exit", () => player.Exit());
+            AddUntilStep("exited", () => player.Parent == null);
+
+            AddStep("judge it off-screen", () => LoadComponentAsync(judge = new ReplayScoreV1Judge(scoreOf(replay), Beatmap.Value, new OsuRuleset()), Add));
+            AddUntilStep("judged", () => judge.Result.Task.IsCompleted);
+            AddAssert("some missed", () => misses, () => Is.GreaterThan(0));
+            AddAssert("the same ScoreV1", () => judge.Result.Task.GetResultSafely(), () => Is.EqualTo(watched));
+            AddStep("remove", () => Remove(judge, true));
         }
 
         private void loadPlayerWithBeatmap(IBeatmap? beatmap = null)
