@@ -62,6 +62,20 @@ namespace osu.Game.Rulesets.Osu
         public override long? GetStableScoreV2Estimate(ScoreInfo score) =>
             OsuStableScoring.EstimateScoreV2(score.Statistics, score.MaximumStatistics, score.MaxCombo, score.Mods);
 
+        // Reprise: a stored lazer play's osu!stable ScoreV1, estimated from its counts and max combo on the map (ScoringMode.ScoreV1).
+        public override long? GetStableScoreV1Estimate(ScoreInfo score, IWorkingBeatmap beatmap)
+        {
+            var playable = beatmap.GetPlayableBeatmap(RulesetInfo, score.Mods);
+            if (playable.HitObjects.Count == 0)
+                return null;
+
+            var simulator = CreateLegacyScoreSimulator();
+            var attributes = simulator.Simulate(beatmap, playable);
+            double multiplier = simulator.GetLegacyScoreMultiplier(score.Mods, LegacyBeatmapConversionDifficultyInfo.FromBeatmap(beatmap.Beatmap));
+
+            return OsuStableScoring.EstimateScoreV1(score.Statistics, score.MaximumStatistics, score.MaxCombo, attributes, multiplier);
+        }
+
         public override HealthProcessor CreateHealthProcessor(double drainStartTime) => new OsuHealthProcessor(drainStartTime);
 
         public override IBeatmapConverter CreateBeatmapConverter(IBeatmap beatmap) => new OsuBeatmapConverter(beatmap, this);

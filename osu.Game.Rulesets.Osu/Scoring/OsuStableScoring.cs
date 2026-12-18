@@ -13,6 +13,7 @@ using osu.Game.Rulesets.Objects.Types;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Osu.Objects;
 using osu.Game.Rulesets.Scoring;
+using osu.Game.Rulesets.Scoring.Legacy;
 
 namespace osu.Game.Rulesets.Osu.Scoring
 {
@@ -297,6 +298,50 @@ namespace osu.Game.Rulesets.Osu.Scoring
                         return 0;
                 }
             }
+        }
+
+        /// <summary>
+        /// A stored lazer play's ScoreV1, estimated from its counts and max combo (the order of its hits isn't kept), as lazer's own
+        /// conversion from stable reads one the other way: its accuracy of the map's most from accuracy, the combo part as its longest
+        /// combo once and the rest of its combo spread evenly between its other breaks (a streak's worth growing as its length squared, stable's
+        /// combo multiplier), its spins as stable's (100 a spin, 1100 a bonus one, as lazer's simulation of stable counts them).
+        /// A full combo comes out as stable's; with breaks, close (where in the map they were isn't known).
+        /// </summary>
+        public static long EstimateScoreV1(IReadOnlyDictionary<HitResult, int> statistics, IReadOnlyDictionary<HitResult, int> maximumStatistics,
+                                           int maxCombo, LegacyScoreAttributes attributes, double modMultiplier)
+        {
+            int great = statistics.GetValueOrDefault(HitResult.Great), ok = statistics.GetValueOrDefault(HitResult.Ok);
+            int meh = statistics.GetValueOrDefault(HitResult.Meh), miss = statistics.GetValueOrDefault(HitResult.Miss);
+            int judged = great + ok + meh + miss;
+            int all = maximumStatistics.Where(s => s.Key.IsBasic()).Sum(s => s.Value);
+            if (all == 0 || judged == 0)
+                return 0;
+
+            double accuracy = (300.0 * great + 100 * ok + 50 * meh) / (300.0 * all);
+
+            int maximumCombo = Math.Max(1, maximumStatistics.Where(s => s.Key.IncreasesCombo()).Sum(s => s.Value));
+            int comboHits = Math.Clamp((int)Math.Round(maximumCombo * (1 - (double)miss / all)), 0, maximumCombo);
+            int longest = Math.Clamp(maxCombo, 0, maximumCombo);
+            comboHits = Math.Max(comboHits, longest);
+            int rest = comboHits - longest;
+
+            // The rest between the play's other breaks (misses, slider breaks), as evenly as they go, none longer than its longest.
+            int breaks = statistics.Where(s => s.Key.BreaksCombo()).Sum(s => s.Value);
+            double streaks = streak(longest);
+
+            if (rest > 0)
+            {
+                int pieces = Math.Max(Math.Max(1, breaks), longest > 0 ? (rest + longest - 1) / longest : 1);
+                streaks += (pieces - rest % pieces) * streak(rest / pieces) + rest % pieces * streak(rest / pieces + 1);
+            }
+
+            double accuracyPart = attributes.AccuracyScore * accuracy;
+            double comboPart = attributes.ComboScore * modMultiplier * Math.Min(1, streaks / streak(maximumCombo)) * accuracy;
+            double bonusPart = statistics.GetValueOrDefault(HitResult.LargeBonus) * 1100 + statistics.GetValueOrDefault(HitResult.SmallBonus) * 100;
+
+            return (long)Math.Round(accuracyPart + comboPart + bonusPart);
+
+            static double streak(int n) => n * (n - 1) / 2.0;
         }
 
         /// <summary>

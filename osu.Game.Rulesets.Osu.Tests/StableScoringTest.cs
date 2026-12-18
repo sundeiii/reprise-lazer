@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -168,6 +168,39 @@ namespace osu.Game.Rulesets.Osu.Tests
             Assert.That(score.LegacyTotalScore, Is.EqualTo(v1));
             Assert.That(score.GetDisplayScore(ScoringMode.ScoreV1), Is.EqualTo(v1));
             Assert.That(score.GetDisplayScore(ScoringMode.ScoreV1), Is.Not.EqualTo(score.GetDisplayScore(ScoringMode.Classic)));
+        }
+
+        // An old local play (its ScoreV1 not kept): estimated from its counts and max combo on the map.
+        private static (long Real, long Estimate) estimateAgainstReal(Func<HitObject, JudgementResult, HitResult>? judge)
+        {
+            var (processor, _, working) = play(judge);
+            var score = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo };
+            processor.PopulateScore(score);
+            long real = processor.GetDisplayScore(ScoringMode.ScoreV1);
+            score.StableScoreV1 = null;
+            score.LegacyTotalScore = null;
+
+            return (real, new OsuRuleset().GetStableScoreV1Estimate(score, working) ?? 0);
+        }
+
+        [Test]
+        public void AnOldFullCombo_IsEstimatedAsItsScoreV1()
+        {
+            var (real, estimate) = estimateAgainstReal(null);
+            Assert.That(estimate, Is.EqualTo(real).Within(10).Percent);
+        }
+
+        [Test]
+        public void AnOldPlayWithBreaks_IsEstimatedClose()
+        {
+            int circles = 0;
+            // Every 15th circle missed, a few 100s.
+            var (real, estimate) = estimateAgainstReal((h, r) => h.GetType() == typeof(HitCircle)
+                ? ++circles % 15 == 0 ? HitResult.Miss : circles % 7 == 0 ? HitResult.Ok : HitResult.Great
+                : r.Judgement.MaxResult);
+
+            Assert.That(estimate, Is.EqualTo(real).Within(10).Percent);
+            Assert.That(estimate, Is.LessThan(estimateAgainstReal(null).Estimate));
         }
 
         [Test]

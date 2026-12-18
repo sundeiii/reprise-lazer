@@ -1,0 +1,140 @@
+// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using osu.Framework.Allocation;
+using osu.Framework.Bindables;
+using osu.Framework.Development;
+using osu.Framework.Graphics;
+using osu.Framework.Logging;
+using osu.Game.Beatmaps;
+using osu.Game.Configuration;
+using osu.Game.Performance;
+using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Scoring;
+using osu.Game.Scoring;
+using osu.Game.Screens.Play;
+
+namespace osu.Game.Database
+{
+    /// <summary>
+    /// Reprise: local lazer plays from before their ScoreV1 was kept get an estimated one (from their counts and max combo on the
+    /// map), so local leaderboards in ScoreV1 show stable's numbers rather than Classic's. Only while ScoreV1 is the scoring shown:
+    /// it starts as ScoreV1 is picked (or at start-up in it) and stops when another is; it waits while a map is played. The estimate
+    /// is kept as the play's stable score (as a new play's own ScoreV1 is), once.
+    /// </summary>
+    public partial class StableScoreV1Backfill : Component
+    {
+        [Resolved]
+        private RealmAccess realm { get; set; } = null!;
+
+        [Resolved]
+        private BeatmapManager beatmaps { get; set; } = null!;
+
+        [Resolved]
+        private OsuConfigManager config { get; set; } = null!;
+
+        [Resolved]
+        private ILocalUserPlayInfo? localUserPlayInfo { get; set; }
+
+        [Resolved]
+        private IHighPerformanceSessionManager? highPerformanceSessionManager { get; set; }
+
+        private readonly Bindable<ScoringMode> scoringMode = new Bindable<ScoringMode>();
+        private Task? running;
+
+        /// <summary>The pass running (or the last one), for tests.</summary>
+        public Task? Running => running;
+
+        protected virtual bool SkipProcessing => DebugUtils.IsNUnitRunning;
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            config.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
+            scoringMode.BindValueChanged(m =>
+            {
+                if (m.NewValue == ScoringMode.ScoreV1 && !SkipProcessing)
+                    Start();
+            }, true);
+        }
+
+        /// <summary>Starts a pass over the plays without a ScoreV1, unless one is running.</summary>
+        public void Start()
+        {
+            if (running?.IsCompleted == false)
+                return;
+
+            running = Task.Factory.StartNew(run, TaskCreationOptions.LongRunning);
+        }
+
+        private void run()
+        {
+            List<Guid> ids = realm.Run(r => r.All<ScoreInfo>()
+                                              .Where(s => !s.IsLegacyScore && s.LegacyTotalScore == null && !s.DeletePending && s.BeatmapInfo != null)
+                                              .AsEnumerable()
+                                              // osu! only (the only ruleset with stable's ScoreV1 here); a ScoreV2 play's stable score is its ScoreV2.
+                                              .Where(s => s.Ruleset.OnlineID == 0 && !s.Mods.Any(m => m is ModScoreV2))
+                                              .Select(s => s.ID)
+                                              .ToList());
+
+            if (ids.Count == 0)
+                return;
+
+            Logger.Log($"Estimating osu!stable ScoreV1 for {ids.Count} local play(s)...");
+            int done = 0;
+
+            foreach (var id in ids)
+            {
+                if (scoringMode.Value != ScoringMode.ScoreV1)
+                {
+                    Logger.Log($"ScoreV1 estimates stopped (another scoring picked) after {done} of {ids.Count}.");
+                    return;
+                }
+
+                while (localUserPlayInfo?.PlayingState.Value is LocalUserPlayingState.Playing or LocalUserPlayingState.Break
+                       || highPerformanceSessionManager?.IsSessionActive == true)
+                    Thread.Sleep(5000);
+
+                try
+                {
+                    var score = realm.Run(r => r.Find<ScoreInfo>(id)?.Detach());
+                    if (score == null || score.LegacyTotalScore != null)
+                        continue;
+
+                    var working = beatmaps.GetWorkingBeatmap(score.BeatmapInfo);
+                    long? estimate = score.Ruleset.CreateInstance().GetStableScoreV1Estimate(score, working);
+
+                    if (estimate is not > 0)
+                    {
+                        Logger.Log($"No ScoreV1 estimate for {id} ({estimate?.ToString() ?? "none"}; the map's objects: {working.Beatmap.HitObjects.Count}).");
+                        continue;
+                    }
+
+                    realm.Write(r =>
+                    {
+                        var stored = r.Find<ScoreInfo>(id);
+                        if (stored != null && stored.LegacyTotalScore == null)
+                            stored.LegacyTotalScore = estimate;
+                    });
+                    done++;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Logger.Log($"Couldn't estimate ScoreV1 for {id}: {e.Message}");
+                }
+            }
+
+            Logger.Log($"Estimated osu!stable ScoreV1 for {done} of {ids.Count} local play(s).");
+        }
+    }
+}

@@ -2,16 +2,20 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
 using osu.Framework.Testing;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Osu.Mods;
+using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Scoring.Legacy;
 using osu.Game.Screens.Play;
@@ -241,6 +245,46 @@ namespace osu.Game.Tests.Database
             AddAssert("Score version upgraded", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.TotalScoreVersion), () => Is.EqualTo(LegacyScoreEncoder.LATEST_VERSION));
             AddAssert("Total score corrected", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.TotalScore), () => Is.EqualTo(1_082_000));
             AddAssert("Score not marked as failed", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.BackgroundReprocessingFailed), () => Is.False);
+        }
+
+        [Resolved]
+        private OsuConfigManager config { get; set; } = null!;
+
+        // Reprise: an old local lazer play (its ScoreV1 not kept) gets an estimated one, but only while ScoreV1 is the scoring shown.
+        [Test]
+        public void TestOldLocalPlaysGetAScoreV1InScoreV1Only()
+        {
+            ScoreInfo scoreInfo = null!;
+            TestStableScoreV1Backfill backfill = null!;
+
+            AddStep("standardised", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+            AddStep("an old lazer play", () => Realm.Write(r =>
+            {
+                var beatmap = r.All<BeatmapInfo>().AsEnumerable().First(b => b.Ruleset.OnlineID == 0 && b.BeatmapSet!.ID == importedSet.ID);
+                r.Add(scoreInfo = new ScoreInfo(ruleset: beatmap.Ruleset, beatmap: beatmap)
+                {
+                    Accuracy = 0.98,
+                    MaxCombo = 100,
+                    // As a stored play keeps them.
+                    StatisticsJson = JsonConvert.SerializeObject(new Dictionary<HitResult, int> { [HitResult.Great] = 90, [HitResult.Ok] = 5, [HitResult.Miss] = 1 }),
+                    MaximumStatisticsJson = JsonConvert.SerializeObject(new Dictionary<HitResult, int> { [HitResult.Great] = 96 }),
+                });
+            }));
+
+            AddStep("the backfill", () => Add(backfill = new TestStableScoreV1Backfill()));
+            AddWaitStep("a while", 5);
+            AddAssert("not in standardised", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.LegacyTotalScore == null));
+
+            AddStep("ScoreV1", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.ScoreV1));
+            AddUntilStep("estimated", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.LegacyTotalScore > 0));
+            AddAssert("still a lazer play", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.IsLegacyScore), () => Is.False);
+            AddStep("standardised again", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+            AddStep("remove the backfill", () => Remove(backfill, true));
+        }
+
+        public partial class TestStableScoreV1Backfill : StableScoreV1Backfill
+        {
+            protected override bool SkipProcessing => false;
         }
 
         public partial class TestBackgroundDataStoreProcessor : BackgroundDataStoreProcessor
