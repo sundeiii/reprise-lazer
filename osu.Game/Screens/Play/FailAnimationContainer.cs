@@ -119,8 +119,8 @@ namespace osu.Game.Screens.Play
 
             started = true;
 
-            // Reprise: osu!stable's, with its pause and fail menus (OsuSetting.StablePauseMenu) and a legacy skin.
-            if (config.Get<bool>(OsuSetting.StablePauseMenu) && skinManager?.CurrentSkin.Value is LegacySkin)
+            // Reprise: osu!stable's, when it's on (OsuSetting.StableFailAnimation) with a legacy skin.
+            if (config.Get<bool>(OsuSetting.StableFailAnimation) && skinManager?.CurrentSkin.Value is LegacySkin)
             {
                 startStable();
                 return;

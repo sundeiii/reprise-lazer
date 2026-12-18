@@ -34,29 +34,32 @@ namespace osu.Game.Tests.Visual.Gameplay
         [Resolved]
         private SkinManager skins { get; set; } = null!;
 
-        // Reprise: osu!stable's fail (its pause and fail menus on, a legacy skin): the song winding down as stable's, then the fail menu.
+        // Reprise: osu!stable's fail (its setting on, a legacy skin): the song winding down as stable's, then the fail menu.
         [Test]
         public void TestOsuStable()
         {
-            AddStep("stable pause and fail menus, classic skin", () =>
+            AddStep("stable fail animation, classic skin", () =>
             {
-                Config.SetValue(OsuSetting.StablePauseMenu, true);
+                Config.SetValue(OsuSetting.StableFailAnimation, true);
                 skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo;
             });
             TestOsu();
             AddAssert("stable's fail", () => Player.ChildrenOfType<FailAnimationContainer>().Single().IsStable);
             AddStep("back to lazer's", () =>
             {
-                Config.SetValue(OsuSetting.StablePauseMenu, false);
+                Config.SetValue(OsuSetting.StableFailAnimation, false);
                 skins.CurrentSkinInfo.SetDefault();
             });
         }
 
+        // Off (the default), even with a legacy skin: lazer's.
         [Test]
         public void TestOsuLazer()
         {
+            AddStep("classic skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
             TestOsu();
             AddAssert("lazer's fail", () => !Player.ChildrenOfType<FailAnimationContainer>().Single().IsStable);
+            AddStep("default skin", () => skins.CurrentSkinInfo.SetDefault());
         }
 
         protected override void AddCheckSteps()

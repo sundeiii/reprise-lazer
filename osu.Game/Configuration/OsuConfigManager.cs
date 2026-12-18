@@ -232,6 +232,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.StableSongSelect, false);
             SetDefault(OsuSetting.StableResults, false);
             SetDefault(OsuSetting.StablePauseMenu, false);
+            SetDefault(OsuSetting.StableFailAnimation, false);
             SetDefault(OsuSetting.HitErrorMeterScale, 1f, 0.5f, 3f, 0.05f);
             SetDefault(OsuSetting.StableProgressDisplay, LegacyProgressDisplay.Pie);
             SetDefault(OsuSetting.StableGameplayLeaderboard, false);
@@ -773,6 +774,9 @@ namespace osu.Game.Configuration
 
         /// <summary>Reprise: osu!stable's pause and fail menus, with a legacy skin.</summary>
         StablePauseMenu,
+
+        /// <summary>Reprise: osu!stable's fail (the song winding down, the notes falling and turning), with a legacy skin.</summary>
+        StableFailAnimation,
 
         /// <summary>Reprise: the player's own size for hit error meters (the UR bar), on top of every skin's.</summary>
         HitErrorMeterScale,
