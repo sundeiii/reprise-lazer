@@ -401,7 +401,14 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("two rows", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>().Count() == 2);
             AddAssert("best first, with score and combo", () => rowTexts(0).Contains("Score: 1,000,000 (500x)"));
             AddAssert("lead over the next", () => rowTexts(0).Contains("+600,000"));
-            AddAssert("mods as stable's: no Classic", () => rowTexts(0).Contains("HD") && !rowTexts(0).Any(t => t.Contains("CL")));
+            AddAssert("Classic shown in lazer's scoring", () => rowTexts(0).Contains("HD,CL"));
+            AddStep("ScoreV1", () => Config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.ScoreV1));
+            AddStep("refetch", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().Single().Refetch());
+            AddUntilStep("in ScoreV1 as stable's: no Classic", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>().Count() == 2
+                                                                   && Enumerable.Range(0, 2).Any(i => rowTexts(i).Contains("HD")) && !Enumerable.Range(0, 2).Any(i => rowTexts(i).Any(t => t.Contains("CL"))));
+            AddStep("standardised", () => Config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
+            AddStep("refetch", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().Single().Refetch());
+            AddUntilStep("two rows again", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>().Count() == 2);
             AddAssert("last has no lead", () => rowTexts(1).Contains("-"));
             AddAssert("recent: hours ago", () => rowTexts(0).Contains("3h"));
             AddAssert("stable's tooltip", () =>
@@ -409,7 +416,7 @@ namespace osu.Game.Tests.Visual.SongSelect
                 var rows = SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>().OrderBy(r => r.Y).ToArray();
                 string best = rows[0].TooltipText.ToString(), other = rows[1].TooltipText.ToString();
                 return best.StartsWith("Achieved on ", System.StringComparison.Ordinal)
-                       && best.EndsWith("\n300:300 100:2 50:1 Miss:0\nAccuracy:95.00%\nMods:Hidden", System.StringComparison.Ordinal)
+                       && best.EndsWith("\n300:300 100:2 50:1 Miss:0\nAccuracy:95.00%\nMods:Hidden,Classic", System.StringComparison.Ordinal)
                        && other.EndsWith("\nMods:None", System.StringComparison.Ordinal);
             });
 

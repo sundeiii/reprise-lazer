@@ -409,6 +409,7 @@ namespace osu.Game.Skinning.Select
             }
 
             long[] displayScores = top.Select(s => s.GetDisplayScore(scoringMode.Value)).ToArray();
+            bool stableScoring = scoringMode.Value is ScoringMode.ScoreV1 or ScoringMode.ScoreV2;
 
             for (int i = 0; i < top.Count; i++)
             {
@@ -416,7 +417,7 @@ namespace osu.Game.Skinning.Select
 
                 // Stable shows avatars on online rankings only.
                 var row = new LegacyLeaderboardRow(top[i], displayScores[i], i + 1, displayScores[i] - next, top[i].User.Username,
-                    showAvatar: requested.Scope != BeatmapLeaderboardScope.Local)
+                    showAvatar: requested.Scope != BeatmapLeaderboardScope.Local, withoutClassic: stableScoring)
                 {
                     Y = i * row_spacing,
                 };
@@ -496,7 +497,7 @@ namespace osu.Game.Skinning.Select
                 ? $"#{position:#,0} of {result.TotalScores:#,0}"
                 : position > 0 ? $"#{position:#,0} {userScore.User.Username}" : userScore.User.Username;
 
-            var row = personalBestRow = new LegacyLeaderboardRow(userScore, shown, position ?? 0, 0, text)
+            var row = personalBestRow = new LegacyLeaderboardRow(userScore, shown, position ?? 0, 0, text, withoutClassic: scoringMode.Value is ScoringMode.ScoreV1 or ScoringMode.ScoreV2)
             {
                 Position = new Vector2(3 * 1.6f, 591),
                 RelativeSizeAxes = Axes.None,
@@ -718,6 +719,9 @@ namespace osu.Game.Skinning.Select
         public partial class LegacyLeaderboardRow : BeatSyncedContainer, IHasTooltip
         {
             private readonly ScoreInfo score;
+            private readonly bool withoutClassic;
+
+            private Mod[] shownMods => withoutClassic ? score.Mods.Where(m => m is not ModClassic).ToArray() : score.Mods;
             private readonly long displayScore;
             private readonly int rank;
             private readonly long lead;
@@ -732,9 +736,10 @@ namespace osu.Game.Skinning.Select
             [Resolved]
             private ISongSelect? songSelect { get; set; }
 
-            public LegacyLeaderboardRow(ScoreInfo score, long displayScore, int rank, long lead, string name, bool showAvatar = true)
+            public LegacyLeaderboardRow(ScoreInfo score, long displayScore, int rank, long lead, string name, bool showAvatar = true, bool withoutClassic = false)
             {
                 this.showAvatar = showAvatar;
+                this.withoutClassic = withoutClassic;
                 this.score = score;
                 this.displayScore = displayScore;
                 this.rank = rank;
@@ -816,8 +821,8 @@ namespace osu.Game.Skinning.Select
                         Direction = FillDirection.Vertical,
                         Children = new Drawable[]
                         {
-                            // As stable's: no Classic (lazer's mark on a stable play; stable has no such mod).
-                            rightLine(string.Join(",", score.Mods.Where(m => m is not ModClassic).Select(m => m.Acronym))),
+                            // In stable's scorings, as stable's: no Classic (lazer's mark on a stable play; stable has no such mod).
+                            rightLine(string.Join(",", shownMods.Select(m => m.Acronym))),
                             rightLine(score.Accuracy.ToString("0.00%", CultureInfo.InvariantCulture)),
                             rightLine(lead > 0 ? string.Create(CultureInfo.InvariantCulture, $"+{lead:#,0}") : "-"),
                         }
@@ -909,8 +914,7 @@ namespace osu.Game.Skinning.Select
                     string judgements = score.Ruleset.OnlineID == 3
                         ? $"MAX:{count(HitResult.Perfect)} 300:{count(HitResult.Great)} 200:{count(HitResult.Good)} Bad:{count(HitResult.Ok) + count(HitResult.Meh) + count(HitResult.Miss)}"
                         : $"300:{count(HitResult.Great)} 100:{count(HitResult.Ok)} 50:{count(HitResult.Meh)} Miss:{count(HitResult.Miss)}";
-                    var stableMods = score.Mods.Where(m => m is not ModClassic).ToArray();
-                    string mods = stableMods.Length == 0 ? "None" : string.Join(",", stableMods.Select(m => m.Name.Replace(" ", string.Empty)));
+                    string mods = shownMods.Length == 0 ? "None" : string.Join(",", shownMods.Select(m => m.Name.Replace(" ", string.Empty)));
 
                     return string.Create(CultureInfo.InvariantCulture, $"Achieved on {date}\n{judgements}\nAccuracy:{score.Accuracy * 100:0.00}%\nMods:{mods}");
                 }
