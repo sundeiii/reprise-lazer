@@ -343,8 +343,15 @@ namespace osu.Game.Database
             base.LoadComplete();
 
             // As a player does once its ruleset is loaded.
-            if (replayScore != null && !Result.Task.IsCompleted)
-                drawableRuleset.SetReplayScore(replayScore);
+            if (replayScore == null || Result.Task.IsCompleted)
+                return;
+
+            drawableRuleset.SetReplayScore(replayScore);
+
+            // As a player then does for its mods: Relax is told the replay (its presses then made as they were while playing). Relax's
+            // needs nothing of the player itself; the others' are the player's own (its HUD, background, fail), nothing judged.
+            foreach (var mod in drawableRuleset.Mods.OfType<IApplicableToPlayer>().Where(m => m is ModRelax))
+                mod.ApplyToPlayer(null!);
         }
 
         protected override void Update()

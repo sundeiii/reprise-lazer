@@ -309,11 +309,13 @@ namespace osu.Game.Tests.Visual.Gameplay
         }
 
         // Reprise: the settings' replay scan judges a replay off-screen to the same ScoreV1 as watching it (misses, spinners, rate mods).
-        [TestCase(false)]
-        [TestCase(true)]
-        public void TestReplayScanJudgesAsWatching(bool doubleTime)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void TestReplayScanJudgesAsWatching(bool doubleTime, bool relax)
         {
-            Mod[] mods = doubleTime ? new Mod[] { new OsuModDoubleTime() } : Array.Empty<Mod>();
+            Mod[] mods = new Mod[] { doubleTime ? new OsuModDoubleTime() : null!, relax ? new OsuModRelax() : null! }.Where(m => m != null).ToArray();
             Replay replay = null!;
             ReplayPlayer player = null!;
             long watched = 0;
