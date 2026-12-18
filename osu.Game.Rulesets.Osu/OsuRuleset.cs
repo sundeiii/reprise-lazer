@@ -63,7 +63,7 @@ namespace osu.Game.Rulesets.Osu
             OsuStableScoring.EstimateScoreV2(score.Statistics, score.MaximumStatistics, score.MaxCombo, score.Mods);
 
         // Reprise: a stored lazer play's osu!stable ScoreV1, estimated from its counts and max combo on the map (ScoringMode.ScoreV1).
-        public override long? GetStableScoreV1Estimate(ScoreInfo score, IWorkingBeatmap beatmap)
+        public override long? GetStableScoreV1Estimate(ScoreInfo score, IWorkingBeatmap beatmap, bool relaxWithoutCombo = false)
         {
             var playable = beatmap.GetPlayableBeatmap(RulesetInfo, score.Mods);
             if (playable.HitObjects.Count == 0)
@@ -71,7 +71,11 @@ namespace osu.Game.Rulesets.Osu
 
             var simulator = CreateLegacyScoreSimulator();
             var attributes = simulator.Simulate(beatmap, playable);
-            double multiplier = simulator.GetLegacyScoreMultiplier(score.Mods, LegacyBeatmapConversionDifficultyInfo.FromBeatmap(beatmap.Beatmap));
+            // As the ScoreV1 counted while playing (Relax and Autopilot keep their combo score, which lazer's own conversion gives them none of);
+            // relaxWithoutCombo gives the first estimates' (v2026.1218.2), to find the ones to redo.
+            double multiplier = relaxWithoutCombo
+                ? simulator.GetLegacyScoreMultiplier(score.Mods, LegacyBeatmapConversionDifficultyInfo.FromBeatmap(beatmap.Beatmap))
+                : OsuStableScoring.ModMultiplier(score.Mods, false);
 
             return OsuStableScoring.EstimateScoreV1(score.Statistics, score.MaximumStatistics, score.MaxCombo, attributes, multiplier);
         }

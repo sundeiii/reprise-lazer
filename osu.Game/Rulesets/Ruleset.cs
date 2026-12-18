@@ -264,7 +264,7 @@ namespace osu.Game.Rulesets
         /// Reprise: a stored lazer play's osu!stable ScoreV1 (not kept before 2026-12-18), estimated from its counts and max combo on
         /// <paramref name="beatmap"/>; null where the ruleset can't.
         /// </summary>
-        public virtual long? GetStableScoreV1Estimate(osu.Game.Scoring.ScoreInfo score, IWorkingBeatmap beatmap) => null;
+        public virtual long? GetStableScoreV1Estimate(osu.Game.Scoring.ScoreInfo score, IWorkingBeatmap beatmap, bool relaxWithoutCombo = false) => null;
 
         /// <summary>
         /// Creates a <see cref="HealthProcessor"/> for this <see cref="Ruleset"/>.

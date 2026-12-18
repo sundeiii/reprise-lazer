@@ -12,6 +12,7 @@ using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Types;
 using osu.Game.Rulesets.Osu.Difficulty;
 using osu.Game.Rulesets.Osu.Judgements;
+using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Osu.Objects;
 using osu.Game.Rulesets.Osu.Scoring;
 using osu.Game.Rulesets.Scoring;
@@ -25,7 +26,7 @@ namespace osu.Game.Rulesets.Osu.Tests
     [TestFixture]
     public class StableScoringTest
     {
-        private static (OsuScoreProcessor Processor, IBeatmap Playable, IWorkingBeatmap Working) play(Func<HitObject, JudgementResult, HitResult>? judge = null)
+        private static (OsuScoreProcessor Processor, IBeatmap Playable, IWorkingBeatmap Working) play(Func<HitObject, JudgementResult, HitResult>? judge = null, Mod[]? mods = null)
         {
             var ruleset = new OsuRuleset();
             var beatmap = new TestBeatmap(ruleset.RulesetInfo);
@@ -35,6 +36,8 @@ namespace osu.Game.Rulesets.Osu.Tests
             var playable = working.GetPlayableBeatmap(ruleset.RulesetInfo, Array.Empty<Mod>());
 
             var processor = new OsuScoreProcessor();
+            if (mods != null)
+                processor.Mods.Value = mods;
             processor.ApplyBeatmap(playable);
 
             foreach (var obj in playable.HitObjects)
@@ -201,6 +204,23 @@ namespace osu.Game.Rulesets.Osu.Tests
 
             Assert.That(estimate, Is.EqualTo(real).Within(10).Percent);
             Assert.That(estimate, Is.LessThan(estimateAgainstReal(null).Estimate));
+        }
+
+        [Test]
+        public void AnOldRelaxPlay_KeepsItsComboScore()
+        {
+            var (processor, _, working) = play(mods: new Mod[] { new OsuModRelax() });
+            var score = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo, Mods = new Mod[] { new OsuModRelax() } };
+            processor.PopulateScore(score);
+            long real = processor.GetDisplayScore(ScoringMode.ScoreV1);
+            score.StableScoreV1 = null;
+            score.LegacyTotalScore = null;
+
+            long? estimate = new OsuRuleset().GetStableScoreV1Estimate(score, working);
+            long? first = new OsuRuleset().GetStableScoreV1Estimate(score, working, relaxWithoutCombo: true);
+
+            Assert.That(estimate, Is.EqualTo(real).Within(10).Percent);
+            Assert.That(first, Is.LessThan(real / 2));
         }
 
         [Test]

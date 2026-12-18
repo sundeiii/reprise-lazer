@@ -83,6 +83,8 @@ namespace osu.Game.Database
                                               .Select(s => s.ID)
                                               .ToList());
 
+            redoRelax();
+
             if (ids.Count == 0)
                 return;
 
@@ -135,6 +137,75 @@ namespace osu.Game.Database
             }
 
             Logger.Log($"Estimated osu!stable ScoreV1 for {done} of {ids.Count} local play(s).");
+        }
+
+        private static bool isRelax(ScoreInfo s) => s.Mods.Any(m => m is ModRelax || m.Acronym == "AP");
+
+        /// <summary>
+        /// The first estimates (v2026.1218.2) gave Relax and Autopilot plays no combo score: each still holding one is estimated again, once.
+        /// A play's own ScoreV1 (kept as it was played) isn't that, so stays.
+        /// </summary>
+        private void redoRelax()
+        {
+            if (config.Get<bool>(OsuSetting.StableScoreV1RelaxRedone))
+                return;
+
+            List<Guid> ids = realm.Run(r => r.All<ScoreInfo>()
+                                              .Where(s => !s.IsLegacyScore && s.LegacyTotalScore != null && !s.DeletePending && s.BeatmapInfo != null)
+                                              .AsEnumerable()
+                                              .Where(s => s.Ruleset.OnlineID == 0 && isRelax(s) && !s.Mods.Any(m => m is ModScoreV2))
+                                              .Select(s => s.ID)
+                                              .ToList());
+
+            int redone = 0;
+
+            foreach (var id in ids)
+            {
+                if (scoringMode.Value != ScoringMode.ScoreV1)
+                    return;
+
+                while (localUserPlayInfo?.PlayingState.Value is LocalUserPlayingState.Playing or LocalUserPlayingState.Break
+                       || highPerformanceSessionManager?.IsSessionActive == true)
+                    Thread.Sleep(5000);
+
+                try
+                {
+                    var score = realm.Run(r => r.Find<ScoreInfo>(id)?.Detach());
+                    if (score?.LegacyTotalScore == null)
+                        continue;
+
+                    var working = beatmaps.GetWorkingBeatmap(score.BeatmapInfo);
+                    var ruleset = score.Ruleset.CreateInstance();
+                    long? first = ruleset.GetStableScoreV1Estimate(score, working, relaxWithoutCombo: true);
+                    if (first != score.LegacyTotalScore)
+                        continue;
+
+                    long? estimate = ruleset.GetStableScoreV1Estimate(score, working);
+                    if (estimate is not > 0)
+                        continue;
+
+                    realm.Write(r =>
+                    {
+                        var stored = r.Find<ScoreInfo>(id);
+                        if (stored != null && stored.LegacyTotalScore == first)
+                            stored.LegacyTotalScore = estimate;
+                    });
+                    redone++;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Logger.Log($"Couldn't estimate ScoreV1 again for {id}: {e.Message}");
+                }
+            }
+
+            if (ids.Count > 0)
+                Logger.Log($"Estimated osu!stable ScoreV1 again for {redone} Relax/Autopilot local play(s).");
+
+            config.SetValue(OsuSetting.StableScoreV1RelaxRedone, true);
         }
     }
 }

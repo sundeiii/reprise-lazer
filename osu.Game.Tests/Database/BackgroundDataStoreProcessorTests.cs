@@ -13,6 +13,7 @@ using osu.Framework.Testing;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Database;
+using osu.Game.Online.API;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
@@ -280,6 +281,52 @@ namespace osu.Game.Tests.Database
             AddAssert("still a lazer play", () => Realm.Run(r => r.Find<ScoreInfo>(scoreInfo.ID)!.IsLegacyScore), () => Is.False);
             AddStep("standardised again", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
             AddStep("remove the backfill", () => Remove(backfill, true));
+        }
+
+        [Resolved]
+        private BeatmapManager beatmapManager { get; set; } = null!;
+
+        // Reprise: v2026.1218.2's estimates gave Relax plays no combo score; those are redone once, a Relax play's own ScoreV1 stays.
+        [Test]
+        public void TestFirstRelaxEstimatesAreRedone()
+        {
+            ScoreInfo wrong = null!, own = null!;
+            long first = 0;
+
+            AddStep("standardised, not redone yet", () =>
+            {
+                config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised);
+                config.SetValue(OsuSetting.StableScoreV1RelaxRedone, false);
+            });
+            AddStep("two old Relax plays", () => Realm.Write(r =>
+            {
+                var beatmap = r.All<BeatmapInfo>().AsEnumerable().First(b => b.Ruleset.OnlineID == 0 && b.BeatmapSet!.ID == importedSet.ID);
+
+                ScoreInfo relaxPlay() => new ScoreInfo(ruleset: beatmap.Ruleset, beatmap: beatmap)
+                {
+                    Accuracy = 0.98,
+                    MaxCombo = 100,
+                    ModsJson = JsonConvert.SerializeObject(new[] { new APIMod(new OsuModRelax()) }),
+                    StatisticsJson = JsonConvert.SerializeObject(new Dictionary<HitResult, int> { [HitResult.Great] = 90, [HitResult.Ok] = 5, [HitResult.Miss] = 1 }),
+                    MaximumStatisticsJson = JsonConvert.SerializeObject(new Dictionary<HitResult, int> { [HitResult.Great] = 96 }),
+                };
+
+                wrong = relaxPlay();
+                first = wrong.Ruleset.CreateInstance().GetStableScoreV1Estimate(wrong, beatmapManager.GetWorkingBeatmap(beatmap.Detach()), relaxWithoutCombo: true)!.Value;
+                wrong.LegacyTotalScore = first;
+                r.Add(wrong);
+
+                own = relaxPlay();
+                own.LegacyTotalScore = 4_321_000;
+                r.Add(own);
+            }));
+
+            AddStep("ScoreV1", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.ScoreV1));
+            AddStep("the backfill", () => Add(new TestStableScoreV1Backfill()));
+            AddUntilStep("redone", () => config.Get<bool>(OsuSetting.StableScoreV1RelaxRedone));
+            AddAssert("the first estimate is replaced, higher", () => Realm.Run(r => r.Find<ScoreInfo>(wrong.ID)!.LegacyTotalScore > first));
+            AddAssert("its own stays", () => Realm.Run(r => r.Find<ScoreInfo>(own.ID)!.LegacyTotalScore == 4_321_000));
+            AddStep("standardised again", () => config.SetValue(OsuSetting.ScoreDisplayMode, ScoringMode.Standardised));
         }
 
         public partial class TestStableScoreV1Backfill : StableScoreV1Backfill
