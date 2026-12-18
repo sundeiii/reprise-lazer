@@ -2,8 +2,10 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Collections.Generic;
+using System.Linq;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Judgements;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu.Judgements;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
@@ -57,6 +59,12 @@ namespace osu.Game.Rulesets.Osu.Scoring
             base.PopulateScore(score);
             score.StableScoreV1 = stable.ScoreV1();
             score.StableScoreV2 = stable.ScoreV2(Mods.Value);
+
+            // Kept with the play as its stable score (StableScoreV1 isn't stored): local leaderboards and the results of plays watched
+            // again showed Classic's number in ScoreV1. As reprise.pw keeps (and sends back) a lazer play's ScoreV1; not a ScoreV2 play's
+            // (stable's score there is the ScoreV2), and never over a stable play's own.
+            if (!score.IsLegacyScore && score.LegacyTotalScore == null && !score.Mods.Any(m => m is ModScoreV2) && score.StableScoreV1 > 0)
+                score.LegacyTotalScore = score.StableScoreV1;
         }
 
         public override ScoreRank RankFromScore(double accuracy, IReadOnlyDictionary<HitResult, int> results)

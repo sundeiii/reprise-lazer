@@ -155,6 +155,32 @@ namespace osu.Game.Rulesets.Osu.Tests
             Assert.That(score.GetDisplayScore(ScoringMode.ScoreV1), Is.EqualTo(processor.GetDisplayScore(ScoringMode.ScoreV1)));
         }
 
+        // A local play, saved and read back (StableScoreV1 isn't stored): its ScoreV1 kept as its stable score, not Classic's number.
+        [Test]
+        public void ASavedPlay_KeepsItsScoreV1()
+        {
+            var (processor, _, _) = play((_, r) => r.Judgement.MaxResult == HitResult.Great ? HitResult.Ok : r.Judgement.MaxResult);
+            var score = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo };
+            processor.PopulateScore(score);
+            long v1 = processor.GetDisplayScore(ScoringMode.ScoreV1);
+            score.StableScoreV1 = null;
+
+            Assert.That(score.LegacyTotalScore, Is.EqualTo(v1));
+            Assert.That(score.GetDisplayScore(ScoringMode.ScoreV1), Is.EqualTo(v1));
+            Assert.That(score.GetDisplayScore(ScoringMode.ScoreV1), Is.Not.EqualTo(score.GetDisplayScore(ScoringMode.Classic)));
+        }
+
+        [Test]
+        public void AScoreV2Play_KeepsNoScoreV1()
+        {
+            var (processor, _, _) = play();
+            processor.Mods.Value = new Mod[] { new ModScoreV2() };
+            var score = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo, Mods = new Mod[] { new ModScoreV2() } };
+            processor.PopulateScore(score);
+
+            Assert.That(score.LegacyTotalScore, Is.Null);
+        }
+
         [Test]
         public void AStoredSS_IsEstimatedAsAMillion()
         {
