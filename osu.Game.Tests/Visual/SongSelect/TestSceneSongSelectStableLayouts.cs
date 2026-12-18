@@ -387,7 +387,7 @@ namespace osu.Game.Tests.Visual.SongSelect
                         MaxCombo = combo,
                         Accuracy = 0.95,
                         Statistics = { [HitResult.Great] = 300, [HitResult.Ok] = 2, [HitResult.Meh] = 1, [HitResult.Miss] = 0 },
-                        Mods = total > 500_000 ? new Mod[] { new OsuModHidden() } : System.Array.Empty<Mod>(),
+                        Mods = total > 500_000 ? new Mod[] { new OsuModHidden(), new OsuModClassic() } : System.Array.Empty<Mod>(),
                         Rank = rank,
                         Date = System.DateTimeOffset.Now.AddHours(-3),
                     });
@@ -401,6 +401,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("two rows", () => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>().Count() == 2);
             AddAssert("best first, with score and combo", () => rowTexts(0).Contains("Score: 1,000,000 (500x)"));
             AddAssert("lead over the next", () => rowTexts(0).Contains("+600,000"));
+            AddAssert("mods as stable's: no Classic", () => rowTexts(0).Contains("HD") && !rowTexts(0).Any(t => t.Contains("CL")));
             AddAssert("last has no lead", () => rowTexts(1).Contains("-"));
             AddAssert("recent: hours ago", () => rowTexts(0).Contains("3h"));
             AddAssert("stable's tooltip", () =>

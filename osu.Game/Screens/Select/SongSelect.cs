@@ -1535,6 +1535,10 @@ namespace osu.Game.Screens.Select
             if (action(CommonStrings.CopyLink) is Action copyLink)
                 buttons.Add(new LegacyButtonDialog.DialogButton("Copy link", new Color4(66, 135, 245, 255), copyLink));
 
+            // Reprise: the map played to another song, or its own again.
+            foreach (var item in actions.Where(a => a.Text.Value.ToString() is @"Swap song..." or @"Restore original song"))
+                buttons.Add(new LegacyButtonDialog.DialogButton(item.Text.Value.ToString(), new Color4(66, 135, 245, 255), item.Action.Value));
+
             // Reprise: its preview started where it's playing (this computer only).
             foreach (var item in actions.Where(a => a.Text.Value.ToString().Contains(@"preview point", StringComparison.OrdinalIgnoreCase)))
                 buttons.Add(new LegacyButtonDialog.DialogButton(item.Text.Value.ToString(), new Color4(208, 125, 216, 255), item.Action.Value));

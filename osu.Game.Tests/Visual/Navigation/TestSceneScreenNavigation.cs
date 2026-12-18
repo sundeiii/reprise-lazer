@@ -158,6 +158,24 @@ namespace osu.Game.Tests.Visual.Navigation
             exitViaEscapeAndConfirm();
         }
 
+        // Reprise: stable's beatmap options offer the song swap too.
+        [Test]
+        public void TestStableBeatmapOptionsSwapSong()
+        {
+            SoloSongSelect songSelect = null;
+
+            PushAndConfirm(() => songSelect = new SoloSongSelect());
+            AddUntilStep("wait for song select", () => songSelect.CarouselItemsPresented);
+            AddStep("import beatmap", () => BeatmapImportHelper.LoadQuickOszIntoOsu(Game).WaitSafely());
+            AddUntilStep("wait for selected", () => !Game.Beatmap.IsDefault);
+
+            AddStep("stable options", () => songSelect.ShowStableOptions(Game.Beatmap.Value.BeatmapInfo));
+            AddUntilStep("shown", () => songSelect.ChildrenOfType<osu.Game.Skinning.LegacyButtonDialog>().Any(d => d.IsLoaded));
+            AddAssert("swap song in them", () => songSelect.ChildrenOfType<osu.Game.Skinning.LegacyButtonDialog>().Single()
+                                                           .ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString().EndsWith(". Swap song...", StringComparison.Ordinal)));
+            AddStep("close", () => songSelect.ChildrenOfType<osu.Game.Skinning.LegacyButtonDialog>().Single().Close());
+        }
+
         [Test]
         public void TestEnterGameplayWhileFilteringToNoSelection()
         {

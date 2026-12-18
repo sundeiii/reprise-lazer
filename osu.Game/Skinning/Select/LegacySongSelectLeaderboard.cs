@@ -25,6 +25,8 @@ using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Online.API;
+using osu.Game.Online.API.Requests;
 using osu.Game.Online.Leaderboards;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
@@ -349,6 +351,9 @@ namespace osu.Game.Skinning.Select
         {
             rows.Clear();
             personalBest.Clear();
+            personalBestRow = null;
+            stablePlaceRequest?.Cancel();
+            stablePlaceRequest = null;
             message.Clear();
         }
 
@@ -422,11 +427,11 @@ namespace osu.Game.Skinning.Select
             scroll.ScrollToStart(false);
 
             if (requested.Scope != BeatmapLeaderboardScope.Local)
-                showPersonalBest(result);
+                showPersonalBest(result, top);
         }
 
         // Stable's: "Personal Best" over the player's best, below the list (online rankings only).
-        private void showPersonalBest(LeaderboardScores result)
+        private void showPersonalBest(LeaderboardScores result, IReadOnlyList<ScoreInfo> top)
         {
             personalBest.Add(new OsuSpriteText
             {
@@ -451,12 +456,47 @@ namespace osu.Game.Skinning.Select
                 return;
             }
 
-            int position = userScore.Position ?? 0;
-            string text = result.TotalScores > position && position > 0
-                ? $"#{position:#,0} of {result.TotalScores:#,0}"
-                : $"#{position:#,0} {userScore.User.Username}";
+            long shown = userScore.GetDisplayScore(scoringMode.Value);
+            int? position = userScore.Position;
 
-            var row = new LegacyLeaderboardRow(userScore, userScore.GetDisplayScore(scoringMode.Value), position, 0, text)
+            // Reprise: in ScoreV1 its place by ScoreV1 (the server's is by lazer's score): among the scores shown when it's above the last of
+            // them (or they're all there are), else the server's place for its ScoreV1.
+            if (scoringMode.Value == ScoringMode.ScoreV1)
+            {
+                position = PlaceByScoreV1(top, userScore, result.TotalScores);
+                if (position == null)
+                    fetchStablePlace(userScore, shown, top.Any(s => s.IsBancho), place => showPersonalBestRow(result, userScore, shown, place));
+            }
+
+            showPersonalBestRow(result, userScore, shown, position);
+        }
+
+        /// <summary>
+        /// A player's best's place by ScoreV1 among the board's top scores: one under every other player's better; null when it's below all
+        /// of them and there are more than them (the server's to tell).
+        /// </summary>
+        public static int? PlaceByScoreV1(IReadOnlyList<ScoreInfo> top, ScoreInfo best, int totalScores)
+        {
+            long shown = best.GetDisplayScore(ScoringMode.ScoreV1);
+            var others = top.Where(s => s.UserID != best.UserID).ToList();
+            int better = others.Count(s => s.GetDisplayScore(ScoringMode.ScoreV1) > shown);
+
+            return better < others.Count || totalScores <= others.Count + 1 ? better + 1 : null;
+        }
+
+        private LegacyLeaderboardRow? personalBestRow;
+
+        private void showPersonalBestRow(LeaderboardScores result, ScoreInfo userScore, long shown, int? position)
+        {
+            bool animate = personalBestRow == null;
+            if (personalBestRow != null)
+                personalBest.Remove(personalBestRow, true);
+
+            string text = position > 0 && result.TotalScores >= position
+                ? $"#{position:#,0} of {result.TotalScores:#,0}"
+                : position > 0 ? $"#{position:#,0} {userScore.User.Username}" : userScore.User.Username;
+
+            var row = personalBestRow = new LegacyLeaderboardRow(userScore, shown, position ?? 0, 0, text)
             {
                 Position = new Vector2(3 * 1.6f, 591),
                 RelativeSizeAxes = Axes.None,
@@ -464,7 +504,44 @@ namespace osu.Game.Skinning.Select
             };
 
             personalBest.Add(row);
-            row.AnimateIn(400);
+            if (animate)
+                row.AnimateIn(400);
+        }
+
+        [Resolved]
+        private IAPIProvider api { get; set; } = null!;
+
+        private APIRequest? stablePlaceRequest;
+
+        /// <summary>The server's place for a ScoreV1 on the board shown (osu!'s, or the map's own), ranked by stable scores.</summary>
+        private void fetchStablePlace(ScoreInfo userScore, long scoreV1, bool bancho, Action<int?> done)
+        {
+            stablePlaceRequest?.Cancel();
+
+            int beatmapId = userScore.BeatmapInfo?.OnlineID ?? 0;
+            if (beatmapId <= 0)
+                return;
+
+            if (bancho)
+            {
+                var request = new GetBanchoPlaceRequest(beatmapId, userScore.Ruleset.ShortName, userScore.TotalScore, scoreV1, userScore.Mods.Select(m => m.Acronym), byStableScore: true);
+                request.Success += r => Schedule(() =>
+                {
+                    if (stablePlaceRequest == request && r.Enabled)
+                        done(r.Place);
+                });
+                api.Queue(stablePlaceRequest = request);
+            }
+            else
+            {
+                var request = new GetPlaceRequest(beatmapId, userScore.Ruleset.ShortName, userScore.TotalScore, scoreV1, byStableScore: true);
+                request.Success += r => Schedule(() =>
+                {
+                    if (stablePlaceRequest == request)
+                        done(r.Value);
+                });
+                api.Queue(stablePlaceRequest = request);
+            }
         }
 
         // One of stable's status pictures in the leaderboard (SongSelection.ShowStatusIcon): at (118, 170), coming in and down a little; the
@@ -739,7 +816,8 @@ namespace osu.Game.Skinning.Select
                         Direction = FillDirection.Vertical,
                         Children = new Drawable[]
                         {
-                            rightLine(string.Join(",", score.Mods.Select(m => m.Acronym))),
+                            // As stable's: no Classic (lazer's mark on a stable play; stable has no such mod).
+                            rightLine(string.Join(",", score.Mods.Where(m => m is not ModClassic).Select(m => m.Acronym))),
                             rightLine(score.Accuracy.ToString("0.00%", CultureInfo.InvariantCulture)),
                             rightLine(lead > 0 ? string.Create(CultureInfo.InvariantCulture, $"+{lead:#,0}") : "-"),
                         }
@@ -831,7 +909,8 @@ namespace osu.Game.Skinning.Select
                     string judgements = score.Ruleset.OnlineID == 3
                         ? $"MAX:{count(HitResult.Perfect)} 300:{count(HitResult.Great)} 200:{count(HitResult.Good)} Bad:{count(HitResult.Ok) + count(HitResult.Meh) + count(HitResult.Miss)}"
                         : $"300:{count(HitResult.Great)} 100:{count(HitResult.Ok)} 50:{count(HitResult.Meh)} Miss:{count(HitResult.Miss)}";
-                    string mods = score.Mods.Length == 0 ? "None" : string.Join(",", score.Mods.Select(m => m.Name.Replace(" ", string.Empty)));
+                    var stableMods = score.Mods.Where(m => m is not ModClassic).ToArray();
+                    string mods = stableMods.Length == 0 ? "None" : string.Join(",", stableMods.Select(m => m.Name.Replace(" ", string.Empty)));
 
                     return string.Create(CultureInfo.InvariantCulture, $"Achieved on {date}\n{judgements}\nAccuracy:{score.Accuracy * 100:0.00}%\nMods:{mods}");
                 }

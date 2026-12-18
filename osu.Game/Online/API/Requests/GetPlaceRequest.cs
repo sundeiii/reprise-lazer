@@ -17,13 +17,15 @@ namespace osu.Game.Online.API.Requests
         private readonly string ruleset;
         private readonly long score;
         private readonly long? legacyScore;
+        private readonly bool byStableScore;
 
-        public GetPlaceRequest(int beatmapId, string ruleset, long score, long? legacyScore)
+        public GetPlaceRequest(int beatmapId, string ruleset, long score, long? legacyScore, bool byStableScore = false)
         {
             this.beatmapId = beatmapId;
             this.ruleset = ruleset;
             this.score = score;
             this.legacyScore = legacyScore;
+            this.byStableScore = byStableScore;
         }
 
         protected override WebRequest CreateWebRequest()
@@ -34,6 +36,10 @@ namespace osu.Game.Online.API.Requests
             req.AddParameter(@"score", score.ToString(CultureInfo.InvariantCulture));
             if (legacyScore > 0)
                 req.AddParameter(@"legacy_score", legacyScore.Value.ToString(CultureInfo.InvariantCulture));
+
+            // Ranked among stable scores by their stable score (as a ScoreV1 board is), whatever the player shows.
+            if (byStableScore && legacyScore > 0)
+                req.AddParameter(@"by_stable_score", "1");
 
             return req;
         }
