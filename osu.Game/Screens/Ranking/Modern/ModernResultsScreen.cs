@@ -378,6 +378,10 @@ namespace osu.Game.Screens.Ranking.Modern
 
                 foreach (var a in group)
                 {
+                    // The applause is this screen's own (the results screen's), not the ring's as well.
+                    if (a is ArgonScoreRankDisplay rankDisplay && applause != null)
+                        rankDisplay.PlaysApplause = false;
+
                     endTime = Math.Max(endTime, a.StartAnimating(groupStart));
 
                     // The applause once the grade has landed (osu!'s ring lands it when the total score has finished rolling).

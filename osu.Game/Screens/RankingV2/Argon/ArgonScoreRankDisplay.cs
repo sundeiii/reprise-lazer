@@ -70,6 +70,12 @@ namespace osu.Game.Screens.RankingV2.Argon
         private PoolableSkinnableSample swooshUpSound = null!;
 
         private ScheduledDelegate? scheduledApplause;
+
+        /// <summary>
+        /// Reprise: whether the grade's landing has its applause (lazer's own). Off under the redesigned results screen, which plays the
+        /// results screen's (the skin's, as stable's) itself: both together were clapping on top of the applause.
+        /// </summary>
+        public bool PlaysApplause { get; set; } = true;
         private PausableSkinnableSound applauseDSound = null!;
         private PausableSkinnableSound applauseCSound = null!;
         private PausableSkinnableSound applauseBSound = null!;
@@ -434,8 +440,11 @@ namespace osu.Game.Screens.RankingV2.Argon
                 });
 
                 const double applause_pre_delay = 545f;
-                using (BeginDelayedSequence(applause_pre_delay))
-                    scheduledApplause = Schedule(() => applauseSound?.Play());
+                if (PlaysApplause)
+                {
+                    using (BeginDelayedSequence(applause_pre_delay))
+                        scheduledApplause = Schedule(() => applauseSound?.Play());
+                }
 
                 void playAccuracyAdjustAnimation()
                 {
