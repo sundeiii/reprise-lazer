@@ -13,6 +13,7 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Game.Audio;
+using osu.Game.Configuration;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
@@ -54,12 +55,24 @@ namespace osu.Game.Rulesets.Osu.Objects.Drawables
         /// <summary>
         /// The amount of bonus score gained from spinning after the required number of spins, for display purposes.
         /// </summary>
-        public double CurrentBonusScore => score_per_tick * Math.Clamp(completedFullSpins.Value - HitObject.SpinsRequiredForBonus, 0, HitObject.MaximumBonusSpins);
+        public double CurrentBonusScore => bonusPerSpin * Math.Clamp(completedFullSpins.Value - HitObject.SpinsRequiredForBonus, 0, HitObject.MaximumBonusSpins);
 
         /// <summary>
         /// The maximum amount of bonus score which can be achieved from extra spins.
         /// </summary>
-        public double MaximumBonusScore => score_per_tick * HitObject.MaximumBonusSpins;
+        public double MaximumBonusScore => bonusPerSpin * HitObject.MaximumBonusSpins;
+
+        // Reprise: in osu!stable's scorings a bonus spin is stable's 1000 (its counter going 1000, 2000, 3000), not lazer's 50.
+        [Resolved(canBeNull: true)]
+        [CanBeNull]
+        private OsuConfigManager config { get; set; }
+
+        /// <summary>osu!stable's points for a bonus spin.</summary>
+        public const int STABLE_BONUS_PER_SPIN = 1000;
+
+        private int bonusPerSpin => config?.Get<ScoringMode>(OsuSetting.ScoreDisplayMode) is ScoringMode.ScoreV1 or ScoringMode.ScoreV2
+            ? STABLE_BONUS_PER_SPIN
+            : score_per_tick;
 
         public IBindable<int> CompletedFullSpins => completedFullSpins;
 
