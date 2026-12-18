@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Screens;
@@ -8,6 +9,7 @@ using osu.Framework.Testing;
 using osu.Game.Beatmaps;
 using osu.Game.Replays;
 using osu.Game.Rulesets;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Rulesets.Osu.Replays;
 using osu.Game.Scoring;
@@ -263,6 +265,40 @@ namespace osu.Game.Tests.Visual.Gameplay
             });
             AddWaitStep("wait some", 5);
             AddAssert("rate changed", () => lastRate != Player.GameplayClockContainer.Rate);
+        }
+
+        // Reprise: a stored local play watched to its end keeps its replay's ScoreV1 (exact) in place of an estimate.
+        [Test]
+        public void TestWatchedLocalPlayKeepsItsReplaysScoreV1()
+        {
+            var id = Guid.NewGuid();
+            ReplayPlayer player = null!;
+
+            AddStep("a stored play, estimated", () => Realm.Write(r => r.Add(new ScoreInfo(ruleset: r.Find<RulesetInfo>("osu"), beatmap: new BeatmapInfo
+            {
+                BeatmapSet = new BeatmapSetInfo(),
+                Ruleset = r.Find<RulesetInfo>("osu")!,
+            })
+            {
+                ID = id,
+                LegacyTotalScore = 1234,
+            })));
+
+            AddStep("watch its replay", () =>
+            {
+                Beatmap.Value = CreateWorkingBeatmap(new OsuRuleset().RulesetInfo);
+                SelectedMods.Value = Array.Empty<Mod>();
+                LoadScreen(player = new ReplayPlayer((beatmap, mods) =>
+                {
+                    var score = new OsuRuleset().GetAutoplayMod().CreateScoreFromReplayData(beatmap, mods);
+                    score.ScoreInfo.ID = id;
+                    score.ScoreInfo.Mods = Array.Empty<Mod>();
+                    return score;
+                }));
+            });
+
+            AddUntilStep("to its end", () => player.IsLoaded && !player.IsCurrentScreen());
+            AddUntilStep("the replay's ScoreV1 kept", () => Realm.Run(r => r.Find<ScoreInfo>(id)!.LegacyTotalScore), () => Is.GreaterThan(1234));
         }
 
         private void loadPlayerWithBeatmap(IBeatmap? beatmap = null)

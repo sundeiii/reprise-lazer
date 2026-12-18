@@ -12,6 +12,7 @@ using osu.Framework.Input.Events;
 using osu.Framework.Screens;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
+using osu.Game.Database;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Input.Bindings;
@@ -158,8 +159,34 @@ namespace osu.Game.Screens.Play
 
         protected override Score CreateScore(IBeatmap beatmap) => createScore(beatmap, Mods.Value);
 
+        [Resolved]
+        private RealmAccess realm { get; set; } = null!;
+
         // Don't re-import replay scores as they're already present in the database.
-        protected override Task ImportScore(Score score) => Task.CompletedTask;
+        protected override Task ImportScore(Score score)
+        {
+            keepStableScoreV1(score.ScoreInfo);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// Reprise: a local lazer play watched to its end keeps the ScoreV1 its replay came to (exact, as counted hit by hit), in place of
+        /// one estimated from its counts (see <see cref="StableScoreV1Backfill"/>), so its local leaderboard shows stable's number.
+        /// </summary>
+        private void keepStableScoreV1(ScoreInfo watched)
+        {
+            if (isAutoplayPlayback || watched.IsLegacyScore || watched.Ruleset.OnlineID != 0 || watched.Mods.Any(m => m is ModScoreV2) || watched.StableScoreV1 is not > 0)
+                return;
+
+            long v1 = watched.StableScoreV1.Value;
+
+            realm.Write(r =>
+            {
+                var stored = r.Find<ScoreInfo>(watched.ID);
+                if (stored != null && !stored.IsLegacyScore && !stored.DeletePending && stored.LegacyTotalScore != v1)
+                    stored.LegacyTotalScore = v1;
+            });
+        }
 
         protected override IOsuScreen CreateResults(ScoreInfo score)
         {
