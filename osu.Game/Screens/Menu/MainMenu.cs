@@ -479,8 +479,9 @@ namespace osu.Game.Screens.Menu
 
             musicController.EnsurePlayingSomething();
 
-            // Cycle tip on resuming
-            menuTipDisplay.ShowNextTip();
+            // Cycle tip on resuming (not while the stable menu hides it: never shown, it hasn't finished loading).
+            if (menuTipDisplay.LoadState == LoadState.Loaded)
+                menuTipDisplay.ShowNextTip();
 
             // Stable's menu is made again each time it's come back to: the next of its tips, the beatmaps counted again.
             (stableMenuContainer.Children.FirstOrDefault() as LegacyMainMenu)?.Refresh();
