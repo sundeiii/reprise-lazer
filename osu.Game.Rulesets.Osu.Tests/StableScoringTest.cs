@@ -56,6 +56,41 @@ namespace osu.Game.Rulesets.Osu.Tests
             processor.ApplyResult(result);
         }
 
+        // The player fills its score in after every judgement: the play keeps its ScoreV1 at the end, not its first hit's (300).
+        [Test]
+        public void ThePlayKeepsItsFinalScoreV1()
+        {
+            var ruleset = new OsuRuleset();
+            var working = new TestWorkingBeatmap(new TestBeatmap(ruleset.RulesetInfo));
+            var playable = working.GetPlayableBeatmap(ruleset.RulesetInfo, Array.Empty<Mod>());
+            var processor = new OsuScoreProcessor();
+            processor.ApplyBeatmap(playable);
+
+            var score = new ScoreInfo { Ruleset = ruleset.RulesetInfo };
+
+            foreach (var obj in playable.HitObjects)
+            {
+                apply(processor, obj, null);
+                processor.PopulateScore(score);
+            }
+
+            Assert.That(score.LegacyTotalScore, Is.GreaterThan(300));
+            Assert.That(score.LegacyTotalScore, Is.EqualTo(processor.GetStableScore(ScoringMode.ScoreV1)));
+        }
+
+        // A stable score from elsewhere (reprise.pw's, a stable play's) is left as it is.
+        [Test]
+        public void AStableScoreFromElsewhereStays()
+        {
+            var (processor, _, _) = play();
+            var score = new ScoreInfo { Ruleset = new OsuRuleset().RulesetInfo, LegacyTotalScore = 12345 };
+
+            processor.PopulateScore(score);
+            processor.PopulateScore(score);
+
+            Assert.That(score.LegacyTotalScore, Is.EqualTo(12345));
+        }
+
         [Test]
         public void AnSS_IsAMillionInScoreV2()
         {

@@ -73,11 +73,19 @@ namespace osu.Game.Database
             running = Task.Factory.StartNew(run, TaskCreationOptions.LongRunning);
         }
 
+        /// <summary>
+        /// A lazer play saved with its first hit's ScoreV1 (300 at most) as its whole: from 2026.1218.2 until the player's refreshes kept it
+        /// up to date. A play of more than one hit has more; such plays are estimated again (the replay scan in settings makes them exact).
+        /// </summary>
+        public static bool KeptAtFirstHit(ScoreInfo score)
+            => !score.IsLegacyScore && score.LegacyTotalScore is long v && v <= 300 && score.MaxCombo > 1;
+
         private void run()
         {
             List<Guid> ids = realm.Run(r => r.All<ScoreInfo>()
-                                              .Where(s => !s.IsLegacyScore && s.LegacyTotalScore == null && !s.DeletePending && s.BeatmapInfo != null)
+                                              .Where(s => !s.IsLegacyScore && !s.DeletePending && s.BeatmapInfo != null)
                                               .AsEnumerable()
+                                              .Where(s => s.LegacyTotalScore == null || KeptAtFirstHit(s))
                                               // osu! only (the only ruleset with stable's ScoreV1 here); a ScoreV2 play's stable score is its ScoreV2.
                                               .Where(s => s.Ruleset.OnlineID == 0 && !s.Mods.Any(m => m is ModScoreV2))
                                               .Select(s => s.ID)
@@ -106,7 +114,7 @@ namespace osu.Game.Database
                 try
                 {
                     var score = realm.Run(r => r.Find<ScoreInfo>(id)?.Detach());
-                    if (score == null || score.LegacyTotalScore != null)
+                    if (score == null || (score.LegacyTotalScore != null && !KeptAtFirstHit(score)))
                         continue;
 
                     var working = beatmaps.GetWorkingBeatmap(score.BeatmapInfo);
@@ -121,7 +129,7 @@ namespace osu.Game.Database
                     realm.Write(r =>
                     {
                         var stored = r.Find<ScoreInfo>(id);
-                        if (stored != null && stored.LegacyTotalScore == null)
+                        if (stored != null && (stored.LegacyTotalScore == null || KeptAtFirstHit(stored)))
                             stored.LegacyTotalScore = estimate;
                     });
                     done++;

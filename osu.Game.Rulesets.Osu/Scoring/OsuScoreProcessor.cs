@@ -62,10 +62,21 @@ namespace osu.Game.Rulesets.Osu.Scoring
 
             // Kept with the play as its stable score (StableScoreV1 isn't stored): local leaderboards and the results of plays watched
             // again showed Classic's number in ScoreV1. As reprise.pw keeps (and sends back) a lazer play's ScoreV1; not a ScoreV2 play's
-            // (stable's score there is the ScoreV2), and never over a stable play's own.
-            if (!score.IsLegacyScore && score.LegacyTotalScore == null && !score.Mods.Any(m => m is ModScoreV2) && score.StableScoreV1 > 0)
-                score.LegacyTotalScore = score.StableScoreV1;
+            // (stable's score there is the ScoreV2), and never over a stable play's own or one from elsewhere. Kept up to date: the player
+            // fills its score in after every judgement, and only setting it while empty kept the first hit's (300) for the whole play.
+            if (score.IsLegacyScore || score.Mods.Any(m => m is ModScoreV2))
+                return;
+
+            if (score.LegacyTotalScore == null || (ReferenceEquals(score, keptOn) && score.LegacyTotalScore == kept))
+            {
+                score.LegacyTotalScore = kept = score.StableScoreV1 > 0 ? score.StableScoreV1 : null;
+                keptOn = score;
+            }
         }
+
+        // The play this last kept its ScoreV1 on, and what it kept (to tell it from a stable score set from elsewhere).
+        private ScoreInfo? keptOn;
+        private long? kept;
 
         public override ScoreRank RankFromScore(double accuracy, IReadOnlyDictionary<HitResult, int> results)
         {
