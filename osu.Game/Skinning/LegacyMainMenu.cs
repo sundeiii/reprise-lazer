@@ -99,6 +99,7 @@ namespace osu.Game.Skinning
 
         private Container buttonLayer = null!;
         private StableLogo stableLogo = null!;
+        private StableKiaiStars kiaiStars = null!;
         private OsuTextFlowContainer info = null!;
         private TruncatingSpriteText nowPlayingText = null!;
 
@@ -194,6 +195,8 @@ namespace osu.Game.Skinning
                         ChildrenEnumerable = levels.Values.SelectMany(l => l),
                     },
                     stableLogo = new StableLogo(textures, buttons),
+                    // Stable's kiai stars, from the bottom corners over the logo (drawn in front, with the corners).
+                    kiaiStars = new StableKiaiStars(),
                     corners = new Container
                     {
                         RelativeSizeAxes = Axes.Both,
@@ -248,6 +251,7 @@ namespace osu.Game.Skinning
                 }
             };
 
+            FrontTarget?.Add(kiaiStars.CreateProxy());
             FrontTarget?.Add(corners.CreateProxy());
             TipTarget?.Add(tip.CreateProxy());
         }
@@ -1032,9 +1036,6 @@ namespace osu.Game.Skinning
                         },
                     },
                 };
-
-                // Over the logo: stable's kiai stars.
-                AddInternal(new StableKiaiStars());
             }
 
             protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
