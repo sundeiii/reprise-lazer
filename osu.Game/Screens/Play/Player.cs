@@ -706,9 +706,14 @@ namespace osu.Game.Screens.Play
 
         private bool stableMapStart;
 
+        /// <summary>
+        /// Reprise: whether stable's visual settings bar is shown (not in the skin editor's preview, where the mouse below it brought it out).
+        /// </summary>
+        protected virtual bool ShowStableVisualSettings => true;
+
         private void addStableVisualSettings()
         {
-            if (!stableMapStart)
+            if (!stableMapStart || !ShowStableVisualSettings)
             {
                 StableVisualSettings = null;
                 return;

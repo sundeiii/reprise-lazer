@@ -411,6 +411,8 @@ namespace osu.Game.Overlays.SkinEditor
 
             public override bool? AllowGlobalTrackControl => false;
 
+            protected override bool ShowStableVisualSettings => false;
+
             public EndlessPlayer(Func<IBeatmap, IReadOnlyList<Mod>, Score> createScore)
                 : base(createScore, new PlayerConfiguration
                 {
