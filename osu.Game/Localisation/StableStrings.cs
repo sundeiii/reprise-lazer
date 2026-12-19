@@ -159,6 +159,7 @@ namespace osu.Game.Localisation
         public static LocalisableString NotConnected => get(@"not_connected", @"Not connected");
         public static LocalisableString ViewProfile => get(@"view_profile", @"View Profile");
         public static LocalisableString StartChat => get(@"start_chat", @"Start Chat");
+        public static LocalisableString NoPlayersFound => get(@"no_players_found", @"No players found.");
         public static LocalisableString Spectate => get(@"spectate", @"Spectate");
         public static LocalisableString Cancel => get(@"cancel", @"Cancel");
 

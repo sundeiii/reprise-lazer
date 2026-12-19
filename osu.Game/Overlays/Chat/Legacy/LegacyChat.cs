@@ -20,6 +20,7 @@ using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
 using osu.Framework.Localisation;
 using osu.Framework.Screens;
+using osu.Framework.Threading;
 using osu.Game.Audio;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
@@ -758,7 +759,11 @@ namespace osu.Game.Overlays.Chat.Legacy
                 return;
 
             LegacyButtonDialog dialog = null!;
-            var picker = new ChannelPicker(channelManager, () => dialog.Close());
+            var picker = new ChannelPicker(channelManager, api, () => dialog.Close(), user =>
+            {
+                channelManager.OpenPrivateChannel(user);
+                dialog.Close();
+            });
 
             AddInternal(dialog = new LegacyButtonDialog(StableStrings.SelectChannel, new[]
             {
@@ -1363,7 +1368,8 @@ namespace osu.Game.Overlays.Chat.Legacy
         /// Stable's channel list (its ChannelListDialog), as the content of its button dialog: "Search:" and a box at the top left, the
         /// channels down the middle as boxes 445 by 30 every 33 (#osu and #announce first, then by name), each a black box with a border
         /// and its name in pink when joined, blue when not, and "topic (N users)" after it in white. Clicking one joins (or opens) it,
-        /// right-clicking a joined one leaves it; typing narrows them down.
+        /// right-clicking a joined one leaves it; typing narrows them down, and finds players (online or not) under them, in yellow:
+        /// clicking one starts a chat with them.
         /// </summary>
         private partial class ChannelPicker : Container
         {
@@ -1372,12 +1378,24 @@ namespace osu.Game.Overlays.Chat.Legacy
 
             private static readonly Color4 not_joined_colour = new Color4(34, 153, 187, 255);
 
+            private static readonly Color4 player_colour = new Color4(255, 204, 34, 255);
+
             private readonly FillFlowContainer<Row> rows;
+            private readonly FillFlowContainer players;
+
+            private readonly IAPIProvider api;
+            private readonly Action<APIUser> startChat;
+
+            private SearchUsersRequest? playerSearch;
+            private ScheduledDelegate? pendingSearch;
 
             public readonly LegacyChatTextBox Search;
 
-            public ChannelPicker(ChannelManager manager, Action close)
+            public ChannelPicker(ChannelManager manager, IAPIProvider api, Action close, Action<APIUser> startChat)
             {
+                this.api = api;
+                this.startChat = startChat;
+
                 RelativeSizeAxes = Axes.Both;
 
                 Children = new Drawable[]
@@ -1415,12 +1433,29 @@ namespace osu.Game.Overlays.Chat.Legacy
                         {
                             Position = new Vector2(95, 60) * u,
                             Size = new Vector2(455, 321) * u,
-                            Child = rows = new FillFlowContainer<Row>
+                            Child = new FillFlowContainer
                             {
                                 RelativeSizeAxes = Axes.X,
                                 AutoSizeAxes = Axes.Y,
                                 Direction = FillDirection.Vertical,
                                 Spacing = new Vector2(0, 3 * u),
+                                Children = new Drawable[]
+                                {
+                                    rows = new FillFlowContainer<Row>
+                                    {
+                                        RelativeSizeAxes = Axes.X,
+                                        AutoSizeAxes = Axes.Y,
+                                        Direction = FillDirection.Vertical,
+                                        Spacing = new Vector2(0, 3 * u),
+                                    },
+                                    players = new FillFlowContainer
+                                    {
+                                        RelativeSizeAxes = Axes.X,
+                                        AutoSizeAxes = Axes.Y,
+                                        Direction = FillDirection.Vertical,
+                                        Spacing = new Vector2(0, 3 * u),
+                                    },
+                                },
                             },
                         },
                     },
@@ -1441,7 +1476,114 @@ namespace osu.Game.Overlays.Chat.Legacy
                         bool shown = string.IsNullOrEmpty(s.NewValue) || row.Channel.Name.Contains(s.NewValue, StringComparison.OrdinalIgnoreCase);
                         row.Alpha = shown ? 1 : 0;
                     }
+
+                    searchPlayers(s.NewValue.Trim());
                 });
+            }
+
+            /// <summary>
+            /// The website's player search for what's typed (a moment after the typing stops), its first ten under the channels.
+            /// </summary>
+            private void searchPlayers(string query)
+            {
+                pendingSearch?.Cancel();
+                playerSearch?.Cancel();
+                players.Clear();
+
+                // A channel's name, or too short to mean a player.
+                if (query.Length < 2 || query.StartsWith('#'))
+                    return;
+
+                pendingSearch = Scheduler.AddDelayed(() =>
+                {
+                    var request = playerSearch = new SearchUsersRequest(query);
+
+                    request.Success += response => Schedule(() =>
+                    {
+                        if (request != playerSearch)
+                            return;
+
+                        var found = response.Users.Where(user => user.Id != api.LocalUser.Value.Id && user.Id > 1).Take(10).ToArray();
+
+                        if (found.Length == 0)
+                        {
+                            players.Add(new OsuSpriteText
+                            {
+                                Text = StableStrings.NoPlayersFound,
+                                Font = M.Font(M.Text(12)),
+                                Margin = new MarginPadding { Left = 10 * u, Top = 4 * u },
+                            });
+                            return;
+                        }
+
+                        foreach (var user in found)
+                            players.Add(new PlayerRow(user, () => startChat(user)));
+                    });
+
+                    api.Queue(request);
+                }, 300);
+            }
+
+            protected override void Dispose(bool isDisposing)
+            {
+                playerSearch?.Cancel();
+                base.Dispose(isDisposing);
+            }
+
+            /// <summary>A player found by the search: their name in yellow, "Start Chat" after it; clicking it does.</summary>
+            private partial class PlayerRow : OsuClickableContainer
+            {
+                private readonly Box background;
+
+                public PlayerRow(APIUser user, Action startChat)
+                {
+                    Size = new Vector2(445, 30) * u;
+
+                    var font = M.Font(M.Text(12));
+
+                    Children = new Drawable[]
+                    {
+                        new Container
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Masking = true,
+                            CornerRadius = 4,
+                            BorderThickness = 2.5f,
+                            BorderColour = player_colour,
+                            Child = background = new Box { RelativeSizeAxes = Axes.Both, Colour = Color4.Black },
+                        },
+                        new TruncatingSpriteText
+                        {
+                            Text = user.Username,
+                            Font = font,
+                            Colour = player_colour,
+                            Position = new Vector2(10, 15) * u,
+                            Origin = Anchor.CentreLeft,
+                            MaxWidth = 180 * u,
+                        },
+                        new OsuSpriteText
+                        {
+                            Text = StableStrings.StartChat,
+                            Font = font,
+                            Position = new Vector2(200, 15) * u,
+                            Origin = Anchor.CentreLeft,
+                        },
+                    };
+
+                    Action = startChat;
+                }
+
+                protected override bool OnHover(HoverEvent e)
+                {
+                    background.FadeColour(new Color4(40, 40, 40, 255), 100);
+                    return base.OnHover(e);
+                }
+
+                protected override void OnHoverLost(HoverLostEvent e)
+                {
+                    background.FadeColour(Color4.Black, 100);
+                    base.OnHoverLost(e);
+                }
             }
 
             private partial class Row : OsuClickableContainer

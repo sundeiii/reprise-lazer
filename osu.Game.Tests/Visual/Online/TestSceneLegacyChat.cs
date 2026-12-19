@@ -5,11 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Newtonsoft.Json;
 using osu.Game.Skinning.Select;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
 using osu.Game.Graphics.Containers;
@@ -83,6 +85,14 @@ namespace osu.Game.Tests.Visual.Online
                         {
                             Users = getUsers.UserIds.Select(id => new APIUser { Id = id, Username = id == 60 ? "Cole Cassidy" : $"player {id}" }).ToList(),
                         });
+                        return true;
+
+                    // The website's player search: one player, not online.
+                    case SearchUsersRequest search:
+                        search.TriggerSuccess(JsonConvert.DeserializeObject<SearchUsersResponse>(
+                            search.Query.StartsWith("off", StringComparison.Ordinal)
+                                ? @"{""total"":1,""user"":{""data"":[{""id"":77,""username"":""offline friend"",""is_online"":false}]}}"
+                                : @"{""total"":0,""user"":{""data"":[]}}")!);
                         return true;
 
                     case GetMessagesRequest getMessages:
@@ -213,6 +223,30 @@ namespace osu.Game.Tests.Visual.Online
                 InputManager.Click(MouseButton.Left);
             });
             AddUntilStep("joined and open", () => channelManager.CurrentChannel.Value?.Name == "#english");
+            AddUntilStep("the list gone", () => !legacy.ChildrenOfType<LegacyButtonDialog>().Any());
+        }
+
+        // Typing in the + list finds players too (online or not); clicking one starts a chat with them.
+        [Test]
+        public void TestStartChatFromChannelPicker()
+        {
+            AddStep("show", () => chatOverlay.Show());
+            AddStep("the + tab", () =>
+            {
+                InputManager.MoveMouseTo(legacy.ChildrenOfType<OsuClickableContainer>().Single(t => t.GetType().Name == "AddTab"));
+                InputManager.Click(MouseButton.Left);
+            });
+            AddUntilStep("the list", () => legacy.ChildrenOfType<LegacyButtonDialog>().Any());
+            AddStep("type a name nobody has", () => legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<TextBox>().First().Text = "nobody");
+            AddUntilStep("no players found", () => text("No players found."));
+            AddStep("type a name", () => legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<TextBox>().First().Text = "offline");
+            AddUntilStep("the player", () => text("offline friend") && !text("No players found."));
+            AddStep("click them", () =>
+            {
+                InputManager.MoveMouseTo(legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<OsuSpriteText>().First(t => t.Shown() == "offline friend"));
+                InputManager.Click(MouseButton.Left);
+            });
+            AddUntilStep("a chat with them, open", () => channelManager.CurrentChannel.Value is { Type: ChannelType.PM } pm && pm.Users.Any(u => u.Id == 77));
             AddUntilStep("the list gone", () => !legacy.ChildrenOfType<LegacyButtonDialog>().Any());
         }
 
