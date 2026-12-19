@@ -317,9 +317,9 @@ namespace osu.Game.Localisation
         public static LocalisableString MenuInformation(string beatmaps, LocalisableString running, string time) =>
             get(@"menu_information", "You have {0} beatmaps available!\nosu! has been running for {1}.\nIt is currently {2}.", beatmaps, running, time);
 
-        /// <summary>"You have {0} beatmaps available!\nPlease sign in to enable online facilities."</summary>
+        /// <summary>"You have {0} beatmaps available!\nPlease sign in to enable online functions."</summary>
         public static LocalisableString MenuInformationOffline(string beatmaps) =>
-            get(@"menu_information_offline", "You have {0} beatmaps available!\nPlease sign in to enable online facilities.", beatmaps);
+            get(@"menu_information_offline", "You have {0} beatmaps available!\nPlease sign in to enable online functions.", beatmaps);
 
         /// <summary>"{0} seconds"</summary>
         public static LocalisableString MenuRunningSeconds(int seconds) => get(@"menu_running_seconds", @"{0} seconds", seconds);

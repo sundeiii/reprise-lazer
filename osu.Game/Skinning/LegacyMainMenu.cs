@@ -216,7 +216,7 @@ namespace osu.Game.Skinning
                             },
                             new LegacyFooterUser { Position = new Vector2(3 * 1.6f, 2 * 1.6f) },
                             // "You have ... beatmaps available! / osu! has been running for ... / It is currently ...", size 14 at 210 across
-                            // (signed out: "Please sign in to enable online facilities."); hidden while the menu's left alone.
+                            // (signed out: "Please sign in to enable online functions."); hidden while the menu's left alone.
                             info = new OsuTextFlowContainer(t =>
                             {
                                 t.Font = StableFont.Get(14, screenHeight: fontScreenHeight);
