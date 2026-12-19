@@ -25,6 +25,7 @@ using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osu.Game.Online.Leaderboards;
@@ -65,13 +66,13 @@ namespace osu.Game.Skinning.Select
         private const float row_spacing = 33 * 1.6f;
 
         // Stable's choices, in its order.
-        private static readonly (string Text, LegacyRankingType Value)[] ranking_choices =
+        private static readonly (LocalisableString Text, LegacyRankingType Value)[] ranking_choices =
         {
-            ("Local Ranking", LegacyRankingType.Local),
-            ("Country Ranking", LegacyRankingType.Country),
-            ("Global Ranking", LegacyRankingType.Global),
-            ("Global Ranking (Selected Mods)", LegacyRankingType.SelectedMods),
-            ("Friend Ranking", LegacyRankingType.Friends),
+            (StableStrings.LocalRanking, LegacyRankingType.Local),
+            (StableStrings.CountryRanking, LegacyRankingType.Country),
+            (StableStrings.GlobalRanking, LegacyRankingType.Global),
+            (StableStrings.GlobalRankingSelectedMods, LegacyRankingType.SelectedMods),
+            (StableStrings.FriendRanking, LegacyRankingType.Friends),
         };
 
         /// <summary>
@@ -283,7 +284,7 @@ namespace osu.Game.Skinning.Select
         {
             selectedModsText.Text = stableModNames(selected);
             scoreMultiplierText.Text = selected.Count == 0
-                ? string.Empty
+                ? default
                 : LegacyModSelect.ScoreMultiplierText(ruleset.Value, beatmap.Value.BeatmapInfo, selected);
         }
 
@@ -440,7 +441,7 @@ namespace osu.Game.Skinning.Select
                 Origin = Anchor.TopCentre,
                 // Measured against stable (its code from 2015 has these 10-20 lower).
                 Position = new Vector2(120 * 1.6f, 570),
-                Text = "Personal Best",
+                Text = StableStrings.PersonalBest,
                 Font = StableFont.Like(OsuFont.GetFont(size: 21, weight: FontWeight.Bold)),
             });
 
@@ -451,7 +452,7 @@ namespace osu.Game.Skinning.Select
                 personalBest.Add(new OsuSpriteText
                 {
                     Position = new Vector2((58 + 3) * 1.6f, 591 + 6 * 1.6f),
-                    Text = "No personal record set",
+                    Text = StableStrings.NoPersonalRecord,
                     Font = StableFont.Like(OsuFont.GetFont(size: 24)),
                 });
                 return;
@@ -493,9 +494,9 @@ namespace osu.Game.Skinning.Select
             if (personalBestRow != null)
                 personalBest.Remove(personalBestRow, true);
 
-            string text = position > 0 && result.TotalScores >= position
-                ? $"#{position:#,0} of {result.TotalScores:#,0}"
-                : position > 0 ? $"#{position:#,0} {userScore.User.Username}" : userScore.User.Username;
+            LocalisableString text = position > 0 && result.TotalScores >= position
+                ? StableStrings.PlaceOf(position.Value.ToString(@"#,0", CultureInfo.InvariantCulture), result.TotalScores.ToString(@"#,0", CultureInfo.InvariantCulture))
+                : position > 0 ? string.Create(CultureInfo.InvariantCulture, $"#{position:#,0} {userScore.User.Username}") : userScore.User.Username;
 
             var row = personalBestRow = new LegacyLeaderboardRow(userScore, shown, position ?? 0, 0, text, withoutClassic: scoringMode.Value is ScoringMode.ScoreV1 or ScoringMode.ScoreV2)
             {
@@ -648,7 +649,7 @@ namespace osu.Game.Skinning.Select
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     X = 16,
-                    Text = "No records set!",
+                    Text = StableStrings.NoRecords,
                     Font = StableFont.Like(OsuFont.GetFont(size: 28, weight: FontWeight.Light)),
                     Colour = new Color4(90, 190, 255, 255),
                 },
@@ -657,13 +658,13 @@ namespace osu.Game.Skinning.Select
 
         private void showMessage(LeaderboardFailState state)
         {
-            string text = state switch
+            LocalisableString text = state switch
             {
-                LeaderboardFailState.NotLoggedIn => "Please sign in to view online rankings!",
-                LeaderboardFailState.NotSupporter => "You need to be a supporter to use this ranking.",
-                LeaderboardFailState.NoTeam => "You need to be in a team to use this ranking.",
-                LeaderboardFailState.NetworkFailure => "Couldn't get the rankings.",
-                LeaderboardFailState.BeatmapUnavailable or LeaderboardFailState.RulesetUnavailable => "No online rankings for this beatmap.",
+                LeaderboardFailState.NotLoggedIn => StableStrings.SignInForRankings,
+                LeaderboardFailState.NotSupporter => StableStrings.NeedSupporter,
+                LeaderboardFailState.NoTeam => StableStrings.NeedTeam,
+                LeaderboardFailState.NetworkFailure => StableStrings.CouldNotGetRankings,
+                LeaderboardFailState.BeatmapUnavailable or LeaderboardFailState.RulesetUnavailable => StableStrings.NoOnlineRankings,
                 _ => string.Empty,
             };
 
@@ -725,7 +726,7 @@ namespace osu.Game.Skinning.Select
             private readonly long displayScore;
             private readonly int rank;
             private readonly long lead;
-            private readonly string name;
+            private readonly LocalisableString name;
             private readonly bool showAvatar;
 
             private Drawable background = null!;
@@ -736,7 +737,7 @@ namespace osu.Game.Skinning.Select
             [Resolved]
             private ISongSelect? songSelect { get; set; }
 
-            public LegacyLeaderboardRow(ScoreInfo score, long displayScore, int rank, long lead, string name, bool showAvatar = true, bool withoutClassic = false)
+            public LegacyLeaderboardRow(ScoreInfo score, long displayScore, int rank, long lead, LocalisableString name, bool showAvatar = true, bool withoutClassic = false)
             {
                 this.showAvatar = showAvatar;
                 this.withoutClassic = withoutClassic;
@@ -809,7 +810,7 @@ namespace osu.Game.Skinning.Select
                     new OsuSpriteText
                     {
                         Position = new Vector2(58, 15) * 1.6f,
-                        Text = string.Create(CultureInfo.InvariantCulture, $"Score: {displayScore:#,0} ({score.MaxCombo:#,0}x)"),
+                        Text = StableStrings.ScoreLine(displayScore.ToString(@"#,0", CultureInfo.InvariantCulture), score.MaxCombo.ToString(@"#,0", CultureInfo.InvariantCulture)),
                         Font = StableFont.Like(OsuFont.GetFont(size: 18)),
                     },
                     // Mods, accuracy, and how far ahead of the next score.
@@ -914,9 +915,10 @@ namespace osu.Game.Skinning.Select
                     string judgements = score.Ruleset.OnlineID == 3
                         ? $"MAX:{count(HitResult.Perfect)} 300:{count(HitResult.Great)} 200:{count(HitResult.Good)} Bad:{count(HitResult.Ok) + count(HitResult.Meh) + count(HitResult.Miss)}"
                         : $"300:{count(HitResult.Great)} 100:{count(HitResult.Ok)} 50:{count(HitResult.Meh)} Miss:{count(HitResult.Miss)}";
-                    string mods = shownMods.Length == 0 ? "None" : string.Join(",", shownMods.Select(m => m.Name.Replace(" ", string.Empty)));
+                    LocalisableString mods = shownMods.Length == 0 ? StableStrings.NoMods : string.Join(",", shownMods.Select(m => m.Name.Replace(" ", string.Empty)));
 
-                    return string.Create(CultureInfo.InvariantCulture, $"Achieved on {date}\n{judgements}\nAccuracy:{score.Accuracy * 100:0.00}%\nMods:{mods}");
+                    return LocalisableString.Format("{0}\n{1}\n{2}\n{3}", StableStrings.AchievedOn(date), judgements,
+                        StableStrings.AccuracyLine((score.Accuracy * 100).ToString(@"0.00", CultureInfo.InvariantCulture)), StableStrings.ModsLine(mods));
                 }
             }
 

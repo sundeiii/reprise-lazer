@@ -12,10 +12,12 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
@@ -52,11 +54,11 @@ namespace osu.Game.Skinning.Select
         private const float icon_spacing = 85 * 1.6f;
 
         // Stable's slots, by acronym (a slot's mods in the order clicks go through them).
-        private static readonly (string Name, Color4 Colour, string[][] Slots)[] rows =
+        private static readonly (LocalisableString Name, Color4 Colour, string[][] Slots)[] rows =
         {
-            ("Difficulty Reduction", new Color4(50, 205, 50, 255), new[] { new[] { "EZ" }, new[] { "NF" }, new[] { "HT" } }),
-            ("Difficulty Increase", new Color4(255, 69, 0, 255), new[] { new[] { "HR" }, new[] { "SD", "PF" }, new[] { "DT", "NC" }, new[] { "FI", "HD" }, new[] { "FL" } }),
-            ("Special", Color4.White, new[]
+            (StableStrings.DifficultyReduction, new Color4(50, 205, 50, 255), new[] { new[] { "EZ" }, new[] { "NF" }, new[] { "HT" } }),
+            (StableStrings.DifficultyIncrease, new Color4(255, 69, 0, 255), new[] { new[] { "HR" }, new[] { "SD", "PF" }, new[] { "DT", "NC" }, new[] { "FI", "HD" }, new[] { "FL" } }),
+            (StableStrings.Special, Color4.White, new[]
             {
                 new[] { "4K", "5K", "6K", "7K", "8K", "9K", "1K", "2K", "3K" }, new[] { "DS" }, new[] { "RD" },
                 new[] { "RX" }, new[] { "AP" }, new[] { "SO" }, new[] { "AT", "CN" },
@@ -186,11 +188,11 @@ namespace osu.Game.Skinning.Select
         /// <summary>
         /// "Score Multiplier: 1.23x", the number as the game's mod selection shows it (rounded away from 1.00x).
         /// </summary>
-        public static string ScoreMultiplierText(RulesetInfo? rulesetInfo, BeatmapInfo beatmapInfo, IReadOnlyList<Mod> mods)
+        public static LocalisableString ScoreMultiplierText(RulesetInfo? rulesetInfo, BeatmapInfo beatmapInfo, IReadOnlyList<Mod> mods)
         {
             double value = ScoreMultiplierFor(rulesetInfo, beatmapInfo, mods);
             value = value > 1 ? Math.Ceiling(Math.Round(value * 100, 4)) / 100 : Math.Floor(Math.Round(value * 100, 4)) / 100;
-            return string.Create(CultureInfo.InvariantCulture, $"Score Multiplier: {value:0.00}x");
+            return StableStrings.ScoreMultiplier(value.ToString(@"0.00", CultureInfo.InvariantCulture));
         }
 
         public static void Reset(Bindable<IReadOnlyList<Mod>> mods) => mods.Value = Array.Empty<Mod>();

@@ -9,11 +9,14 @@ using osu.Framework.Audio;
 using osu.Framework.Audio.Sample;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
+using osu.Framework.Localisation;
+using osu.Game.Localisation;
 using osu.Game;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
@@ -226,10 +229,10 @@ namespace osu.Game.Screens.Ranking
                                 Spacing = new Vector2(42, 0),
                                 Children = new Drawable[]
                                 {
-                                    stat("GREAT", count(HitResult.Great).ToString("N0")),
-                                    stat("OK", count(HitResult.Ok).ToString("N0")),
-                                    stat("MEH", count(HitResult.Meh).ToString("N0")),
-                                    stat("MISS", count(HitResult.Miss).ToString("N0"), Color4Extensions.FromHex("#ff6666"), count(HitResult.Miss) > 0 ? FontWeight.Bold : FontWeight.Regular),
+                                    stat(StableStrings.Great.ToUpper(), count(HitResult.Great).ToString("N0")),
+                                    stat(StableStrings.Ok.ToUpper(), count(HitResult.Ok).ToString("N0")),
+                                    stat(StableStrings.Meh.ToUpper(), count(HitResult.Meh).ToString("N0")),
+                                    stat(StableStrings.Miss.ToUpper(), count(HitResult.Miss).ToString("N0"), Color4Extensions.FromHex("#ff6666"), count(HitResult.Miss) > 0 ? FontWeight.Bold : FontWeight.Regular),
                                 }
                             },
 
@@ -241,13 +244,13 @@ namespace osu.Game.Screens.Ranking
                                 Children = new Drawable[]
                                 {
                                     stat(
-                                        "MAX COMBO",
+                                        StableStrings.MaxCombo.ToUpper(),
                                         $"{score.MaxCombo:N0}x",
                                         isMaxCombo() ? Color4Extensions.FromHex("#9cff6a") : null,
                                         isMaxCombo() ? FontWeight.Bold : FontWeight.Regular
                                     ),
 
-                                    stat(BeatmapsetsStrings.ShowScoreboardHeadersAccuracy.ToString(), $"{score.Accuracy * 100:0.00}%"),
+                                    stat(BeatmapsetsStrings.ShowScoreboardHeadersAccuracy, $"{score.Accuracy * 100:0.00}%"),
 
                                     ppStat()
                                 }
@@ -306,7 +309,7 @@ namespace osu.Game.Screens.Ranking
                                 {
                                     new OsuSpriteText
                                     {
-                                        Text = "played by",
+                                        Text = StableStrings.PlayedBy,
                                         Font = StableFont.Like(OsuFont.Torus.With(size: 12, weight: FontWeight.SemiBold)),
                                         Colour = Color4.White.Opacity(0.65f),
                                     },
@@ -573,7 +576,7 @@ namespace osu.Game.Screens.Ranking
             {
                 new OsuSpriteText
                 {
-                    Text = "MAP RANK",
+                    Text = StableStrings.MapRank.ToUpper(),
                     Font = StableFont.Like(OsuFont.Torus.With(size: 12, weight: FontWeight.Bold)),
                     Colour = Color4Extensions.FromHex("#ffd966"),
                 },
@@ -594,7 +597,7 @@ namespace osu.Game.Screens.Ranking
             {
                 new OsuSpriteText
                 {
-                    Text = "COUNTRY MAP RANK",
+                    Text = StableStrings.CountryMapRank.ToUpper(),
                     Font = StableFont.Like(OsuFont.Torus.With(size: 12, weight: FontWeight.Bold)),
                     Colour = Color4Extensions.FromHex("#ffd966"),
                 },
@@ -727,7 +730,7 @@ namespace osu.Game.Screens.Ranking
             };
         }
 
-        private Drawable stat(string name, string value, Color4? valueColour = null, FontWeight valueWeight = FontWeight.Regular) => new FillFlowContainer
+        private Drawable stat(LocalisableString name, string value, Color4? valueColour = null, FontWeight valueWeight = FontWeight.Regular) => new FillFlowContainer
         {
             AutoSizeAxes = Axes.Both,
             Direction = FillDirection.Vertical,

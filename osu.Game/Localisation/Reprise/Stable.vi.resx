@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Không nhóm</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Theo độ khó</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Theo nghệ sĩ</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Chơi gần đây</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Bộ sưu tập</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Theo ngày thêm</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Theo BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Theo người tạo</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Theo độ dài</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Theo tên bài</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Theo hạng đạt được</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Theo nguồn</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Theo trạng thái xếp hạng</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Yêu thích</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Beatmap của tôi</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Theo lần chơi cuối</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Theo ngày xếp hạng</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Theo ngày gửi</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Nhóm</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Lọc</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Tìm kiếm:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Nhập để tìm kiếm!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>được tạo bởi {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Độ dài: {0} BPM: {1} Đối tượng: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 map)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} map)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Bảng xếp hạng cục bộ</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Hạng Quốc Gia</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Hạng Toàn Cầu</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Bảng xếp hạng toàn cầu (mod đã chọn)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Hạng Bạn Bè</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Kỷ lục cá nhân</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Chưa có kỷ lục cá nhân</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Chưa có kỷ lục nào!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Vui lòng đăng nhập để xem bảng xếp hạng trực tuyến!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Bạn cần là supporter để dùng bảng xếp hạng này.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Bạn cần ở trong một đội để dùng bảng xếp hạng này.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Không thể tải bảng xếp hạng.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Beatmap này không có bảng xếp hạng trực tuyến.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} trên {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Điểm: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Đạt được vào {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Độ chính xác:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mod:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Rỗng</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Giảm độ khó</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Tăng độ khó</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Đặc biệt</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Hệ số điểm: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Hiệu suất:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Lượt chơi: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Rảnh</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Vắng mặt</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Đang chơi</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Đang chỉnh sửa</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Đang modding</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Nhiều người chơi</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Đang xem</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Không rõ</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Đang thử</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Đang gửi</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>tạm dừng</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Sảnh</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>Đang chơi nhiều người</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Lọc:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Khóa bảng</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>bạn bè</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Quốc Gia</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Xếp Hạng</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Vị trí</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Múi giờ</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Bản đồ thế giới</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Ẩn trò chuyện (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Người dùng trực tuyến (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Ẩn trò chuyện khi chơi và hiện lại sau đó</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Hiện tin nhắn mới ở dưới khi trò chuyện bị ẩn</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Đang kết nối...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Đang vào kênh...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Chào mừng đến với osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Để xem trợ giúp lệnh, gõ !help cho lệnh máy chủ, /help cho lệnh máy khách.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Nếu thấy hành vi xấu (spam/xúc phạm/quấy rối), hãy dùng !report &lt;username&gt; &lt;reason&gt; để liên hệ admin.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Đã vào {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Chọn kênh bạn muốn vào!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Vào một kênh</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Không có mô tả.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} người dùng)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} người dùng đang kết nối</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Chưa kết nối</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Xem trang cá nhân</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Bắt đầu trò chuyện</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Quan sát</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Hủy</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> bởi {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} lượt chơi</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> từ {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% tỉ lệ qua</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap bởi {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Được chơi bởi {0} vào {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Bạn đạt điểm #{0} trên bảng xếp hạng cục bộ!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Tên người chơi cục bộ:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Xuất replay thành .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Yêu thích trực tuyến</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Tổng thể</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Độ Chính Xác</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Combo Tối Đa</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Điểm Được Xếp Hạng</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Tổng điểm</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Thành tích</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Đang tải kết quả...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Xếp hạng tổng thể</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Xếp hạng beatmap</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>mới!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>tốt nhất của bạn: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Không thể đánh giá beatmap này.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Hãy dành một giây để đánh giá beatmap này bằng cách nhấn vào một ngôi sao bên dưới!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Đang gửi đánh giá...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Không thể gửi đánh giá của bạn.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Cảm ơn bạn đã đánh giá! (bạn cho {0}) Điểm đánh giá của beatmap này giờ là {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Xếp hạng trực tuyến ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Nốt tròn</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Slider &amp; Spinner</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Cỡ nốt tròn</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Tốc độ tiếp cận</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Độ chính xác</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Độ giảm máu</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>được map bởi</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>được chơi bởi</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Gắn thẻ beatmap</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Lưu replay</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Xếp hàng Toàn cầu</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Toàn Cầu</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Quốc Gia</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Đội</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>bạn bè</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Nội Bộ</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Đang tải...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Đăng nhập để xem bảng xếp hạng.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Bảng xếp hạng này không mở cho bạn.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Bạn không ở trong đội nào.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Beatmap này không có bảng xếp hạng.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Không thể tải bảng xếp hạng.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Chưa có điểm nào.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Điểm Số</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Người Chơi</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Thời gian</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Hạng trên map</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Hạng quốc gia trên map</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Cập nhật hồ sơ</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>đang chờ...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>đã cập nhật</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>tạo bởi</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Được đề cử bởi</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Tải lên</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} vào</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Cập nhật vào</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Nguồn</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Thể loại</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Ngôn ngữ</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Thẻ</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} nữa</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>ẩn bớt</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Số nốt tròn</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Số nốt trượt</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Số spinner</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} lần qua trên {1} lượt chơi</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Vẫn đang tính toán dữ liệu...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Tổng lượt chơi</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Lượt chơi độ khó</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Hiện chưa có mục yêu thích</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Đi đến beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Bình luận</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Góc Thảo Luận</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Độ dài</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Độ dài (độ dài drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mod đem lại nhiều cách khác nhau để chơi. Một số có thể ảnh hưởng tới điểm bạn nhận được khi chơi các beatmap được xếp hạng. Phần còn lại chỉ để cho vui.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Đặt lại tất cả mod</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Cài đặt mod</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Quản lý Bộ sưu tập</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Xóa...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Đánh dấu đã chơi</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Bỏ khỏi đã chơi</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Xóa điểm cục bộ</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>chỉnh sửa</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Xem beatmap</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Sao chép liên kết</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Beatmap này: {0}</value>
+  </data>
+</root>

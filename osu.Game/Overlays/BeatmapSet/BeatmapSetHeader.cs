@@ -10,6 +10,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Effects;
 using osu.Framework.Localisation;
 using osu.Game.Graphics;
+using osu.Game.Localisation;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Rulesets;
@@ -71,10 +72,10 @@ namespace osu.Game.Overlays.BeatmapSet
         Info,
 
         // The website's: the comments at the page's bottom, the discussion on the website.
-        [System.ComponentModel.Description("comments")]
+        [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.TabComments))]
         Comments,
 
-        [System.ComponentModel.Description("discussion")]
+        [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.TabDiscussion))]
         Discussion,
     }
 }

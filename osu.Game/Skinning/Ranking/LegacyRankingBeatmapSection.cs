@@ -6,8 +6,10 @@ using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Scoring;
 using osuTK;
@@ -67,7 +69,8 @@ namespace osu.Game.Skinning.Ranking
                     Position = new Vector2(275, 3),
                     Text = beatmap == null
                         ? string.Empty
-                        : StableMetadata.ArtistTitle(beatmap.Metadata, after: $" [{beatmap.DifficultyName}] by {beatmap.Metadata.Author.Username}"),
+                        : LocalisableString.Format("{0}{1}", StableMetadata.ArtistTitle(beatmap.Metadata, after: $" [{beatmap.DifficultyName}]"),
+                            StableStrings.ByMapper(beatmap.Metadata.Author.Username)),
                     Font = StableFont.Like(OsuFont.GetFont(size: 21, weight: FontWeight.Light)),
                     Alpha = decorated ? 1 : 0,
                 },
@@ -98,13 +101,13 @@ namespace osu.Game.Skinning.Ranking
             }
 
             var since = beatmap.BeatmapSet?.Ranked ?? beatmap.BeatmapSet?.Submitted;
-            string plays = $"{beatmap.PlayCount.ToString(@"#,0", CultureInfo.InvariantCulture)} plays";
-            string sinceText = since != null ? $" since {since.Value.ToString(@"MMM, yyyy", CultureInfo.InvariantCulture)}" : string.Empty;
-            string passRate = beatmap.PlayCount > 0
-                ? $" | {(beatmap.PassCount * 100.0 / beatmap.PlayCount).ToString(@"0", CultureInfo.InvariantCulture)}% pass rate"
+            var plays = StableStrings.Plays(beatmap.PlayCount.ToString(@"#,0", CultureInfo.InvariantCulture));
+            LocalisableString sinceText = since != null ? StableStrings.Since(since.Value.ToString(@"MMM, yyyy", CultureInfo.InvariantCulture)) : string.Empty;
+            LocalisableString passRate = beatmap.PlayCount > 0
+                ? StableStrings.PassRate((beatmap.PassCount * 100.0 / beatmap.PlayCount).ToString(@"0", CultureInfo.InvariantCulture))
                 : string.Empty;
 
-            counts.Text = plays + sinceText + passRate;
+            counts.Text = LocalisableString.Format("{0}{1}{2}", plays, sinceText, passRate);
         }
     }
 }

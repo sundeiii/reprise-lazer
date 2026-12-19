@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Bez seskupení</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Podle obtížnosti</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Podle interpreta</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Nedávno hrané</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Kolekce</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Podle data přidání</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Podle BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Podle tvůrce</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Podle délky</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Podle názvu</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Podle získaného hodnocení</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Podle zdroje</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Podle stavu</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Oblíbené</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Moje mapy</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Podle posledního hraní</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Podle data hodnocení</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Podle data odeslání</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Uskupení</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Řazení</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Hledat:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Zadej hledaný výraz!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>beatmapu vytvořil {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Délka: {0} BPM: {1} Objekty: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 mapa)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} (map: {1})</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Místní žebříček</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Státní žebříčky</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Celosvětové žebříčky</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Globální žebříček (vybrané mody)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Žebříček přátel</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Osobní rekord</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Žádný osobní rekord</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Žádné rekordy!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Pro zobrazení online žebříčků se prosím přihlas!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Pro tento žebříček musíš být supporter.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Pro tento žebříček musíš být v týmu.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Žebříčky se nepodařilo načíst.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Pro tuto beatmapu nejsou žádné online žebříčky.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} z {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Skóre: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Dosaženo {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Přesnost:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mody:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Žádné</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Snížení obtížnosti</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Zvýšení obtížnosti</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Speciální</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Násobič skóre: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Výkon:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Počet her: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Nečinný</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Pryč</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Ve hře</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Upravuje</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Modduje</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Multiplayer</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Sleduje</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Neznámý</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Testuje</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Odesílá</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>pozastaveno</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Lobby</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>V multiplayeru</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filtr:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Zamknout panely</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Vše</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>přátelé</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Stát</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Umístění</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Poloha</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Časové pásmo</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Mapa světa</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Skrýt chat (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Online hráči (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Skrýt chat během hraní a pak ho vrátit</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Zobrazovat nové zprávy dole, když je chat skrytý</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Připojování...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Připojování ke kanálu...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Vítej na osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Nápověda k příkazům: !help pro serverové příkazy, /help pro příkazy klienta.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Pokud uvidíš špatné chování (spam/urážky/obtěžování), použij !report &lt;username&gt; &lt;reason&gt; a kontaktuj admina.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Připojeno k {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Vyber kanál, ke kterému se chceš připojit!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Připojit se ke kanálu</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Bez popisu.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} (uživatelů: {1})</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>Připojených uživatelů: {0}</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Nepřipojeno</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Zobrazit profil</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Začít chat</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Sledovat</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> od {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>Her: {0}</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> od {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% úspěšnost</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmapa od {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Hrál(a) {0} dne {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Dosáhl(a) jsi skóre #{0} v místním žebříčku!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Jméno místního hráče:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Exportovat záznam jako .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Online oblíbené</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Celkem</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Přesnost</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Maximální kombo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Hodnocené skóre</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Celkové skóre</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Výkon</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Načítání výsledků...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Celkový žebříček</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Žebříček beatmapy</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>nové!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>tvůj nejlepší: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Hodnocení není pro tuto beatmapu dostupné.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Věnuj chvilku a ohodnoť tuto beatmapu kliknutím na hvězdu níže!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Odesílání hodnocení...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Hodnocení se nepodařilo odeslat.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Díky za hodnocení! (dal(a) jsi {0}) Hodnocení beatmapy je nyní {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Online žebříček ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Koleček</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Slidery a spinnery</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Velikost koleček</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Rychlost zjevování</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Přesnost</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Vysávání životů</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>mapoval(a)</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>hrál(a)</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Označit beatmapu tagy</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Uložit záznam</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Celosvětové žebříčky</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Svět</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Stát</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Tým</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>přátelé</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Lokální</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Načítání...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Pro zobrazení žebříčku se přihlas.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Tento žebříček ti není přístupný.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Nejsi v týmu.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Tato beatmapa nemá žebříček.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Žebříček se nepodařilo načíst.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Zatím žádná skóre.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Skóre</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Hráč</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Čas</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Minuto</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Pořadí na mapě</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Pořadí v zemi na mapě</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Aktualizace profilu</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>čekání...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>aktualizováno</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>vytvořil(a)</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Nominovali</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Nahráno</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} dne</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Aktualizováno dne</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Zdroj</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Žánr</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} dalších</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>ukázat méně</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Počet koleček</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Počet sliderů</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Počet spinnerů</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} úspěšných z {1} her</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Data se vypočítávají...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Celkem her</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Her na obtížnosti</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Nikdo ještě nepřidal do oblíbených</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Přejít na beatmapu</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Komentáře</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Diskuze</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Délka</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Délka (délka drainu: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Módy poskytují různé způsoby, jak si užít hru. Některé mají vliv na skóre, kterého můžete dosáhnout během hodnocené hry. Ostatní jsou jen pro zábavu.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Zrušit všechny mody</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Nastavení modů</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Spravovat kolekce</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Smazat...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Označit jako odehranou</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Odebrat z hraných</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Vymazat místní skóre</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>editovat</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Zobrazit beatmapu</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Kopírovat odkaz</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Tato beatmapa: {0}</value>
+  </data>
+</root>

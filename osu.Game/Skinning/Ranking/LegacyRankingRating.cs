@@ -10,6 +10,7 @@ using osu.Framework.Input.Events;
 using osu.Game.Audio;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osuTK;
@@ -91,11 +92,11 @@ namespace osu.Game.Skinning.Ranking
 
             if (!api.IsLoggedIn || beatmapSetId <= 0)
             {
-                message.Text = "Rating is not available for this beatmap.";
+                message.Text = StableStrings.RatingUnavailable;
                 return;
             }
 
-            message.Text = "Please take a second to rate this beatmap by clicking a star below!";
+            message.Text = StableStrings.PleaseRate;
 
             var request = new GetBeatmapSetRatingRequest(beatmapSetId);
             request.Success += rating => Schedule(() =>
@@ -135,13 +136,13 @@ namespace osu.Game.Skinning.Ranking
 
             canVote = false;
             clickSound.Play();
-            message.Text = "Sending your rating...";
+            message.Text = StableStrings.SendingRating;
 
             var request = new PostBeatmapsetRatingRequest(beatmapSetId, value);
             request.Success += response => Schedule(() => showVoted(value, response.UpdatedRating));
             request.Failure += _ => Schedule(() =>
             {
-                message.Text = "Your rating couldn't be sent.";
+                message.Text = StableStrings.RatingNotSent;
                 canVote = true;
             });
             api.Queue(request);
@@ -151,7 +152,7 @@ namespace osu.Game.Skinning.Ranking
         {
             canVote = false;
             hovered = vote;
-            message.Text = string.Create(CultureInfo.InvariantCulture, $"Thanks for rating! (you gave {vote}) This beatmap's rating is now {total:0.00}.");
+            message.Text = StableStrings.ThanksForRating(vote.ToString(CultureInfo.InvariantCulture), total.ToString(@"0.00", CultureInfo.InvariantCulture));
             updateStars();
         }
 

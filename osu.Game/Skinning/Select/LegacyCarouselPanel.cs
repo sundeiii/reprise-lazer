@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +24,7 @@ using osu.Game.Database;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Carousel;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.Leaderboards;
 using osu.Game.Rulesets;
@@ -274,7 +276,7 @@ namespace osu.Game.Skinning.Select
                     thumbnail.Hide();
                     // Stable's: "Name (12 maps)".
                     int count = Item!.NestedItemCount;
-                    title.Text = $"{group.Title} ({count} map{(count != 1 ? "s" : string.Empty)})";
+                    title.Text = count == 1 ? StableStrings.GroupOneMap(group.Title) : StableStrings.GroupMaps(group.Title, count.ToString(CultureInfo.InvariantCulture));
                     title.Font = title.Font.With(size: 38.4f);
                     title.Position = new Vector2(15 * 1.6f, 0);
                     artist.Text = difficulty.Text = string.Empty;

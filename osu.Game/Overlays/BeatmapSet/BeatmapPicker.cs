@@ -19,6 +19,7 @@ using osu.Game.Beatmaps.Drawables;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Extensions;
@@ -299,7 +300,7 @@ namespace osu.Game.Overlays.BeatmapSet
                 AutoSizeAxes = Axes.X;
                 Height = 22;
                 Masking = true;
-                TooltipText = LocalisableString.Interpolate($"Length (Drain length: {formatLength(beatmap.HitLength)})");
+                TooltipText = StableStrings.LengthWithDrain(formatLength(beatmap.HitLength).ToString());
 
                 Children = new Drawable[]
                 {
@@ -318,7 +319,7 @@ namespace osu.Game.Overlays.BeatmapSet
                         Padding = new MarginPadding { Horizontal = 20 },
                         Children = new[]
                         {
-                            pair("Length", formatLength(beatmap.Length), colours),
+                            pair(StableStrings.Length, formatLength(beatmap.Length), colours),
                             pair("BPM", beatmap.BPM.ToLocalisableString(@"0.##"), colours),
                         }
                     },

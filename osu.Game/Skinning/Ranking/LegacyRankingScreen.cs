@@ -11,6 +11,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Input.Events;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Scoring;
 using osu.Game.Screens.Ranking.Expanded;
 using osu.Game.Screens.RankingV2.Legacy;
@@ -363,7 +364,7 @@ namespace osu.Game.Skinning.Ranking
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
-                        Text = "▼ Online Ranking ▼",
+                        Text = StableStrings.OnlineRanking,
                         Font = StableFont.Like(OsuFont.GetFont(size: 28)),
                     },
                 };

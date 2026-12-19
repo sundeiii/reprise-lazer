@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Aucun groupement</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Par difficulté</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Par artiste</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Joué récemment</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Par date d'ajout</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Par BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Par créateur</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Par durée</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Par titre</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Par rang obtenu</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Par source</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Par statut de classement</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Mes favoris</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Mes beatmaps</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Par dernière partie</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Par date de classement</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Par date de soumission</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Grouper</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Trier</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Recherche :</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Écrivez pour rechercher !</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>mappée par {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Durée : {0} BPM : {1} Objets : {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 map)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} maps)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Classement local</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Classement national</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Classement global</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Classement mondial (mods sélectionnés)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Classement des amis</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Record Personnel</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Aucun record personnel</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Aucun record !</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Connectez-vous pour voir les classements en ligne !</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Vous devez être supporter pour utiliser ce classement.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Vous devez faire partie d'une équipe pour utiliser ce classement.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Impossible de récupérer les classements.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Aucun classement en ligne pour cette beatmap.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} sur {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Score : {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Obtenue le {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Précision :{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mods :{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Réduction de difficulté</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Augmentation de difficulté</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Spécial</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Multiplicateur de score : {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Performance :{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Parties : {0} (Niv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Inactif</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Absent</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Partie en cours</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>En édition</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>En modding</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Multijoueur</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Regarde</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Inconnu</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>En test</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>En soumission</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>pause</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Salon</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>En multijoueur</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filtre :</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Verrouiller les panneaux</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>amis</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>National</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Rang</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Lieu</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Fuseau horaire</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Carte du monde</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Masquer le chat (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Joueurs en ligne (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Masquer le chat pendant le jeu et le réafficher après</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Afficher les nouveaux messages en bas quand le chat est masqué</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Connexion en cours...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Connexion au canal...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Bienvenue sur osu!Bancho, {0} !</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Pour l'aide sur les commandes, tapez !help pour les commandes du serveur, /help pour celles du client.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Si vous voyez un mauvais comportement (spam/insultes/abus), utilisez !report &lt;username&gt; &lt;reason&gt; pour contacter un admin.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>{0} rejoint !</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Choisissez le canal que vous voulez rejoindre !</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Rejoindre un canal</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Aucune description.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} utilisateurs)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} utilisateurs connectés</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Voir le profil</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Discuter</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Observer le joueur</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> par {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} parties</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> depuis {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% de réussite</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap par {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Joué par {0} le {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Vous avez obtenu le score #{0} du classement local !</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Nom du joueur local :</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Exporter le replay en .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Favori en ligne</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Global</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Précision</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Combo max</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Score classé</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Score total</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Chargement des résultats...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Classement global</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Classement de la beatmap</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>nouveau !</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>votre meilleur : {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>La notation n'est pas disponible pour cette beatmap.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Prenez une seconde pour noter cette beatmap en cliquant sur une étoile ci-dessous !</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Envoi de votre note...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Votre note n'a pas pu être envoyée.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Merci d'avoir noté ! (vous avez donné {0}) La note de cette beatmap est maintenant {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Classement en ligne ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Cercles</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliders et spinners</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Taille des cercles</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Vitesse d'approche</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Précision</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Drain de santé</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>mappé par</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>joué par</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Ajouter des tags à la beatmap</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Enregistrer le replay</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Rang global</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Global</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>National</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Équipe</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>amis</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Chargement...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Connectez-vous pour voir le classement.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Ce classement ne vous est pas ouvert.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Vous n'êtes pas dans une équipe.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Cette beatmap n'a pas de classement.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Le classement n'a pas pu être chargé.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Aucun score pour l'instant.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Joueur</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Manqué</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Rang sur la map</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Rang national sur la map</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Mise à jour du profil</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>en attente...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>mis à jour</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>créée par</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Nominée par</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Réalisé le</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} le</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Mise à jour le</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} de plus</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>afficher moins</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Nombre de Cercles</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Nombre de Sliders</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Nombre de spinners</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} réussites sur {1} parties</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Les données sont encore en cours de calcul...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Nombre total de parties</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Parties de la difficulté</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Aucun favori pour le moment</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Aller à la beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Commentaires</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Discussion</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Durée</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Durée (durée de drain : {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Les mods fournissent différentes façons de s'amuser. Certains ont un effet sur le score que vous pouvez obtenir en jouant une partie classée. D'autres sont là pour le fun.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Réinitialiser tous les mods</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Réglages des mods</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Gérer les collections</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Supprimer...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Marquer comme jouée</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Retirer des parties jouées</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Effacer les scores locaux</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>éditer</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Voir la beatmap</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Copier le lien</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Cette beatmap : {0}</value>
+  </data>
+</root>

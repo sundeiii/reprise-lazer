@@ -11,6 +11,7 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osuTK;
@@ -25,7 +26,7 @@ namespace osu.Game.Skinning.Select
         where T : struct
     {
         private readonly Bindable<T> current;
-        private readonly (string Text, T Value)[] choices;
+        private readonly (LocalisableString Text, T Value)[] choices;
 
         private OsuSpriteText currentText = null!;
         private FillFlowContainer list = null!;
@@ -50,7 +51,7 @@ namespace osu.Game.Skinning.Select
         /// </summary>
         public float TextSize2015 { get; init; } = 13;
 
-        public LegacySelectBox(Bindable<T> current, (string Text, T Value)[] choices, float width = 192)
+        public LegacySelectBox(Bindable<T> current, (LocalisableString Text, T Value)[] choices, float width = 192)
         {
             // A copy: a drawable unbinds the bindables it holds when it goes (the caller's would stop working).
             this.current = current.GetBoundCopy();
@@ -154,7 +155,9 @@ namespace osu.Game.Skinning.Select
         {
             base.LoadComplete();
 
-            current.BindValueChanged(c => currentText.Text = choices.FirstOrDefault(x => EqualityComparer<T>.Default.Equals(x.Value, c.NewValue)).Text ?? c.NewValue.ToString()!, true);
+            current.BindValueChanged(c => currentText.Text = choices.Any(x => EqualityComparer<T>.Default.Equals(x.Value, c.NewValue))
+                ? choices.First(x => EqualityComparer<T>.Default.Equals(x.Value, c.NewValue)).Text
+                : c.NewValue.ToString()!, true);
         }
 
         // The open list goes past this box.
@@ -164,7 +167,7 @@ namespace osu.Game.Skinning.Select
         {
             private readonly Box hover;
 
-            public ChoiceItem(string text, Action action, bool stable2015 = false)
+            public ChoiceItem(LocalisableString text, Action action, bool stable2015 = false)
             {
                 Action = action;
                 RelativeSizeAxes = Axes.X;

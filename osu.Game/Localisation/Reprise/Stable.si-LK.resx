@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>කණ්ඩායම් නොකිරීම</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>දුෂ්කරතාව අනුව</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>කලාකරු අනුව</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>මෑතකදී ක්‍රීඩා කළ</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>එකතු</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>එක් කළ දිනය අනුව</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>BPM අනුව</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>නිර්මාපකයා අනුව</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>දිග අනුව</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>මාතෘකාව අනුව</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>ලබාගත් ශ්‍රේණිය අනුව</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>මූලාශ්‍රය අනුව</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>තත්ත්වය අනුව</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>ප්‍රියතම</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>මගේ සිතියම්</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>අවසන් ක්‍රීඩාව අනුව</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>ශ්‍රේණිගත කළ දිනය අනුව</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>ඉදිරිපත් කළ දිනය අනුව</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>කණ්ඩායම</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>පෙළගස්වන්න</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>සොයන්න:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>සෙවීමට ටයිප් කරන්න!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>{0} විසින් සිතියම්ගත කළේ</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>දිග: {0} BPM: {1} වස්තු: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (සිතියම් 1)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} (සිතියම් {1})</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>ප්‍රාදේශීය ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>රටේ ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>ගෝලීය ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>ගෝලීය ශ්‍රේණිගත කිරීම (තෝරාගත් mods)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>මිතුරන්ගේ ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>පුද්ගලික හොඳම</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>පුද්ගලික වාර්තාවක් නැත</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>වාර්තා නැත!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>මාර්ගගත ශ්‍රේණිගත කිරීම් බැලීමට පුරනය වන්න!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>මෙම ශ්‍රේණිගත කිරීම භාවිතා කිරීමට ඔබ supporter කෙනෙකු විය යුතුය.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>මෙම ශ්‍රේණිගත කිරීම භාවිතා කිරීමට ඔබ කණ්ඩායමක සිටිය යුතුය.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>ශ්‍රේණිගත කිරීම් ලබාගත නොහැකි විය.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>මෙම beatmap සඳහා මාර්ගගත ශ්‍රේණිගත කිරීම් නැත.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>{1} න් #{0}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>ලකුණු: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>{0} දින ලබා ගත්තා</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>නිරවද්‍යතාව:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mods:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>කිසිවක් නැත</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>දුෂ්කරතාව අඩු කිරීම</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>දුෂ්කරතාව වැඩි කිරීම</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>විශේෂ</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>ලකුණු ගුණකය: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>කාර්ය සාධනය:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>ක්‍රීඩා ගණන: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>නිෂ්ක්‍රීය</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>ඈත්ව</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>ක්‍රීඩා කරමින්</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>සංස්කරණය කරමින්</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Modding කරමින්</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>බහු ක්‍රීඩක</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>නරඹමින්</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>නොදනී</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>පරීක්ෂා කරමින්</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>ඉදිරිපත් කරමින්</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>විරාම කළා</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>ලොබිය</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>බහු ක්‍රීඩකයේ</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>පෙරහන:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>පැනල අගුළු දමන්න</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>සියල්ල</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>මිතුරන්</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>රට</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>නම</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>ශ්‍රේණිය</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>ස්ථානය</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>වේලා කලාපය</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>ලෝක සිතියම</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>කතාබහ සඟවන්න (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>මාර්ගගත පරිශීලකයින් (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>ක්‍රීඩා කරන අතරතුර කතාබහ සඟවා පසුව නැවත පෙන්වන්න</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>කතාබහ සඟවා ඇති විට නව පණිවිඩ පහළින් පෙන්වන්න</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>සම්බන්ධ වෙමින්...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>නාලිකාවට එක්වීමට උත්සාහ කරමින්...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>osu!Bancho වෙත සාදරයෙන් පිළිගනිමු, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>විධාන උදව් සඳහා, සේවාදායක විධාන සඳහා !help ද, සේවාලාභී විධාන සඳහා /help ද ටයිප් කරන්න.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>නරක හැසිරීමක් (spam/අපහාස/හිරිහැර) දුටුවහොත්, පරිපාලකයෙකු සම්බන්ධ කර ගැනීමට !report &lt;username&gt; &lt;reason&gt; භාවිතා කරන්න.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>{0} වෙත එක් විය!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>ඔබට එක්වීමට අවශ්‍ය නාලිකාව තෝරන්න!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>වසන්න</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>නාලිකාවකට එක්වන්න</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>විස්තරයක් නැත.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} (පරිශීලකයින් {1})</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>පරිශීලකයින් {0} සම්බන්ධයි</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>සම්බන්ධ නැත</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>පැතිකඩ බලන්න</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>කතාබහ අරඹන්න</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>නරඹන්න</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>අවලංගු කරන්න</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> {0} විසින්</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>ක්‍රීඩා {0}</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> {0} සිට</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | සමත් අනුපාතය {0}%</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>{0} විසින් Beatmap</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>{0} විසින් {1} දින ක්‍රීඩා කරන ලදී.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>ඔබ ප්‍රාදේශීය ශ්‍රේණිගත කිරීමේ #{0} ලකුණ ලබා ගත්තා!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>ප්‍රාදේශීය ක්‍රීඩකයාගේ නම:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>නැවත ධාවනය .osr ලෙස නිර්යාත කරන්න</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>මාර්ගගත ප්‍රියතම</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>සමස්ත</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>නිරවද්‍යතාව</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>උපරිම කොම්බෝ</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>ශ්‍රේණිගත ලකුණු</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>මුළු ලකුණු</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>කාර්ය සාධනය</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>ප්‍රතිඵල පූරණය වෙමින්...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>සමස්ත ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Beatmap ශ්‍රේණිගත කිරීම</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>නව!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>ඔබේ හොඳම: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>මෙම beatmap සඳහා ශ්‍රේණිගත කිරීම නොමැත.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>පහත තරුවක් ක්ලික් කර මෙම beatmap ශ්‍රේණිගත කිරීමට තත්පරයක් ගන්න!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>ඔබේ ශ්‍රේණිගත කිරීම යවමින්...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>ඔබේ ශ්‍රේණිගත කිරීම යැවිය නොහැකි විය.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>ශ්‍රේණිගත කිරීමට ස්තූතියි! (ඔබ {0} දුන්නා) මෙම beatmap හි ශ්‍රේණිය දැන් {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ මාර්ගගත ශ්‍රේණිගත කිරීම ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>රවුම්</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliders සහ spinners</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>රවුම් ප්‍රමාණය</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>ළඟා වීමේ වේගය</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>නිරවද්‍යතාව</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>HP අඩු වීම</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>සිතියම්ගත කළේ</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>ක්‍රීඩා කළේ</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Beatmap ටැග් කරන්න</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>නැවත ධාවනය සුරකින්න</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>ගෝලීය ශ්‍රේණිය</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>ගෝලීය</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>රට</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>කණ්ඩායම</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>මිතුරන්</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>ප්‍රාදේශීය</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>පූරණය වෙමින්...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>ප්‍රමුඛ පුවරුව බැලීමට පුරනය වන්න.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>මෙම ප්‍රමුඛ පුවරුව ඔබට විවෘත නැත.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>ඔබ කණ්ඩායමක නැත.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>මෙම beatmap සඳහා ප්‍රමුඛ පුවරුවක් නැත.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>ප්‍රමුඛ පුවරුව පූරණය කළ නොහැකි විය.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>තවම ලකුණු නැත.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>ලකුණු</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>ක්‍රීඩකයා</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>වේලාව</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>සිතියම් ශ්‍රේණිය</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>රට තුළ සිතියම් ශ්‍රේණිය</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>පැතිකඩ යාවත්කාලීන කිරීම</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>රැඳී සිටිමින්...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>යාවත්කාලීන විය</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>නිර්මාණය කළේ</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>නාමයෝජනා කළේ</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>ඉදිරිපත් කළ දිනය</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} දින</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>යාවත්කාලීන කළ දිනය</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>මූලාශ්‍රය</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>ප්‍රභේදය</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>භාෂාව</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>ටැගය</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>තවත් {0}</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>අඩුවෙන් පෙන්වන්න</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>රවුම් ගණන</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Slider ගණන</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Spinner ගණන</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>ක්‍රීඩා {1} න් {0} සමත්</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>දත්ත තවමත් ගණනය වෙමින්...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>මුළු ක්‍රීඩා ගණන</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>දුෂ්කරතාවයේ ක්‍රීඩා ගණන</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>තවම ප්‍රියතම නැත</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Beatmap වෙත යන්න</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>අදහස්</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>සාකච්ඡාව</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>දිග</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>දිග (drain දිග: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mods ක්‍රීඩාව භුක්ති විඳීමට විවිධ ක්‍රම ලබා දෙයි. සමහරක් ශ්‍රේණිගත ක්‍රීඩාවේදී ඔබට ලබා ගත හැකි ලකුණුවලට බලපායි. අනෙක් ඒවා විනෝදය සඳහා පමණි.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>සියලු mods යළි සකසන්න</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Mod සැකසුම්</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>එකතු කළමනාකරණය කරන්න</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>මකන්න...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>ක්‍රීඩා කළ ලෙස සලකුණු කරන්න</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>ක්‍රීඩා කළ ඒවායින් ඉවත් කරන්න</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>ප්‍රාදේශීය ලකුණු මකන්න</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>සංස්කරණය කරන්න</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Beatmap බලන්න</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>සබැඳිය පිටපත් කරන්න</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>මෙම beatmap: {0}</value>
+  </data>
+</root>

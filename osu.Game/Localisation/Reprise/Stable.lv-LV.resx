@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Bez grupēšanas</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Pēc grūtības</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Pēc izpildītāja</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Nesen spēlētie</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Kolekcijas</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Pēc pievienošanas datuma</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Pēc BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Pēc veidotāja</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Pēc garuma</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Pēc nosaukuma</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Pēc iegūtā ranga</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Pēc avota</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Pēc statusa</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Favorīti</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Manas kartes</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Pēc pēdējās spēles</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Pēc rangošanas datuma</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Pēc iesniegšanas datuma</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Grupa</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Kārtot</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Meklēt:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Rakstiet, lai meklētu!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>kartēja {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Garums: {0} BPM: {1} Objekti: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 karte)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} (kartes: {1})</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Lokālais reitings</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Valsts rangi</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Pasaules rangi</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Globālais reitings (izvēlētie modi)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Draugu rangi</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Personīgais rekords</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Nav personīgā rekorda</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Nav rekordu!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Pieslēdzies, lai redzētu tiešsaistes reitingus!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Lai lietotu šo reitingu, tev jābūt supporter.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Lai lietotu šo reitingu, tev jābūt komandā.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Neizdevās iegūt reitingus.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Šai beatmap nav tiešsaistes reitingu.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} no {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Punkti: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Sasniegts {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Precizitāte:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Modi:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Nav</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Grūtības samazināšana</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Grūtības palielināšana</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Īpašie</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Punktu reizinātājs: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Sniegums:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Spēļu skaits: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Dīkstāvē</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Prom</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Atskaņo</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Rediģē</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Modē</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Vairāku spēlētāju</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Skatās</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Nezināms</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Testē</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Iesniedz</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>pauzēts</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Vestibils</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>Vairāku spēlētāju spēlē</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filtrs:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Bloķēt paneļus</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Visi</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>draugi</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Valsts</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Nosaukums</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Rangs</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Atrašanās vieta</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Laika josla</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Pasaules karte</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Paslēpt tērzēšanu (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Tiešsaistes lietotāji (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Paslēpt tērzēšanu spēles laikā un pēc tam atgriezt</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Rādīt jaunās ziņas apakšā, kamēr tērzēšana ir paslēpta</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Savienojas...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Pievienojas kanālam...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Laipni lūgts osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Komandu palīdzībai raksti !help servera komandām un /help klienta komandām.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Ja redzi sliktu uzvedību (surogātpastu/apvainojumus/aizskaršanu), izmanto !report &lt;username&gt; &lt;reason&gt;, lai sazinātos ar adminu.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Pievienojies {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Izvēlies kanālu, kuram vēlies pievienoties!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Aizvērt</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Pievienoties kanālam</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Nav apraksta.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} (lietotāji: {1})</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>Pieslēgušies lietotāji: {0}</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Nav savienojuma</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Skatīt profilu</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Sākt tērzēšanu</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Skatīties</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Atcelt</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> no {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>Spēles: {0}</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> kopš {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% izspēlēšanas rādītājs</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap no {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Spēlēja {0}, {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Tu sasniedzi #{0} rezultātu lokālajā reitingā!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Lokālā spēlētāja vārds:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Eksportēt atkārtojumu kā .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Tiešsaistes izlase</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Kopā</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Precizitāte</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Maks. Kombo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Novērtēto Punktu Daudzums</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Kopējie Punkti</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Veiktspēja</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Ielādē rezultātus...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Kopējais reitings</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Beatmap reitings</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>jauns!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>tavs labākais: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Šai beatmap vērtēšana nav pieejama.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Veltī sekundi un novērtē šo beatmap, noklikšķinot uz zvaigznes zemāk!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Sūta vērtējumu...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Vērtējumu neizdevās nosūtīt.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Paldies par vērtējumu! (tu devi {0}) Šīs beatmap vērtējums tagad ir {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Tiešsaistes reitings ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Apļi</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Slīdņi un spinneri</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Apļu Lielums</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Parādīšanās Ātrums</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Precizitāte</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>HP zudums</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>kartējis</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>spēlējis</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Pievienot beatmap birkas</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Saglabāt atkārtojumu</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Globālā vieta</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Globālais</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Valsts</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Komandā</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>draugi</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Vietējais</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Notiek ielāde...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Pieslēdzies, lai redzētu līderu tabulu.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Šī līderu tabula tev nav pieejama.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Tu neesi komandā.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Šai beatmap nav līderu tabulas.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Līderu tabulu neizdevās ielādēt.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Vēl nav rezultātu.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Punkti</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Spēlētājs</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Laiks</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Netrāpījumi</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Vieta kartē</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Valsts vieta kartē</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Profila atjauninājums</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>gaida...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>atjaunināts</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>izveidoja</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Nominēja</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Iesūtīja</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Atjaunināts</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Avots</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Žanrs</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Valoda</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Birka</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>vēl {0}</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>rādīt mazāk</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Apļu Skaits</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Slīdņu Skaits</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Spinneru skaits</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} izspēlētas no {1} spēlēm</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Rezultāti joprojām tiek aprēķināti...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Kopējais spēļu skaits</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Grūtības spēļu skaits</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Vēl nav iecienīto</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Iet uz bītmapi</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Komentāri</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Diskusija</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Garums</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Garums (drain garums: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Modi nodrošina dažādus veidus, kā izbaudīt spēli. Daži no tiem ietekmē rezultātu, ko varat sasniegt ranga spēles laikā. Citi ir vienkārši izklaidei.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Atiestatīt visus modus</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Modu iestatījumi</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Pārvaldīt kolekcijas</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Dzēst...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Atzīmēt kā spēlētu</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Noņemt no spēlētajiem</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Notīrīt lokālos rezultātus</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>rediģēt</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Skatīt bītmapi</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Kopēt saiti</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Šī beatmap: {0}</value>
+  </data>
+</root>

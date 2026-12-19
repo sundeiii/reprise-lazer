@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>بدون گروه‌بندی</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>بر اساس سختی</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>بر اساس هنرمند</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>اخیراً بازی‌شده</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>مجموعه‌ها</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>بر اساس تاریخ افزودن</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>بر اساس BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>بر اساس سازنده</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>بر اساس مدت</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>بر اساس عنوان</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>بر اساس رتبه کسب‌شده</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>بر اساس منبع</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>بر اساس وضعیت</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>علاقه‌مندی‌ها</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>مپ‌های من</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>بر اساس آخرین بازی</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>بر اساس تاریخ رنک</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>بر اساس تاریخ ارسال</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>گروه</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>مرتب‌سازی</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>جستجو:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>برای جستجو چیزی بنویسید!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>مپ‌شده توسط {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>مدت: {0} BPM: {1} اشیا: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (۱ مپ)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} مپ)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>رتبه‌بندی محلی</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>رتبه‌بندی کشوری</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>رتبه‌بندی جهانی</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>رتبه‌بندی جهانی (ماد‌های انتخاب‌شده)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>رتبه‌بندی دوستان</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>بهترین رکورد شخصی</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>رکورد شخصی ثبت نشده</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>رکوردی ثبت نشده!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>برای دیدن رتبه‌بندی آنلاین وارد شوید!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>برای استفاده از این رتبه‌بندی باید supporter باشید.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>برای استفاده از این رتبه‌بندی باید در یک تیم باشید.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>دریافت رتبه‌بندی ممکن نشد.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>این بیت‌مپ رتبه‌بندی آنلاین ندارد.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} از {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>امتیاز: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>کسب شده در {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>دقت:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>مادها:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>هیچ</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>کاهش سختی</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>افزایش سختی</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>ویژه</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>ضریب امتیاز: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>عملکرد:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>تعداد بازی: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>بیکار</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>دور از سیستم</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>در حال بازی</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>در حال ویرایش</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>در حال ماد کردن</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>چندنفره</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>در حال تماشا</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>ناشناخته</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>در حال آزمایش</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>در حال ارسال</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>مکث</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>لابی</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>در بازی چندنفره</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>فیلتر:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>قفل پنل‌ها</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>همه</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>دوستان</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>کشور</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>نام</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>رتبه</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>مکان</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>منطقه زمانی</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>نقشه جهان</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>پنهان کردن چت (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>کاربران آنلاین (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>پنهان کردن چت هنگام بازی و برگرداندن آن بعد از بازی</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>نمایش پیام‌های جدید در پایین وقتی چت پنهان است</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>در حال اتصال...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>در حال پیوستن به کانال...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>به osu!Bancho خوش آمدید، {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>برای راهنمای دستورات، !help را برای دستورات سرور و /help را برای دستورات کلاینت بنویسید.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>اگر رفتار بدی دیدید (اسپم/توهین/آزار)، با !report &lt;username&gt; &lt;reason&gt; به یک ادمین اطلاع دهید.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>به {0} پیوستید!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>کانالی را که می‌خواهید به آن بپیوندید انتخاب کنید!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>پیوستن به کانال</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>توضیحی موجود نیست.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} کاربر)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} کاربر متصل</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>متصل نیست</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>نمایش پروفایل</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>شروع چت</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>تماشا کردن</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>لغو</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> توسط {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} بار بازی</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> از {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | نرخ گذر {0}%</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>بیت‌مپ توسط {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>بازی‌شده توسط {0} در {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>شما امتیاز #{0} را در رتبه‌بندی محلی کسب کردید!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>نام بازیکن محلی:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>خروجی گرفتن ریپلی به صورت .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>علاقه‌مندی آنلاین</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>کلی</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>دقت</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>بیشترین کامبو</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>امتیاز رتبه بندی شده</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>امتیاز کل</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>عملکرد</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>در حال بارگذاری نتایج...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>رتبه‌بندی کلی</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>رتبه‌بندی بیت‌مپ</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>جدید!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>بهترین شما: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>امتیازدهی برای این بیت‌مپ در دسترس نیست.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>لطفاً با کلیک روی یک ستاره در پایین به این بیت‌مپ امتیاز دهید!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>در حال ارسال امتیاز شما...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>ارسال امتیاز شما ممکن نشد.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>ممنون از امتیازدهی! (شما {0} دادید) امتیاز این بیت‌مپ اکنون {1} است.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ رتبه‌بندی آنلاین ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>دایره‌ها</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>اسلایدرها و اسپینرها</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>اندازه دایره</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>سرعت نزدیک شدن</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>دقت</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>کاهش HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>مپ‌شده توسط</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>بازی‌شده توسط</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>افزودن برچسب به بیت‌مپ</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>ذخیره بازی</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>رتبه جهانی</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>جهانی</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>کشور</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>تیم</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>دوستان</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>محلی</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>در حال بارگیری...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>برای دیدن جدول امتیازات وارد شوید.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>این جدول امتیازات برای شما باز نیست.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>شما در هیچ تیمی نیستید.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>این بیت‌مپ جدول امتیازات ندارد.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>بارگذاری جدول امتیازات ممکن نشد.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>هنوز امتیازی ثبت نشده.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>امتیاز</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>بازیکن</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>زمان</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>رتبه در مپ</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>رتبه کشوری در مپ</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>به‌روزرسانی پروفایل</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>در انتظار...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>به‌روز شد</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>ساخته‌شده توسط</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>نامزدشده توسط</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>ارسال‌شده در</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} در</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>به‌روزشده در</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>منبع</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>ژانر</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>برچسب</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} مورد دیگر</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>نمایش کمتر</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>تعداد دایره‌ها</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>تعداد اسلایدرها</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>تعداد اسپینرها</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} گذر از {1} بازی</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>داده‌ها هنوز در حال محاسبه‌اند...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>مجموع بازی‌ها</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>تعداد بازی این سختی</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>هنوز علاقه‌مندی‌ای نیست</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>رفتن به بیت‌مپ</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>نظرات</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>مدت</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>مدت (مدت drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mod ها راه های مختلفی را برای لذت بردن از بازی ارائه می دهند. بعضی از آنها بر روی امتیازی که هنگام بازی کردن ranked به دست می آورید، تاثیر می گذارند. بعضی دیگر فقط برای سرگرمی هستند.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>بازنشانی همه مادها</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>تنظیمات مادها</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>مدیریت مجموعه‌ها</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>حذف...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>علامه بزید که بازی کردم</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>حذف از بازی‌شده‌ها</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>پاک کردن امتیازهای محلی</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>ویرایش</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>مشاهده beatmap</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>کپی لینک</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>این بیت‌مپ: {0}</value>
+  </data>
+</root>

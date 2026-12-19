@@ -8,9 +8,11 @@ using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Configuration;
 using osu.Game.Localisation.SkinComponents;
@@ -128,8 +130,8 @@ namespace osu.Game.Screens.Ranking.Modern
                         {
                             new Drawable[]
                             {
-                                createStat("Global rank", out rankText, out rankChangeText, colourProvider),
-                                createStat("Performance", out ppText, out ppChangeText, colourProvider),
+                                createStat(StableStrings.GlobalRank, out rankText, out rankChangeText, colourProvider),
+                                createStat(StableStrings.Performance, out ppText, out ppChangeText, colourProvider),
                             }
                         },
                     },
@@ -137,7 +139,7 @@ namespace osu.Game.Screens.Ranking.Modern
             };
         }
 
-        private static Drawable createStat(string label, out OsuSpriteText value, out OsuSpriteText change, OverlayColourProvider colourProvider) =>
+        private static Drawable createStat(LocalisableString label, out OsuSpriteText value, out OsuSpriteText change, OverlayColourProvider colourProvider) =>
             new FillFlowContainer
             {
                 AutoSizeAxes = Axes.Both,

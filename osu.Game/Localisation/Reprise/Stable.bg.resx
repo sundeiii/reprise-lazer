@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Без групиране</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>По трудност</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>По изпълнител</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Скоро изиграни</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Колекции</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>По дата на добавяне</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>По BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>По създател</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>По продължителност</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>По заглавие</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>По постигнат ранг</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>По източник</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>По статус</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Любими</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Моите карти</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>По последна игра</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>По дата на класиране</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>По дата на изпращане</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Група</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Подредба</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Търсене:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Пишете тук за търсене!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>създаден от {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Продължителност: {0} BPM: {1} Обекти: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 карта)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} карти)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Местна класация</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Държавно класиране</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Глобално класиране</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Глобална класация (избрани модове)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Приятелско класиране</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Личен рекорд</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Няма личен рекорд</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Няма рекорди!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Влез, за да видиш онлайн класациите!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Трябва да си supporter, за да ползваш тази класация.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Трябва да си в отбор, за да ползваш тази класация.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Класациите не можаха да бъдат заредени.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Няма онлайн класации за тази beatmap.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} от {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Точки: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Постигнато на {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Точност:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Модове:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Няма</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Намаляване на трудността</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Увеличаване на трудността</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Специални</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Множител на точките: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Представяне:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Брой игри: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Бездейства</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Отсъства</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Играе се</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Редактира</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Модва</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Мултиплейър</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Гледа</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Тества</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Изпраща</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>на пауза</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Лоби</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>В мултиплейър</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Филтър:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Заключи панелите</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Всички</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>приятели</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Държава</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Име</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Ранг</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Местоположение</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Часова зона</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Карта на света</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Скрий чата (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Потребители онлайн (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Скривай чата по време на игра и го връщай след това</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Показвай новите съобщения долу, докато чатът е скрит</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Свързване...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Присъединяване към канала...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Добре дошъл в osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>За помощ с команди напиши !help за командите на сървъра и /help за командите на клиента.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Ако видиш лошо поведение (спам/обиди/тормоз), използвай !report &lt;username&gt; &lt;reason&gt;, за да се свържеш с админ.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Присъедини се към {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Избери канала, към който искаш да се присъединиш!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Затвори</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Присъедини се към канал</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Няма описание.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} потребители)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} свързани потребители</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Няма връзка</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>разглеждане на профил</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Започни чат</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Наблюдаване</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Отмяна</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> от {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} игри</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> от {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% успеваемост</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap от {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Изиграно от {0} на {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Постигна резултат #{0} в местната класация!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Име на местния играч:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Експортирай повторението като .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Онлайн любими</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Общо</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Прецизност</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Макс комбо</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Общ класиран резултат</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Общ брой точки</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Представяне</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Зареждане на резултатите...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Обща класация</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Класация на beatmap-а</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>ново!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>твоят най-добър: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Оценяването не е налично за тази beatmap.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Отдели секунда и оцени тази beatmap, като щракнеш на звезда по-долу!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Изпращане на оценката...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Оценката не можа да бъде изпратена.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Благодарим за оценката! (даде {0}) Оценката на тази beatmap вече е {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Онлайн класация ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Кръгове</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Слайдери и спинъри</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Размер на кръговете</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Скорост на приближаване</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Точност</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Изтощаване на HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>картографирано от</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>изиграно от</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Добави тагове към beatmap-а</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Запазвавне на повторение</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Глобално класиране</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Глобален</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Държава</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Отбор</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>приятели</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Локален</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Зареждане...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Влез, за да видиш класацията.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Тази класация не е достъпна за теб.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Не си в отбор.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Тази beatmap няма класация.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Класацията не можа да бъде заредена.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Все още няма резултати.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Резултат</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Играч</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Преди</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Място на картата</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Национално място на картата</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Обновяване на профила</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>изчакване...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>обновено</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>създадено от</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Номинирано от</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Публикуван на</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} на</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Обновено на</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Източник</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Език</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Таг</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>още {0}</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>покажи по-малко</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Брой кръгове</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Брой плъзгачи</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Брой спинъри</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} успешни от {1} игри</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Информацията все още се обработва...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Общо игри</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Игри на трудността</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Нямате любими все още</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Към beatmap-а</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Коментари</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Дискусия</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Продължителност</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Продължителност (drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Модовете предоставят различна възможност за удоволствие от играта. Някои имат въздействие върху резултата в игра и класиране. Други са само за забавление.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Нулирай всички модове</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Настройки на модовете</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Управление на колекции</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Изтрий...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Отбелязване като изигран</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Премахни от изиграните</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Изчисти местните резултати</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>промени</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>разглеждане на бийтмап</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Копирай връзката</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Тази beatmap: {0}</value>
+  </data>
+</root>

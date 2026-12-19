@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Geen groepering</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Op moeilijkheid</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Op artiest</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Recent gespeeld</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Collecties</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Op datum toegevoegd</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Op BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Op maker</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Op lengte</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Op titel</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Op behaalde rang</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Op bron</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Op rankstatus</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Favorieten</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Mijn maps</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Op laatst gespeeld</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Op datum ranked</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Op datum ingediend</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Groeperen</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Sorteren</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Zoeken:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Type om te zoeken!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>gemapped door {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Lengte: {0} BPM: {1} Objecten: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 map)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} maps)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Lokale ranglijst</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Landranking</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Globale Ranking</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Wereldwijde ranglijst (gekozen mods)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Vriendenranking</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Persoonlijk record</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Geen persoonlijk record</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Geen records!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Log in om de online ranglijsten te zien!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Je moet supporter zijn om deze ranglijst te gebruiken.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Je moet in een team zitten om deze ranglijst te gebruiken.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Kon de ranglijsten niet ophalen.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Geen online ranglijsten voor deze beatmap.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} van {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Score: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Behaald op {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Nauwkeurigheid:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mods:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Moeilijkheidsverlaging</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Moeilijkheidsverhoging</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Speciaal</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Scorevermenigvuldiger: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Prestatie:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Aantal keer gespeeld: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Inactief</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Afwezig</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Aan het spelen</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Bewerkt</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Modt</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Multiplayer</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Kijkt</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Dient in</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>gepauzeerd</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Lobby</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>In multiplayer</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Panelen vergrendelen</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>vrienden</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Locatie</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Tijdzone</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Wereldkaart</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Chat verbergen (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Online gebruikers (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Chat verbergen tijdens het spelen en daarna terugbrengen</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Nieuwe berichten onderaan tonen terwijl de chat verborgen is</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Verbinden...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Kanaal betreden...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Welkom bij osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Voor hulp bij commando's typ je !help voor servercommando's en /help voor clientcommando's.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Zie je slecht gedrag (spam/beledigen/misbruik), gebruik dan !report &lt;username&gt; &lt;reason&gt; om een admin te bereiken.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>{0} betreden!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Kies het kanaal dat je wilt betreden!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Kanaal betreden</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Geen beschrijving.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} gebruikers)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} gebruikers verbonden</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Profiel weergeven</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Chat starten</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Toeschouwen</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> door {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} keer gespeeld</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> sinds {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% gehaald</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap door {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Gespeeld door {0} op {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Je hebt de #{0}-score op de lokale ranglijst behaald!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Lokale spelersnaam:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Replay exporteren als .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Online favoriet</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Totaal</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Nauwkeurigheid</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Max combo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Gerankte Score</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Totale Score</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Prestatie</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Resultaten laden...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Totale ranglijst</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Beatmap-ranglijst</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>nieuw!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>jouw beste: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Beoordelen is niet beschikbaar voor deze beatmap.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Neem even de tijd om deze beatmap te beoordelen door hieronder op een ster te klikken!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Je beoordeling wordt verstuurd...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Je beoordeling kon niet worden verstuurd.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Bedankt voor het beoordelen! (je gaf {0}) De beoordeling van deze beatmap is nu {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Online ranglijst ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Cirkels</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliders &amp; spinners</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Cirkelgrootte</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Naderingssnelheid</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Nauwkeurigheid</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>HP-afname</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>gemapt door</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>gespeeld door</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Beatmap taggen</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Replay opslaan</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Wereldwijde Ranglijst</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Wereldwijd</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>vrienden</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Lokaal</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Bezig met laden...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Log in om de ranglijst te zien.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Deze ranglijst is niet voor jou open.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Je zit niet in een team.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Deze beatmap heeft geen ranglijst.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>De ranglijst kon niet worden geladen.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Nog geen scores.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Speler</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Mis</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Rang op de map</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Landelijke rang op de map</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Profielupdate</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>wachten...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>bijgewerkt</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>gemaakt door</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Genomineerd door</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Ingediend op</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} op</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Bijgewerkt op</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Bron</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} meer</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>toon minder</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Aantal Cirkels</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Aantal Sliders</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Aantal spinners</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} gehaald van {1} keer gespeeld</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Data nog aan het berekenen...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Totaal aantal keer gespeeld</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Aantal keer gespeeld (moeilijkheid)</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Nog geen favorieten</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Ga naar beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Reacties</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Discussie</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Lengte</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Lengte (drainlengte: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mods geven je verschillende opties om de gameplay boeiend te houden. Sommige mods hebben een invloed op de score die je bij een ranked-play kunt halen, andere zijn gewoon voor de lol.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Alle mods resetten</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Mod-instellingen</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Collecties beheren</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Verwijderen...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Markeren als gespeeld</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Verwijderen uit gespeeld</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Lokale scores wissen</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>bewerken</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Beatmap weergeven</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Koppeling kopiëren</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Deze beatmap: {0}</value>
+  </data>
+</root>

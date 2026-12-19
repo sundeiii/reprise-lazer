@@ -1472,12 +1472,12 @@ namespace osu.Game.Screens.Select
                 return;
 
             stableModeMenuContainer.Add(stableMods = new LegacyButtonDialog(
-                "Mods provide different ways to enjoy gameplay. Some have an effect on the score you can achieve during ranked play. Others are just for fun.", new[]
+                StableStrings.ModsIntro, new[]
             {
-                new LegacyButtonDialog.DialogButton("Reset all mods", new Color4(255, 69, 0, 255), () => Mods.Value = ModSelectOverlay.AllDeselected(Mods.Value), Closes: false),
+                new LegacyButtonDialog.DialogButton(StableStrings.ResetAllMods, new Color4(255, 69, 0, 255), () => Mods.Value = ModSelectOverlay.AllDeselected(Mods.Value), Closes: false),
                 // Stable has no settings for mods (DT's speed and so on): the game's mod selection has them.
-                new LegacyButtonDialog.DialogButton("Mod settings", new Color4(70, 130, 180, 255), () => modSelectOverlay.Show()),
-                new LegacyButtonDialog.DialogButton("Close", new Color4(128, 128, 128, 255), null),
+                new LegacyButtonDialog.DialogButton(StableStrings.ModSettings, new Color4(70, 130, 180, 255), () => modSelectOverlay.Show()),
+                new LegacyButtonDialog.DialogButton(StableStrings.Close, new Color4(128, 128, 128, 255), null),
             })
             {
                 Content = new LegacyModSelect(),
@@ -1514,26 +1514,26 @@ namespace osu.Game.Screens.Select
 
             var buttons = new List<LegacyButtonDialog.DialogButton>
             {
-                new LegacyButtonDialog.DialogButton("Manage collections", new Color4(154, 205, 50, 255), ManageCollections),
-                new LegacyButtonDialog.DialogButton("Delete...", new Color4(255, 69, 0, 255), () => Delete(beatmap.BeatmapSet!)),
+                new LegacyButtonDialog.DialogButton(StableStrings.ManageCollections, new Color4(154, 205, 50, 255), ManageCollections),
+                new LegacyButtonDialog.DialogButton(StableStrings.Delete, new Color4(255, 69, 0, 255), () => Delete(beatmap.BeatmapSet!)),
             };
 
             // Stable's colours: purple for these two, orange-red for editing.
             if (markPlayed != null)
-                buttons.Add(new LegacyButtonDialog.DialogButton(beatmap.LastPlayed == null ? "Mark as played" : "Remove from Unplayed", new Color4(208, 125, 216, 255), markPlayed));
+                buttons.Add(new LegacyButtonDialog.DialogButton(beatmap.LastPlayed == null ? StableStrings.MarkAsPlayed : StableStrings.RemoveFromUnplayed, new Color4(208, 125, 216, 255), markPlayed));
 
             if (action(SongSelectStrings.ClearAllLocalScores) is Action clearScores)
-                buttons.Add(new LegacyButtonDialog.DialogButton("Clear local scores", new Color4(208, 125, 216, 255), clearScores));
+                buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.ClearLocalScores, new Color4(208, 125, 216, 255), clearScores));
 
             if (action(ButtonSystemStrings.Edit.ToSentence()) is Action edit)
-                buttons.Add(new LegacyButtonDialog.DialogButton("Edit", new Color4(255, 69, 0, 255), edit));
+                buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.Edit, new Color4(255, 69, 0, 255), edit));
 
             // The game's own: the beatmap's page, and its link.
             if (action(CommonStrings.Details) is Action details)
-                buttons.Add(new LegacyButtonDialog.DialogButton("View beatmap", new Color4(66, 135, 245, 255), details));
+                buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.ViewBeatmap, new Color4(66, 135, 245, 255), details));
 
             if (action(CommonStrings.CopyLink) is Action copyLink)
-                buttons.Add(new LegacyButtonDialog.DialogButton("Copy link", new Color4(66, 135, 245, 255), copyLink));
+                buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.CopyLink, new Color4(66, 135, 245, 255), copyLink));
 
             // Reprise: the map played to another song, or its own again.
             foreach (var item in actions.Where(a => a.Text.Value.ToString() is @"Swap song..." or @"Restore original song"))
@@ -1543,9 +1543,9 @@ namespace osu.Game.Screens.Select
             foreach (var item in actions.Where(a => a.Text.Value.ToString().Contains(@"preview point", StringComparison.OrdinalIgnoreCase)))
                 buttons.Add(new LegacyButtonDialog.DialogButton(item.Text.Value.ToString(), new Color4(208, 125, 216, 255), item.Action.Value));
 
-            buttons.Add(new LegacyButtonDialog.DialogButton("Cancel", new Color4(128, 128, 128, 255), null));
+            buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.Cancel, new Color4(128, 128, 128, 255), null));
 
-            stableModeMenuContainer.Add(stableOptions = new LegacyButtonDialog($"This beatmap: {beatmap.GetDisplayTitle()}", buttons)
+            stableModeMenuContainer.Add(stableOptions = new LegacyButtonDialog(StableStrings.ThisBeatmap(beatmap.GetDisplayTitle()), buttons)
             {
                 Closed = () => stableOptions = null,
             });

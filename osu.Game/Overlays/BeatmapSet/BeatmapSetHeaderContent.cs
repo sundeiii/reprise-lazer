@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +29,7 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
@@ -666,7 +668,7 @@ namespace osu.Game.Overlays.BeatmapSet
             {
                 Anchor = Anchor.CentreLeft,
                 Origin = Anchor.CentreLeft,
-                Text = @"created by",
+                Text = StableStrings.CreatedBy,
                 Font = OsuFont.GetFont(size: 12),
                 Colour = colours.Content2,
             });
@@ -701,12 +703,12 @@ namespace osu.Game.Overlays.BeatmapSet
         {
             credits.Clear();
 
-            credits.Add(credit(@"mapped by", new[] { SetPerson.CreatorOf(set) }));
+            credits.Add(credit(StableStrings.MappedByLower, new[] { SetPerson.CreatorOf(set) }));
 
             var nominators = SetPerson.NominatorsOf(set);
 
             if (nominators.Length > 0)
-                credits.Add(credit(@"Nominated by", nominators));
+                credits.Add(credit(StableStrings.NominatedBy, nominators));
 
             var dates = new FillFlowContainer
             {
@@ -716,10 +718,10 @@ namespace osu.Game.Overlays.BeatmapSet
                 Direction = FillDirection.Vertical,
                 Children = new[]
                 {
-                    date(@"Submitted on", set.Submitted),
+                    date(StableStrings.SubmittedOn, set.Submitted),
                     set.Ranked != null && set.Status > BeatmapOnlineStatus.Pending
-                        ? date(LocalisableString.Interpolate($"{set.Status.GetLocalisableDescription()} on"), set.Ranked)
-                        : date(@"Updated on", set.LastUpdated),
+                        ? date(StableStrings.StatusOn(set.Status.GetLocalisableDescription()), set.Ranked)
+                        : date(StableStrings.UpdatedOn, set.LastUpdated),
                 }
             };
 
@@ -826,9 +828,9 @@ namespace osu.Game.Overlays.BeatmapSet
             };
 
             if (!string.IsNullOrEmpty(set.Source))
-                rows.Add(detail(@"Source", f => f.AddLink(set.Source, LinkAction.SearchBeatmapSet, $@"source=""""{BeatmapListingOverlay.EscapeKeywordSearchTerm(set.Source)}""""")));
+                rows.Add(detail(StableStrings.Source, f => f.AddLink(set.Source, LinkAction.SearchBeatmapSet, $@"source=""""{BeatmapListingOverlay.EscapeKeywordSearchTerm(set.Source)}""""")));
 
-            rows.Add(detail(@"Genre", f =>
+            rows.Add(detail(StableStrings.Genre, f =>
             {
                 var genre = (SearchGenre)set.Genre.Id;
 
@@ -840,7 +842,7 @@ namespace osu.Game.Overlays.BeatmapSet
 
             rows.Add(Empty().With(d => d.Height = 10));
 
-            rows.Add(detail(@"Language", f =>
+            rows.Add(detail(StableStrings.Language, f =>
             {
                 var language = (SearchLanguage)set.Language.Id;
 
@@ -861,7 +863,7 @@ namespace osu.Game.Overlays.BeatmapSet
                 // Reprise: the first few only, until asked for the rest (a long list pushed everything else down the page).
                 int shown = tagsExpanded ? tags.Length : Math.Min(tags.Length, max_tags_shown);
 
-                rows.Add(detail(@"Tag", f =>
+                rows.Add(detail(StableStrings.Tag, f =>
                 {
                     foreach (string tag in tags.Take(shown))
                     {
@@ -871,7 +873,7 @@ namespace osu.Game.Overlays.BeatmapSet
 
                     if (shown < tags.Length)
                     {
-                        f.AddLink($@"+{tags.Length - shown} more", () =>
+                        f.AddLink(StableStrings.MoreTags((tags.Length - shown).ToString(CultureInfo.InvariantCulture)), () =>
                         {
                             tagsExpanded = true;
                             updateDetails(set, beatmap);
@@ -879,7 +881,7 @@ namespace osu.Game.Overlays.BeatmapSet
                     }
                     else if (tagsExpanded)
                     {
-                        f.AddLink(@"show less", () =>
+                        f.AddLink(StableStrings.ShowLess, () =>
                         {
                             tagsExpanded = false;
                             updateDetails(set, beatmap);
@@ -996,9 +998,9 @@ namespace osu.Game.Overlays.BeatmapSet
                         {
                             new[]
                             {
-                                count(@"Circle Count", beatmap.CircleCount),
-                                count(@"Slider Count", beatmap.SliderCount),
-                                count(@"Spinner Count", beatmap.SpinnerCount),
+                                count(StableStrings.CircleCount, beatmap.CircleCount),
+                                count(StableStrings.SliderCount, beatmap.SliderCount),
+                                count(StableStrings.SpinnerCount, beatmap.SpinnerCount),
                             }
                         }
                     },
@@ -1030,13 +1032,13 @@ namespace osu.Game.Overlays.BeatmapSet
                 {
                     float rate = (float)beatmap.PassCount / beatmap.PlayCount;
                     column.Add(ratingBar(BeatmapsetsStrings.ShowInfoSuccessRate, $@"{beatmap.PassCount:N0}/{beatmap.PlayCount:N0}", $@"{rate * 100:0.00}%", rate,
-                        LocalisableString.Interpolate($"{beatmap.PassCount:N0} passes of {beatmap.PlayCount:N0} plays")));
+                        StableStrings.PassesOf(beatmap.PassCount.ToString(@"N0", CultureInfo.CurrentCulture), beatmap.PlayCount.ToString(@"N0", CultureInfo.CurrentCulture))));
                 }
                 else
                 {
                     column.Add(new WebLabelledValue(BeatmapsetsStrings.ShowInfoSuccessRate, new OsuSpriteText
                     {
-                        Text = @"Data still being calculated...",
+                        Text = StableStrings.StillCalculating,
                         Font = OsuFont.GetFont(size: 12),
                         Colour = colours.Content2,
                     }, Color4.White));
@@ -1166,9 +1168,9 @@ namespace osu.Game.Overlays.BeatmapSet
         {
             footerCounts.Children = new Drawable[]
             {
-                footerCount(@"Total Play Count", set.PlayCount.ToLocalisableString(@"N0"), FontAwesome.Solid.GlobeAmericas),
-                footerCount(@"Difficulty Play Count", (beatmap?.PlayCount ?? 0).ToLocalisableString(@"N0"), FontAwesome.Solid.GlobeAmericas),
-                footerCount(@"Favourites", favouriteState.Value.FavouriteCount > 0 ? favouriteState.Value.FavouriteCount.ToLocalisableString(@"N0") : "No favourites yet", null),
+                footerCount(StableStrings.TotalPlayCount, set.PlayCount.ToLocalisableString(@"N0"), FontAwesome.Solid.GlobeAmericas),
+                footerCount(StableStrings.DifficultyPlayCount, (beatmap?.PlayCount ?? 0).ToLocalisableString(@"N0"), FontAwesome.Solid.GlobeAmericas),
+                footerCount(StableStrings.Favourites, favouriteState.Value.FavouriteCount > 0 ? favouriteState.Value.FavouriteCount.ToLocalisableString(@"N0") : StableStrings.NoFavourites, null),
             };
         }
 
@@ -1354,7 +1356,7 @@ namespace osu.Game.Overlays.BeatmapSet
                 switch (state)
                 {
                     case DownloadState.LocallyAvailable:
-                        AddText(@"Go to beatmap");
+                        AddText(StableStrings.GoToBeatmap);
                         AddIcon(FontAwesome.Solid.AngleDoubleRight);
                         Action = () => header.game?.PresentBeatmap(set, b => b.OnlineID == header.Picker.Beatmap.Value?.OnlineID);
                         break;

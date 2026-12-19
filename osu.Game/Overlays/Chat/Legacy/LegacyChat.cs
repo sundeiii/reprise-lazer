@@ -3,11 +3,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
 using osu.Framework.Extensions.Color4Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
@@ -17,12 +19,14 @@ using osu.Framework.Graphics.Textures;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
 using osu.Framework.Localisation;
+using osu.Framework.Screens;
 using osu.Game.Audio;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
 using osu.Game.Online.API.Requests.Responses;
@@ -32,6 +36,8 @@ using osu.Game.Overlays.Chat.Listing;
 using osu.Game.Overlays.Settings.Rendering.Stable;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Screens;
+using osu.Game.Screens.Play;
 using osu.Game.Skinning;
 using osu.Game.Skinning.Select;
 using osu.Game.Users;
@@ -222,8 +228,8 @@ namespace osu.Game.Overlays.Chat.Legacy
                         text("osu!Bancho", 30, new Vector2(0, -3)),
                         usersStatus = text(string.Empty, 16, new Vector2(4, 24)),
                         sortTabs = new Container { RelativeSizeAxes = Axes.Both },
-                        text("Filter:", 12, new Vector2(218, 4)).With(t => t.Origin = Anchor.TopRight),
-                        text("Search:", 12, new Vector2(218, 24)).With(t => t.Origin = Anchor.TopRight),
+                        text(StableStrings.Filter, 12, new Vector2(218, 4)).With(t => t.Origin = Anchor.TopRight),
+                        text(StableStrings.Search, 12, new Vector2(218, 24)).With(t => t.Origin = Anchor.TopRight),
                         new Container
                         {
                             // pTextBox: a thin light box.
@@ -246,14 +252,14 @@ namespace osu.Game.Overlays.Chat.Legacy
                         modeIcon(1, "taiko"),
                         modeIcon(2, "fruits"),
                         modeIcon(3, "mania"),
-                        new StableCheckboxControl("Lock Panels")
+                        new StableCheckboxControl(StableStrings.LockPanels)
                         {
                             Origin = Anchor.CentreLeft,
                             Position = new Vector2(330, 13) * u,
                             Current = lockPanels,
                         },
                         // pDropdown: All, Friends, Country (stable's "Near" needs where they are, which isn't known here).
-                        new LegacySelectBox<UserFilter>(filter, new[] { ("All", UserFilter.All), ("Friends", UserFilter.Friends), ("Country", UserFilter.Country) }, 98 * u)
+                        new LegacySelectBox<UserFilter>(filter, new (LocalisableString, UserFilter)[] { (StableStrings.FilterAll, UserFilter.All), (StableStrings.FilterFriends, UserFilter.Friends), (StableStrings.FilterCountry, UserFilter.Country) }, 98 * u)
                         {
                             Position = new Vector2(222, 3) * u,
                         },
@@ -307,10 +313,10 @@ namespace osu.Game.Overlays.Chat.Legacy
                             ReleaseFocusOnCommit = false,
                             HoldFocus = true,
                         },
-                        button("overlay-hide", 30, "Hide the chat (F8)", () => RequestHide?.Invoke()),
-                        button("overlay-online", 90, "Online users (Ctrl+F8)", () => SetShowingUsers(!ShowingUsers)),
-                        toggle("overlay-hidemode2", "overlay-hidemode", 150, "Hide the chat while playing and bring it back after", autoHide),
-                        toggle("overlay-ticker2", "overlay-ticker", 210, "Show new messages along the bottom while the chat is hidden", showTicker),
+                        button("overlay-hide", 30, StableStrings.HideChat, () => RequestHide?.Invoke()),
+                        button("overlay-online", 90, StableStrings.OnlineUsers, () => SetShowingUsers(!ShowingUsers)),
+                        toggle("overlay-hidemode2", "overlay-hidemode", 150, StableStrings.AutoHideChat, autoHide),
+                        toggle("overlay-ticker2", "overlay-ticker", 210, StableStrings.ChatTicker, showTicker),
                     },
                 },
                 // Stable's ticker: the newest message along the bottom while the chat's hidden.
@@ -633,7 +639,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             if (channel == shownChannel)
             {
                 foreach (var m in list)
-                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel));
+                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel) { NameClicked = ShowUserMenu });
 
                 while (messages.Count > message_limit)
                     messages.Remove(messages[0], true);
@@ -661,8 +667,8 @@ namespace osu.Game.Overlays.Chat.Legacy
             ticker.FadeIn(100).Then().Delay(5000).FadeOut(500);
         }
 
-        private readonly Dictionary<Channel, (DateTimeOffset At, (string Text, Color4 Colour)[] Lines)> joinLines =
-            new Dictionary<Channel, (DateTimeOffset, (string, Color4)[])>();
+        private readonly Dictionary<Channel, (DateTimeOffset At, (LocalisableString Text, Color4 Colour)[] Lines)> joinLines =
+            new Dictionary<Channel, (DateTimeOffset, (LocalisableString, Color4)[])>();
 
         private bool welcomed;
 
@@ -677,29 +683,72 @@ namespace osu.Game.Overlays.Chat.Legacy
 
             foreach (var channel in publicChannels.Where(c => !joinLines.ContainsKey(c)))
             {
-                var lines = new List<(string, Color4)>();
+                var lines = new List<(LocalisableString, Color4)>();
 
                 if (channel.Name == @"#osu" && !welcomed)
                 {
                     welcomed = true;
-                    lines.Add(("Connecting...", new Color4(255, 69, 0, 255)));
-                    lines.Add(("Attempting to join channel...", new Color4(240, 128, 128, 255)));
-                    lines.Add(($"Welcome to osu!Bancho, {api.LocalUser.Value.Username}!", Color4.White));
-                    lines.Add(("For command help, type !help for server-side commands, /help for client-side commands.", Color4.LightGray));
-                    lines.Add(("If you see any bad behaviour (spamming/insulting/abuse), use !report <username> <reason> to contact an admin.", Color4.LightGray));
+                    lines.Add((StableStrings.Connecting, new Color4(255, 69, 0, 255)));
+                    lines.Add((StableStrings.AttemptingToJoin, new Color4(240, 128, 128, 255)));
+                    lines.Add((StableStrings.Welcome(api.LocalUser.Value.Username), Color4.White));
+                    lines.Add((StableStrings.CommandHelp, Color4.LightGray));
+                    lines.Add((StableStrings.ReportHelp, Color4.LightGray));
                 }
                 else
-                    lines.Add(("Attempting to join channel...", new Color4(240, 128, 128, 255)));
+                    lines.Add((StableStrings.AttemptingToJoin, new Color4(240, 128, 128, 255)));
 
-                lines.Add(($"Joined {channel.Name}!", Color4.YellowGreen));
+                lines.Add((StableStrings.Joined(channel.Name), Color4.YellowGreen));
                 joinLines[channel] = (DateTimeOffset.Now, lines.ToArray());
             }
         }
 
-        private void addJoinLines((DateTimeOffset At, (string Text, Color4 Colour)[] Lines) join)
+        private void addJoinLines((DateTimeOffset At, (LocalisableString Text, Color4 Colour)[] Lines) join)
         {
             foreach (var (text, colour) in join.Lines)
                 messages.Add(new ChatLine(text, colour));
+        }
+
+        [Resolved(CanBeNull = true)]
+        private OsuGame? game { get; set; }
+
+        [Resolved(CanBeNull = true)]
+        private IPerformFromScreenRunner? performer { get; set; }
+
+        private LegacyButtonDialog? userMenu;
+
+        /// <summary>
+        /// Stable's menu for a player (a click on their panel or their name): their profile, a private chat with them, watching them
+        /// while they're playing. Only the profile for the player themselves.
+        /// </summary>
+        public void ShowUserMenu(APIUser user)
+        {
+            if (userMenu != null || user.OnlineID <= 1)
+                return;
+
+            var buttons = new List<LegacyButtonDialog.DialogButton>
+            {
+                new LegacyButtonDialog.DialogButton(StableStrings.ViewProfile, new Color4(66, 135, 245, 255), () => game?.ShowUser(user)),
+            };
+
+            if (user.Id != api.LocalUser.Value.Id)
+            {
+                buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.StartChat, new Color4(154, 205, 50, 255), () =>
+                {
+                    channelManager.OpenPrivateChannel(user);
+                    FocusTextBox();
+                }));
+
+                if (userStatuses.TryGetValue(user.Id, out var status) && status.Value?.Action is LegacyUserStatus.PLAYING or LegacyUserStatus.PAUSED)
+                    buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.Spectate, new Color4(208, 125, 216, 255),
+                        () => performer?.PerformFromScreen(s => s.Push(new SoloSpectatorScreen(user)))));
+            }
+
+            buttons.Add(new LegacyButtonDialog.DialogButton(StableStrings.Cancel, new Color4(128, 128, 128, 255), null));
+
+            AddInternal(userMenu = new LegacyButtonDialog(user.Username, buttons)
+            {
+                Closed = () => userMenu = null,
+            });
         }
 
         // Stable's channel list: its button dialog over the whole screen, with the channels, and Close.
@@ -711,9 +760,9 @@ namespace osu.Game.Overlays.Chat.Legacy
             LegacyButtonDialog dialog = null!;
             var picker = new ChannelPicker(channelManager, () => dialog.Close());
 
-            AddInternal(dialog = new LegacyButtonDialog("Select any channel you wish to join!", new[]
+            AddInternal(dialog = new LegacyButtonDialog(StableStrings.SelectChannel, new[]
             {
-                new LegacyButtonDialog.DialogButton("Close", new Color4(236, 117, 140, 255), null),
+                new LegacyButtonDialog.DialogButton(StableStrings.Close, new Color4(236, 117, 140, 255), null),
             })
             {
                 Content = picker,
@@ -750,7 +799,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                         joinShown = true;
                     }
 
-                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel));
+                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel) { NameClicked = ShowUserMenu });
                 }
 
                 if (!joinShown)
@@ -810,14 +859,19 @@ namespace osu.Game.Overlays.Chat.Legacy
 
         private enum UserSort
         {
+            [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.SortName))]
             Name,
+
+            [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.SortRank))]
             Rank,
+
+            [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.SortLocation))]
             Location,
 
-            [System.ComponentModel.Description("Time Zone")]
+            [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.SortTimeZone))]
             TimeZone,
 
-            [System.ComponentModel.Description("World Map")]
+            [LocalisableDescription(typeof(StableStrings), nameof(StableStrings.SortWorldMap))]
             WorldMap,
         }
 
@@ -832,7 +886,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             {
                 var s = sorts[i];
 
-                sortTabs.Add(new Tab(s.GetDescription(), textures.Get(@"Stable/selection-tab@2x"), sort_tab_colour)
+                sortTabs.Add(new Tab(s.GetLocalisableDescription(), textures.Get(@"Stable/selection-tab@2x"), sort_tab_colour)
                 {
                     Position = new Vector2(50 + i * tab_width, 52) * u,
                     Selected = sort.Value == s,
@@ -849,7 +903,7 @@ namespace osu.Game.Overlays.Chat.Legacy
 
             bool connected = metadataClient?.IsConnected.Value == true || stablePlayers.Count > 0;
             int[] ids = presences.Keys.Union(stablePlayers.Keys).ToArray();
-            usersStatus.Text = connected ? $"{connectedCount ?? ids.Length:N0} Users Connected" : "Not connected";
+            usersStatus.Text = connected ? StableStrings.UsersConnected((connectedCount ?? ids.Length).ToLocalisableString(@"N0")) : StableStrings.NotConnected;
 
             foreach (int id in ids)
             {
@@ -1023,6 +1077,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                     userPanels.Add(panel = new LegacyFooterUser
                     {
                         User = user,
+                        ClickAction = ShowUserMenu,
                         Statistics = statistics,
                         Extended = true,
                         Status = userStatuses.GetValueOrDefault(id) ?? new Bindable<LegacyUserStatus?>(),
@@ -1107,17 +1162,21 @@ namespace osu.Game.Overlays.Chat.Legacy
             private readonly OsuSpriteText label;
             private SkinnableSound hover = null!;
 
+            // A channel's name: longer than 13 cut short.
             public Tab(string name, Texture? texture, Color4 colour, Color4? alertColour = null)
+                : this((LocalisableString)(name.Length > 13 ? name.Remove(13) + ".." : name), texture, colour, alertColour)
+            {
+            }
+
+            public Tab(LocalisableString name, Texture? texture, Color4 colour, Color4? alertColour = null)
             {
                 this.colour = colour;
                 this.alertColour = alertColour ?? colour;
 
-                // selection-tab is 143 by 24, its origin 70, 12; names longer than 13 cut short.
+                // selection-tab is 143 by 24, its origin 70, 12.
                 Size = new Vector2(143, 24);
                 OriginPosition = new Vector2(70, 12);
 
-                if (name.Length > 13)
-                    name = name.Remove(13) + "..";
 
                 Children = new Drawable[]
                 {
@@ -1289,7 +1348,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         /// <summary>Stable's pTabAdd: the yellow "+" after the tabs, for more channels.</summary>
         private partial class AddTab : OsuClickableContainer, IHasTooltip
         {
-            public LocalisableString TooltipText => "Join a channel";
+            public LocalisableString TooltipText => StableStrings.JoinChannel;
 
             public AddTab(Texture? texture)
             {
@@ -1326,7 +1385,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                     // At the screen's left, as stable's title.
                     new OsuSpriteText
                     {
-                        Text = "Search:",
+                        Text = StableStrings.Search,
                         Font = M.Font(M.Text(15)),
                         Position = new Vector2(95 * u - 4, 35 * u),
                         Origin = Anchor.TopRight,
@@ -1403,7 +1462,7 @@ namespace osu.Game.Overlays.Chat.Legacy
 
                     Size = new Vector2(445, 30) * u;
 
-                    string topic = string.IsNullOrEmpty(channel.Topic) ? "No description available." : channel.Topic;
+                    LocalisableString topic = string.IsNullOrEmpty(channel.Topic) ? StableStrings.NoDescription : channel.Topic;
                     var font = M.Font(M.Text(12));
 
                     Children = new Drawable[]
@@ -1425,7 +1484,7 @@ namespace osu.Game.Overlays.Chat.Legacy
                         },
                         new TruncatingSpriteText
                         {
-                            Text = $"{topic} ({channel.ActiveUserCount ?? 0} users)",
+                            Text = StableStrings.ChannelUsers(topic, (channel.ActiveUserCount ?? 0).ToString(CultureInfo.InvariantCulture)),
                             Font = font,
                             Position = new Vector2(100, 15) * u,
                             Origin = Anchor.CentreLeft,
@@ -1535,10 +1594,25 @@ namespace osu.Game.Overlays.Chat.Legacy
             private readonly OsuSpriteText name;
             private readonly LinkFlowContainer content;
 
+            private readonly APIUser? sender;
+
+            /// <summary>A click on the sender's name (stable's menu for them).</summary>
+            public Action<APIUser>? NameClicked { get; init; }
+
+            protected override bool OnClick(ClickEvent e)
+            {
+                if (sender == null || NameClicked == null || !name.ReceivePositionalInputAt(e.ScreenSpaceMousePosition))
+                    return base.OnClick(e);
+
+                NameClicked(sender);
+                return true;
+            }
+
             public ChatLine(Message message, APIUser localUser, Channel channel)
             {
                 RelativeSizeAxes = Axes.X;
                 AutoSizeAxes = Axes.Y;
+                sender = message.Sender;
 
                 string time = message.Timestamp.ToLocalTime().ToString(@"HH:mm");
                 var font = M.Font(M.Text(font_size));
@@ -1567,7 +1641,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
 
             /// <summary>One of the chat's own lines (no time, no sender): from the left, in its colour.</summary>
-            public ChatLine(string text, Color4 colour)
+            public ChatLine(LocalisableString text, Color4 colour)
             {
                 RelativeSizeAxes = Axes.X;
                 AutoSizeAxes = Axes.Y;

@@ -11,9 +11,11 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Localisation;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
@@ -133,12 +135,12 @@ namespace osu.Game.Skinning.Ranking
                     icon.FillMode = FillMode.Fit;
                 }),
                 LegacyRankingScreen.CreateCentredContent(
-                    header("Overall", overall_column),
-                    header("Accuracy", accuracy_column),
-                    header("Max Combo", max_combo_column),
-                    header("Ranked Score", ranked_score_column),
-                    header("Total Score", total_score_column),
-                    header("Performance", performance_column),
+                    header(StableStrings.Overall, overall_column),
+                    header(StableStrings.Accuracy, accuracy_column),
+                    header(StableStrings.MaxCombo, max_combo_column),
+                    header(StableStrings.RankedScore, ranked_score_column),
+                    header(StableStrings.TotalScore, total_score_column),
+                    header(StableStrings.Performance, performance_column),
                     cells = new Container
                     {
                         RelativeSizeAxes = Axes.Both,
@@ -154,7 +156,7 @@ namespace osu.Game.Skinning.Ranking
                     Anchor = Anchor.TopCentre,
                     Origin = Anchor.Centre,
                     Y = row_y + (row_spacing + row_height) / 2,
-                    Text = "Loading results...",
+                    Text = StableStrings.LoadingResults,
                     Font = StableFont.Like(OsuFont.GetFont(size: 22)),
                     Shadow = true,
                     Alpha = 0,
@@ -262,7 +264,7 @@ namespace osu.Game.Skinning.Ranking
 
             cells.Children = beatmapRow(row_y).Concat(new[]
             {
-                cell(label_column, second, dark_cell, "Overall Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0),
+                cell(label_column, second, dark_cell, StableStrings.OverallRanking, null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0),
                 // A rank goes up as its number goes down.
                 compare(overall_column, second, after?.GlobalRank, before?.GlobalRank, r => $"#{r.ToString(@"#,0", culture)}", d => signed(-d, @"#,0", "#"), lowerIsBetter: true),
                 // Stable's: to two places before comparing (a change too small to see is "-", not "(+0.00%)").
@@ -305,7 +307,7 @@ namespace osu.Game.Skinning.Ranking
             // (The leaderboard's, once the server has the play, over the one worked out as the results opened.)
             int? position = details.UserBestPosition.Value ?? score.Position;
 
-            yield return cell(label_column, y, dark_cell, "Beatmap Ranking", null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0);
+            yield return cell(label_column, y, dark_cell, StableStrings.BeatmapRanking, null, label_colour, label_size, bold: true).With(c => c.Alpha = decorated ? 1 : 0);
             yield return mapPlace(y, previous, position);
             yield return compare(accuracy_column, y, score.Accuracy * 100, previous?.Accuracy * 100, a => $"{a.ToString(@"0.00", culture)}%", d => signed(d, @"0.00") + "%",
                 newIsBetter: previous == null, worseShowsBest: true);
@@ -327,7 +329,7 @@ namespace osu.Game.Skinning.Ranking
             string place(int p) => $"#{p.ToString(@"#,0", culture)}";
 
             if (previous == null)
-                return position is int first ? cell(overall_column, y, new_cell, place(first), "new!") : cell(overall_column, y, dark_cell, "-", null);
+                return position is int first ? cell(overall_column, y, new_cell, place(first), StableStrings.New) : cell(overall_column, y, dark_cell, "-", null);
 
             int? before = details.PreviousPosition;
             bool improved = score.TotalScore > previous.TotalScore;
@@ -336,7 +338,7 @@ namespace osu.Game.Skinning.Ranking
             {
                 int? run = details.RunPosition.Value;
                 return before is int best
-                    ? cell(overall_column, y, dark_cell, run is int r ? place(r) : "-", null, valueColour: new Color4(255, 255, 255, 100), best: $"your best: {place(best)}")
+                    ? cell(overall_column, y, dark_cell, run is int r ? place(r) : "-", null, valueColour: new Color4(255, 255, 255, 100), best: StableStrings.YourBest(place(best)))
                     : cell(overall_column, y, dark_cell, position is int p ? place(p) : "-", "-");
             }
 
@@ -367,7 +369,7 @@ namespace osu.Game.Skinning.Ranking
             double difference = previous is double b ? current - b : 0;
 
             if (previous == null)
-                return newIsBetter ? cell(column, y, new_cell, format(value), "new!") : cell(column, y, dark_cell, format(value), "-");
+                return newIsBetter ? cell(column, y, new_cell, format(value), StableStrings.New) : cell(column, y, dark_cell, format(value), "-");
 
             // Only no change at all is "-" (stable shows "(+0pp)", green, for less than one).
             if (difference == 0)
@@ -381,11 +383,11 @@ namespace osu.Game.Skinning.Ranking
                 return cell(column, y, better_cell, format(value), $"({changeText})");
 
             return worseShowsBest
-                ? cell(column, y, dark_cell, format(value), null, valueColour: new Color4(255, 255, 255, 100), best: $"your best: {format(before!.Value)}")
+                ? cell(column, y, dark_cell, format(value), null, valueColour: new Color4(255, 255, 255, 100), best: StableStrings.YourBest(format(before!.Value)))
                 : cell(column, y, worse_cell, format(value), $"({changeText})");
         }
 
-        private static Drawable header(string text, (float X, float Width) column) => new OsuSpriteText
+        private static Drawable header(LocalisableString text, (float X, float Width) column) => new OsuSpriteText
         {
             X = column.X + column.Width / 2,
             Y = header_y,
@@ -396,8 +398,8 @@ namespace osu.Game.Skinning.Ranking
             Shadow = true,
         };
 
-        private static Drawable cell((float X, float Width) column, float y, Color4 background, string value, string? change, Color4? textColour = null,
-                                     float size = value_size, bool bold = false, float? backingWidth = null, Color4? valueColour = null, string? best = null) => new Container
+        private static Drawable cell((float X, float Width) column, float y, Color4 background, LocalisableString value, LocalisableString? change, Color4? textColour = null,
+                                     float size = value_size, bool bold = false, float? backingWidth = null, Color4? valueColour = null, LocalisableString? best = null) => new Container
         {
             Position = new Vector2(column.X, y),
             Size = new Vector2(column.Width, row_height),
@@ -434,7 +436,7 @@ namespace osu.Game.Skinning.Ranking
                         {
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
-                            Text = change ?? string.Empty,
+                            Text = change ?? default,
                             Font = StableFont.Like(OsuFont.GetFont(size: value_size)),
                             // Stable's text has its shadow.
                             Shadow = true,
@@ -446,7 +448,7 @@ namespace osu.Game.Skinning.Ranking
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
                             Margin = new MarginPadding { Top = 3 },
-                            Text = best ?? string.Empty,
+                            Text = best ?? default,
                             Font = StableFont.Like(OsuFont.GetFont(size: best_size)),
                             // Stable's text has its shadow.
                             Shadow = true,

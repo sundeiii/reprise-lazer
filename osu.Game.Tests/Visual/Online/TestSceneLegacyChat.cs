@@ -181,7 +181,7 @@ namespace osu.Game.Tests.Visual.Online
         {
             AddStep("show", () => chatOverlay.Show());
             AddUntilStep("#lobby's tab", () => closeButtons().Count() == 1);
-            AddAssert("#osu has none", () => closeButtons().Single().FindClosestParent<OsuClickableContainer>()!.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString() == "#lobby"));
+            AddAssert("#osu has none", () => closeButtons().Single().FindClosestParent<OsuClickableContainer>()!.ChildrenOfType<OsuSpriteText>().Any(t => t.Shown() == "#lobby"));
             AddStep("click #lobby's x", () =>
             {
                 InputManager.MoveMouseTo(closeButtons().Single());
@@ -209,7 +209,7 @@ namespace osu.Game.Tests.Visual.Online
             AddUntilStep("stable's channel list", () => text("Select") && text("#english") && text("English-speaking chat. (7 users)"));
             AddStep("click #english", () =>
             {
-                InputManager.MoveMouseTo(legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<OsuSpriteText>().First(t => t.Text.ToString() == "#english"));
+                InputManager.MoveMouseTo(legacy.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<OsuSpriteText>().First(t => t.Shown() == "#english"));
                 InputManager.Click(MouseButton.Left);
             });
             AddUntilStep("joined and open", () => channelManager.CurrentChannel.Value?.Name == "#english");
@@ -236,7 +236,7 @@ namespace osu.Game.Tests.Visual.Online
         }
 
         private Drawable tab(string name) => legacy.ChildrenOfType<OsuClickableContainer>()
-                                                   .First(t => t.GetType().Name == "ChannelTab" && t.ChildrenOfType<OsuSpriteText>().Any(s => s.Text.ToString() == name));
+                                                   .First(t => t.GetType().Name == "ChannelTab" && t.ChildrenOfType<OsuSpriteText>().Any(s => s.Shown() == name));
 
         private float tabX(string name) => tab(name).ScreenSpaceDrawQuad.Centre.X;
 
@@ -283,16 +283,16 @@ namespace osu.Game.Tests.Visual.Online
         {
             AddStep("show", () => chatOverlay.Show());
             AddStep("online users", () => chatOverlay.ToggleStableOnlineUsers());
-            AddUntilStep("everyone in the game counted", () => text($"{3442:N0} Users Connected"));
+            AddUntilStep("everyone in the game counted", () => text("3,442 Users Connected"));
             AddUntilStep("the stable player's panel", () => legacy.ChildrenOfType<LegacyFooterUser>().Any(p => p.User?.Id == 60));
             AddAssert("playing, in stable's colour", () =>
                 legacy.ChildrenOfType<LegacyFooterUser>().Single(p => p.User?.Id == 60).Status?.Value is { Action: LegacyUserStatus.PLAYING, UtcOffset: -5 });
 
-            AddStep("world map", () => legacy.ChildrenOfType<OsuSpriteText>().First(t => t.Text.ToString() == "World Map").FindClosestParent<osu.Framework.Graphics.Containers.ClickableContainer>()!.TriggerClick());
+            AddStep("world map", () => legacy.ChildrenOfType<OsuSpriteText>().First(t => t.Shown() == "World Map").FindClosestParent<osu.Framework.Graphics.Containers.ClickableContainer>()!.TriggerClick());
             AddUntilStep("a point where they are", () => legacy.ChildrenOfType<osu.Framework.Graphics.Shapes.Circle>().Any(c => c.IsPresent));
         }
 
-        private bool text(string content) => legacy.ChildrenOfType<OsuSpriteText>().Any(t => t.Text.ToString().Trim() == content && t.IsPresent);
+        private bool text(string content) => legacy.ChildrenOfType<OsuSpriteText>().Any(t => t.Shown().Trim() == content && t.IsPresent);
 
         protected override void Dispose(bool isDisposing)
         {

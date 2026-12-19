@@ -287,7 +287,7 @@ namespace osu.Game.Tests.Visual.SongSelect
 
             AddUntilStep("player card shows the logged in user", () => SongSelect.ChildrenOfType<LegacyFooterUser>().Single()
                                                                                  .ChildrenOfType<Graphics.Sprites.OsuSpriteText>()
-                                                                                 .Any(t => t.Text == API.LocalUser.Value.Username));
+                                                                                 .Any(t => t.Shown() == API.LocalUser.Value.Username));
 
             // The bar (the footer's first part) goes down to the bottom of the screen, though the player card makes the footer taller.
             AddAssert("bar at the bottom", () =>
@@ -339,14 +339,14 @@ namespace osu.Game.Tests.Visual.SongSelect
                                                          .ChildrenOfType<ClickableContainer>().First().TriggerClick());
             AddStep("choose \"By Difficulty\"", () => SongSelect.ChildrenOfType<LegacySongSelectTop>().Single().Dropdowns
                                                                .ChildrenOfType<ClickableContainer>()
-                                                               .First(c => c.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text == "By Difficulty")
+                                                               .First(c => c.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown() == "By Difficulty")
                                                                            && c.Width != 192).TriggerClick());
             AddAssert("grouped by difficulty", () => Config.Get<GroupMode>(OsuSetting.SongSelectGroupMode) == GroupMode.Difficulty);
 
             AddStep("search", () => SongSelect.ChildrenOfType<FilterControl>().Single().Search("side by side"));
             // What's typed is above the skin's art, with the choice boxes.
             AddUntilStep("search shown", () => SongSelect.ChildrenOfType<LegacySongSelectTop>().Single().Dropdowns
-                                                         .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text == "side by side" && t.Alpha == 1));
+                                                         .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown() == "side by side" && t.Alpha == 1));
 
             AddStep("stop using stable layouts", () => Config.SetValue(OsuSetting.StableSongSelect, false));
             AddUntilStep("stable top gone", () => !SongSelect.ChildrenOfType<LegacySongSelectTop>().Any());
@@ -442,7 +442,7 @@ namespace osu.Game.Tests.Visual.SongSelect
 
         private string[] rowTexts(int index) => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard.LegacyLeaderboardRow>()
                                                           .OrderBy(r => r.Y).ElementAt(index)
-                                                          .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray();
+                                                          .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Shown()).ToArray();
 
         [Test]
         public void TestLayoutVersions()
@@ -563,7 +563,7 @@ namespace osu.Game.Tests.Visual.SongSelect
 
         private string? difficultyLine() => SongSelect.ChildrenOfType<LegacySongSelectTop>().SingleOrDefault()?
                                                       .ChildrenOfType<Graphics.Sprites.OsuSpriteText>()
-                                                      .FirstOrDefault(t => t.Text.ToString().StartsWith("CS:", System.StringComparison.Ordinal))?.Text.ToString();
+                                                      .FirstOrDefault(t => t.Shown().StartsWith("CS:", System.StringComparison.Ordinal))?.Shown();
 
         [Test]
         public void TestStableTopFollowsSpeedModsOnRealBeatmap()
@@ -699,7 +699,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("group header with count", () => SongSelect.ChildrenOfType<LegacyCarouselPanel>()
                                                                     .Where(p => p.Item?.Model is GroupDefinition)
                                                                     .SelectMany(p => p.ChildrenOfType<Graphics.Sprites.OsuSpriteText>())
-                                                                    .Any(t => System.Text.RegularExpressions.Regex.IsMatch(t.Text.ToString(), @"\(\d+ maps?\)$")));
+                                                                    .Any(t => System.Text.RegularExpressions.Regex.IsMatch(t.Shown(), @"\(\d+ maps?\)$")));
 
             AddStep("reset", () =>
             {
@@ -753,7 +753,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("stable options shown", () => SongSelect.ChildrenOfType<LegacyButtonDialog>().Any(d => d.IsLoaded));
             AddAssert("its choices", () =>
             {
-                var texts = SongSelect.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray();
+                var texts = SongSelect.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Shown()).ToArray();
                 return texts.Contains("1. Manage collections") && texts.Contains("2. Delete...") && texts.Any(t => t.EndsWith(". Cancel", System.StringComparison.Ordinal));
             });
 
@@ -793,7 +793,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddAssert("search still empty", () => SongSelect.ChildrenOfType<SearchTextBox>().All(t => string.IsNullOrEmpty(t.Text)));
             AddStep("press the cancel's number", () =>
             {
-                var texts = SongSelect.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray();
+                var texts = SongSelect.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Shown()).ToArray();
                 int number = int.Parse(texts.First(t => t.EndsWith(". Cancel", System.StringComparison.Ordinal)).Split('.')[0], System.Globalization.CultureInfo.InvariantCulture);
                 InputManager.Key(osuTK.Input.Key.Number1 + (number - 1));
             });
@@ -833,7 +833,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("its score multiplier under it", () => multiplierText()?.StartsWith("Score Multiplier: ", System.StringComparison.Ordinal) == true
                                                                  && multiplierText() != "Score Multiplier: 1.00x");
             AddUntilStep("the dialog's raised too", () => SongSelect.ChildrenOfType<LegacyModSelect>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>()
-                                                                     .Any(t => t.Text.ToString() == multiplierText()));
+                                                                     .Any(t => t.Shown() == multiplierText()));
             AddStep("click DT slot again", () => slot("DT").TriggerClick());
             AddUntilStep("NC on", () => SelectedMods.Value.Single().Acronym == "NC");
             AddUntilStep("Nightcore written", () => modsText() == "Nightcore");
@@ -851,7 +851,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddUntilStep("EZ only", () => SelectedMods.Value.Single().Acronym == "EZ");
 
             AddStep("reset", () => SongSelect.ChildrenOfType<LegacyButtonDialog>().Single().ChildrenOfType<ClickableContainer>()
-                                                .First(c => c.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString().EndsWith("Reset all mods", System.StringComparison.Ordinal)))
+                                                .First(c => c.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown().EndsWith("Reset all mods", System.StringComparison.Ordinal)))
                                                 .TriggerClick());
             AddUntilStep("no mods", () => !SelectedMods.Value.Any());
             AddAssert("still open", () => SongSelect.ChildrenOfType<LegacyModSelect>().Any());
@@ -864,10 +864,10 @@ namespace osu.Game.Tests.Visual.SongSelect
         }
 
         private string? multiplierText() => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().SingleOrDefault()?
-                                                      .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Skip(1).FirstOrDefault()?.Text.ToString();
+                                                      .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Skip(1).FirstOrDefault()?.Shown();
 
         private string? modsText() => SongSelect.ChildrenOfType<LegacySongSelectLeaderboard>().SingleOrDefault()?
-                                                .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().FirstOrDefault()?.Text.ToString();
+                                                .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().FirstOrDefault()?.Shown();
 
         private LegacyModSelect.Slot slot(string acronym) => SongSelect.ChildrenOfType<LegacyModSelect.Slot>().First(s => s.Mods.Any(m => m.Acronym == acronym));
 
@@ -909,7 +909,7 @@ namespace osu.Game.Tests.Visual.SongSelect
         }
 
         private string[] fonts<T>() where T : Drawable => SongSelect.ChildrenOfType<T>().SelectMany(d => d.ChildrenOfType<Graphics.Sprites.OsuSpriteText>())
-                                                                     .Where(t => t.IsPresent && t.Text.ToString().Length > 0)
+                                                                     .Where(t => t.IsPresent && t.Shown().Length > 0)
                                                                      .Select(t => t.Font.Family).Distinct().ToArray();
 
         [Test]
@@ -960,7 +960,7 @@ namespace osu.Game.Tests.Visual.SongSelect
             AddStep("choose osu!taiko", () =>
             {
                 var menu = SongSelect.ChildrenOfType<LegacyModeMenu>().Single();
-                var name = menu.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Single(t => t.Text == "osu!taiko");
+                var name = menu.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Single(t => t.Shown() == "osu!taiko");
                 menu.ChildrenOfType<ClickableContainer>().First(c => c.ScreenSpaceDrawQuad.Contains(name.ScreenSpaceDrawQuad.Centre)).TriggerClick();
             });
             AddUntilStep("taiko selected", () => Ruleset.Value.ShortName == "taiko");

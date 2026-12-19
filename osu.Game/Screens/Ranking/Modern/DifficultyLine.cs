@@ -4,8 +4,10 @@
 using System;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osuTK;
 using osuTK.Graphics;
 
@@ -43,7 +45,7 @@ namespace osu.Game.Screens.Ranking.Modern
                 {
                     Anchor = Anchor.BottomLeft,
                     Origin = Anchor.BottomLeft,
-                    Text = " mapped by ",
+                    Text = LocalisableString.Format(" {0} ", StableStrings.MappedByLower),
                     Font = OsuFont.Torus.With(size: 14),
                 },
                 mapper = new TruncatingSpriteText

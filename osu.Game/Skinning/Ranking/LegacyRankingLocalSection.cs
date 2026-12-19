@@ -10,8 +10,10 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Scoring;
 using osu.Game.Users.Drawables;
@@ -82,7 +84,7 @@ namespace osu.Game.Skinning.Ranking
                     Position = new Vector2(370, 30),
                     Origin = Anchor.Centre,
                     Text = details.LocalRank is int rank
-                        ? $"You achieved the #{rank.ToString(CultureInfo.InvariantCulture)} score on local rankings!"
+                        ? StableStrings.LocalRank(rank.ToString(CultureInfo.InvariantCulture))
                         : string.Empty,
                     Font = StableFont.Like(OsuFont.GetFont(size: 28)),
                     Colour = message_colour,
@@ -93,7 +95,7 @@ namespace osu.Game.Skinning.Ranking
                     Alpha = decorated ? 1 : 0,
                     Position = new Vector2(195, 74),
                     Origin = Anchor.CentreLeft,
-                    Text = "Local player name:",
+                    Text = StableStrings.LocalPlayerName,
                     Font = StableFont.Like(OsuFont.GetFont(size: 18)),
                 },
                 new Container
@@ -138,8 +140,8 @@ namespace osu.Game.Skinning.Ranking
                     Spacing = new Vector2(0, 16),
                     Children = new Drawable[]
                     {
-                        new LegacyOption("Export replay as .osr", details.ExportReplay, null) { ShowText = decorated },
-                        new LegacyOption("Online Favourite", details.ToggleFavourite, details.Favourited) { ShowText = decorated },
+                        new LegacyOption(StableStrings.ExportReplay, details.ExportReplay, null) { ShowText = decorated },
+                        new LegacyOption(StableStrings.OnlineFavourite, details.ToggleFavourite, details.Favourited) { ShowText = decorated },
                     }
                 },
             };
@@ -202,7 +204,7 @@ namespace osu.Game.Skinning.Ranking
             /// </summary>
             public bool ShowText { get; init; } = true;
 
-            public LegacyOption(string text, Action? action, IBindable<bool>? state)
+            public LegacyOption(LocalisableString text, Action? action, IBindable<bool>? state)
             {
                 this.state = state;
 

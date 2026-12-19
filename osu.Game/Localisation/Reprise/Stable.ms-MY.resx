@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Tiada pengumpulan</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Ikut kesukaran</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Ikut artis</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Dimainkan baru-baru ini</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Koleksi</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Ikut tarikh ditambah</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Ikut BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Ikut pencipta</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Ikut panjang</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Ikut tajuk</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Ikut pangkat dicapai</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Ikut sumber</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Ikut status</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Kegemaran</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Peta saya</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Ikut main terakhir</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Ikut tarikh ranked</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Ikut tarikh dihantar</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Kumpulan</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Isih</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Cari:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Taip untuk mencari!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>petaan {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Panjang: {0} BPM: {1} Objek: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 peta)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} peta)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Kedudukan tempatan</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Pangkat Kebangsaan</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Pangkat Dunia</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Kedudukan global (mod dipilih)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Pangkat Kawan</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Terbaik peribadi</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Tiada rekod peribadi</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Tiada rekod!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Sila log masuk untuk melihat kedudukan dalam talian!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Anda perlu menjadi supporter untuk menggunakan kedudukan ini.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Anda perlu berada dalam pasukan untuk menggunakan kedudukan ini.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Tidak dapat mendapatkan kedudukan.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Tiada kedudukan dalam talian untuk beatmap ini.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} daripada {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Skor: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Dicapai pada {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Ketepatan:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mod:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Tiada</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Pengurangan kesukaran</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Peningkatan kesukaran</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Khas</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Pendarab skor: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Prestasi:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Bilangan main: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Melahu</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>AFK</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Kini Main</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Menyunting</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Membuat modding</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Berbilang pemain</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Menonton</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Tidak diketahui</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Menguji</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Menghantar</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>jeda</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Lobi</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>Dalam berbilang pemain</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Penapis:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Kunci panel</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Semua</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>kawan</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Kebangsaan</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Pangkat</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Lokasi</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Zon waktu</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Peta dunia</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Sembunyikan sembang (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Pengguna dalam talian (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Sembunyikan sembang semasa bermain dan tunjukkan semula selepas itu</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Tunjukkan mesej baharu di bawah semasa sembang disembunyikan</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Menyambung...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Cuba menyertai saluran...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Selamat datang ke osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Untuk bantuan arahan, taip !help untuk arahan pelayan dan /help untuk arahan klien.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Jika anda nampak tingkah laku buruk (spam/menghina/penderaan), gunakan !report &lt;username&gt; &lt;reason&gt; untuk menghubungi admin.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Menyertai {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Pilih saluran yang anda mahu sertai!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Tutup</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Sertai saluran</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Tiada penerangan.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} pengguna)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} pengguna disambungkan</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Tidak disambungkan</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Lihat profil</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Mula sembang</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Tonton</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> oleh {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} kali dimainkan</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> sejak {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% kadar lulus</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap oleh {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Dimainkan oleh {0} pada {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Anda mencapai skor #{0} dalam kedudukan tempatan!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Nama pemain tempatan:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Eksport main semula sebagai .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Kegemaran dalam talian</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Keseluruhan</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Kejituan</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Gabungan Maks</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Markah Berpangkat</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Jumlah Markah</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Prestasi</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Memuatkan keputusan...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Kedudukan keseluruhan</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Kedudukan beatmap</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>baharu!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>terbaik anda: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Penilaian tidak tersedia untuk beatmap ini.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Luangkan sesaat untuk menilai beatmap ini dengan mengklik bintang di bawah!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Menghantar penilaian anda...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Penilaian anda tidak dapat dihantar.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Terima kasih kerana menilai! (anda beri {0}) Penilaian beatmap ini kini {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Kedudukan dalam talian ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Bulatan</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Slider &amp; spinner</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Saiz bulatan</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Kadar pendekatan</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Ketepatan</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Susutan HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>dipetakan oleh</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>dimainkan oleh</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Tag beatmap</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Simpan ulangan</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Pangkat Dunia</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Sejagat</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Kebangsaan</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Pasukan</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>kawan</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Setempat</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Memuatkan...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Log masuk untuk melihat papan pendahulu.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Papan pendahulu ini tidak dibuka untuk anda.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Anda tiada dalam pasukan.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Beatmap ini tiada papan pendahulu.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Papan pendahulu tidak dapat dimuatkan.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Belum ada skor.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Markah</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Pemain</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Masa</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Terlepas</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Kedudukan peta</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Kedudukan negara dalam peta</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Kemas kini profil</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>menunggu...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>dikemas kini</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>dicipta oleh</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Dicalonkan oleh</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Diserahkan pada</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} pada</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Dikemas kini pada</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Sumber</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Bahasa</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} lagi</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>tunjuk kurang</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Jumlah Bulatan</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Jumlah Gelangsar</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Bilangan spinner</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} lulus daripada {1} kali main</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Data masih lagi dikira...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Jumlah dimainkan</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Bilangan main kesukaran</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Belum ada kegemaran</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Pergi ke beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Komen</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Perbincangan</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Panjang</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Panjang (panjang drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Penyesuai menyediakan pelbagai cara untuk menikmati permainan. Ada yang mempunyai kesan pada markah yang tercapai semasa permainan berpangkat. Ada pula yang hanya untuk berseronok.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Set semula semua mod</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Tetapan mod</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Urus Koleksi</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Padam...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Tanda selaku dimain</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Buang daripada yang dimainkan</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Kosongkan skor tempatan</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>sunting</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Lihat peta rentak</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Salin pautan</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Beatmap ini: {0}</value>
+  </data>
+</root>

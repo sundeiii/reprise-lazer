@@ -4,12 +4,15 @@ using System;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Localisation;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
+using osu.Game.Localisation;
 using osu.Game.Skinning;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Online;
@@ -76,19 +79,19 @@ namespace osu.Game.Screens.Ranking
                         {
                             new OsuSpriteText
                             {
-                                Text = "PROFILE UPDATE",
+                                Text = StableStrings.ProfileUpdate.ToUpper(),
                                 Font = StableFont.Like(OsuFont.Torus.With(size: 15, weight: FontWeight.Bold)),
                                 Colour = Color4Extensions.FromHex("#ffd966"),
                             },
                             statusText = new OsuSpriteText
                             {
-                                Text = showForThisScore ? "waiting..." : "—",
+                                Text = showForThisScore ? StableStrings.Waiting : "—",
                                 Font = StableFont.Like(OsuFont.Torus.With(size: 14, weight: FontWeight.SemiBold)),
                                 Colour = Color4.White.Opacity(0.65f),
                             },
-                            profileRow("GLOBAL RANK", out rankText),
-                            profileRow("PERFORMANCE", out ppText),
-                            profileRow("ACCURACY", out accuracyText),
+                            profileRow(StableStrings.GlobalRank.ToUpper(), out rankText),
+                            profileRow(StableStrings.Performance.ToUpper(), out ppText),
+                            profileRow(StableStrings.Accuracy.ToUpper(), out accuracyText),
                         }
                     }
                 }
@@ -122,7 +125,7 @@ namespace osu.Game.Screens.Ranking
             this.MoveToX(0, 350, Easing.OutQuint);
         }
 
-        private Drawable profileRow(string label, out OsuSpriteText valueText)
+        private Drawable profileRow(LocalisableString label, out OsuSpriteText valueText)
         {
             OsuSpriteText createdValueText;
 
@@ -158,7 +161,7 @@ namespace osu.Game.Screens.Ranking
             var before = update.Before;
             var after = update.After;
 
-            statusText.Text = "updated";
+            statusText.Text = StableStrings.Updated;
             statusText.Colour = Color4Extensions.FromHex("#9cff6a");
 
             rankText.Text = formatGlobalRankChange(before.GlobalRank, after.GlobalRank);

@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using osu.Framework.Allocation;
@@ -12,6 +13,7 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Game.Audio;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
@@ -34,13 +36,13 @@ namespace osu.Game.Skinning
     public partial class LegacyButtonDialog : CompositeDrawable, IKeyBindingHandler<GlobalAction>
     {
         /// <param name="Closes">Whether pressing it closes the dialog (stable's mod selection's reset doesn't).</param>
-        public record DialogButton(string Text, Color4 Colour, Action? Action, bool Closes = true);
+        public record DialogButton(LocalisableString Text, Color4 Colour, Action? Action, bool Closes = true);
 
         private const float button_width = 460 * 1.6f;
         private const float button_height = 40 * 1.6f;
         private const float button_spacing = 50 * 1.6f;
 
-        private readonly string title;
+        private readonly LocalisableString title;
         private readonly IReadOnlyList<DialogButton> buttons;
         private readonly List<Button> buttonDrawables = new List<Button>();
 
@@ -59,7 +61,7 @@ namespace osu.Game.Skinning
         /// </summary>
         public float? ButtonsTop { get; init; }
 
-        public LegacyButtonDialog(string title, IReadOnlyList<DialogButton> buttons)
+        public LegacyButtonDialog(LocalisableString title, IReadOnlyList<DialogButton> buttons)
         {
             this.title = title;
             this.buttons = buttons;
@@ -113,7 +115,7 @@ namespace osu.Game.Skinning
                 var b = buttons[i];
                 int index = i;
 
-                var button = new Button($"{i + 1}. {b.Text}", b.Colour, left, middle, right)
+                var button = new Button(LocalisableString.Format("{0}. {1}", (i + 1).ToString(CultureInfo.InvariantCulture), b.Text), b.Colour, left, middle, right)
                 {
                     Y = button_spacing * i,
                     Action = () => press(index),
@@ -221,7 +223,7 @@ namespace osu.Game.Skinning
             private readonly SkinnableSound hoverSound;
             private readonly SkinnableSound clickSound;
 
-            public Button(string text, Color4 colour, Texture? left, Texture? middle, Texture? right)
+            public Button(LocalisableString text, Color4 colour, Texture? left, Texture? middle, Texture? right)
             {
                 // Stable's: the colour a little darker, lighter under the mouse.
                 this.colour = colour.Darken(0.1f);

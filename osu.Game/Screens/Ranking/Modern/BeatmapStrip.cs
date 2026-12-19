@@ -17,6 +17,7 @@ using osu.Game.Beatmaps.Drawables;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Scoring;
 using osuTK;
@@ -159,14 +160,14 @@ namespace osu.Game.Screens.Ranking.Modern
             {
                 // (Counts not known for a beatmap that isn't stored: -1.)
                 bool known = beatmap.TotalObjectCount >= 0 && beatmap.EndTimeObjectCount >= 0;
-                yield return ("Circles", known ? (beatmap.TotalObjectCount - beatmap.EndTimeObjectCount).ToString("N0", CultureInfo.CurrentCulture) : "-");
-                yield return ("Sliders & Spinners", known ? beatmap.EndTimeObjectCount.ToString("N0", CultureInfo.CurrentCulture) : "-");
+                yield return (StableStrings.Circles, known ? (beatmap.TotalObjectCount - beatmap.EndTimeObjectCount).ToString("N0", CultureInfo.CurrentCulture) : "-");
+                yield return (StableStrings.SlidersAndSpinners, known ? beatmap.EndTimeObjectCount.ToString("N0", CultureInfo.CurrentCulture) : "-");
             }
 
-            yield return ("Circle Size", difficulty.CircleSize.ToString("0.#", CultureInfo.CurrentCulture));
-            yield return ("Approach Rate", difficulty.ApproachRate.ToString("0.#", CultureInfo.CurrentCulture));
-            yield return ("Accuracy", difficulty.OverallDifficulty.ToString("0.#", CultureInfo.CurrentCulture));
-            yield return ("HP Drain", difficulty.DrainRate.ToString("0.#", CultureInfo.CurrentCulture));
+            yield return (StableStrings.CircleSize, difficulty.CircleSize.ToString("0.#", CultureInfo.CurrentCulture));
+            yield return (StableStrings.ApproachRate, difficulty.ApproachRate.ToString("0.#", CultureInfo.CurrentCulture));
+            yield return (StableStrings.OverallDifficulty, difficulty.OverallDifficulty.ToString("0.#", CultureInfo.CurrentCulture));
+            yield return (StableStrings.HPDrain, difficulty.DrainRate.ToString("0.#", CultureInfo.CurrentCulture));
         }
 
         /// <summary>A beatmap number in the difficulty's card: its name, the value, a small bar over them.</summary>

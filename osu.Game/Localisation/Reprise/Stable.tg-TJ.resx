@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Бе гурӯҳбандӣ</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Аз рӯи душворӣ</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Аз рӯи иҷрокунанда</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Ба наздикӣ бозӣшуда</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Маҷмӯаҳо</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Аз рӯи санаи илова</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Аз рӯи BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Аз рӯи созанда</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Аз рӯи давомнокӣ</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Аз рӯи ном</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Аз рӯи рутбаи гирифташуда</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Аз рӯи манбаъ</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Аз рӯи вазъ</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Дӯстдоштаҳо</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Харитаҳои ман</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Аз рӯи бозии охирин</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Аз рӯи санаи рейтинг</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Аз рӯи санаи ирсол</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Гурӯҳ</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Мураттабсозӣ</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Ҷустуҷӯ:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Барои ҷустуҷӯ нависед!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>Муаллиф: {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Давомнокӣ: {0} BPM: {1} Объектҳо: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 харита)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} харита)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Рейтинги маҳаллӣ</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Рейтинги кишвар</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Рейтинги ҷаҳонӣ</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Рейтинги ҷаҳонӣ (модҳои интихобшуда)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Рейтинги дӯстон</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Беҳтарини шахсӣ</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Рекорди шахсӣ нест</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Рекордҳо нестанд!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Барои дидани рейтингҳои онлайн ворид шавед!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Барои истифодаи ин рейтинг шумо бояд supporter бошед.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Барои истифодаи ин рейтинг шумо бояд дар даста бошед.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Рейтингҳоро гирифтан нашуд.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Барои ин харита рейтинги онлайн нест.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} аз {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Хол: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>{0} гирифта шуд</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Дақиқӣ:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Модҳо:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Ҳеҷ</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Камкунии душворӣ</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Афзоиши душворӣ</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Махсус</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Зарбкунандаи хол: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Иҷро:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Шумораи бозӣ: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Бекор</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Дур аст</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Бозӣ мекунад</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Таҳрир мекунад</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Модинг мекунад</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Бисёрбозингар</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Тамошо мекунад</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Номаълум</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Санҷиш мекунад</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Ирсол мекунад</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>таваққуф</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Лобби</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>Дар бисёрбозингар</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Филтр:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Қулф кардани панелҳо</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Ҳама</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>Дӯстон</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Кишвар</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Ном</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Ҷой</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Ҷойгиршавӣ</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Минтақаи вақт</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Харитаи ҷаҳон</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Пинҳон кардани чат (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Корбарони онлайн (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Ҳангоми бозӣ чатро пинҳон кун ва баъд баргардон</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Ҳангоми пинҳон будани чат паёмҳои навро дар поён нишон деҳ</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Пайвастшавӣ...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Пайваст шудан ба канал...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Хуш омадед ба osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Барои кӯмак бо фармонҳо, !help-ро барои фармонҳои сервер ва /help-ро барои фармонҳои муштарӣ нависед.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Агар рафтори бад (спам/таҳқир/озор) бинед, барои тамос бо админ !report &lt;username&gt; &lt;reason&gt;-ро истифода баред.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Ба {0} пайвастед!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Канали дилхоҳро барои пайвастан интихоб кунед!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Пӯшидан</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Пайвастан ба канал</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Тавсиф нест.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} корбар)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} корбар пайваст аст</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Пайваст нест</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Намоиш ҳисоб</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Оғози чат</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Тамошо кардан</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Бекор кардан</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> аз {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} бозӣ</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> аз {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% гузариш</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Харита аз {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>{0} бозӣ кард, {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Шумо дар рейтинги маҳаллӣ холи #{0}-ро гирифтед!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Номи бозингари маҳаллӣ:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Содир кардани такрор ҳамчун .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Дӯстдоштаи онлайн</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Умумӣ</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Дақиқӣ</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Комбои максималӣ</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Холи рейтингӣ</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Холи умумӣ</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Иҷро</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Боркунии натиҷаҳо...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Рейтинги умумӣ</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Рейтинги харита</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>нав!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>беҳтарини шумо: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Баҳодиҳӣ барои ин харита дастрас нест.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Лутфан бо пахш кардани ситора дар поён ин харитаро баҳо диҳед!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Фиристодани баҳои шумо...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Баҳои шуморо фиристодан нашуд.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Ташаккур барои баҳо! (шумо {0} додед) Баҳои ин харита акнун {1} аст.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Рейтинги онлайн ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Доираҳо</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Слайдерҳо ва спиннерҳо</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Андозаи доира</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Суръати наздикшавӣ</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Дақиқӣ</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Камшавии HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>маппер</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>бозингар</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Ба харита тег илова кардан</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Нигоҳ доштани такрор</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Ҷои ҷаҳонӣ</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Ҷаҳонӣ</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Кишвар</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Даста</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>Дӯстон</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Маҳаллӣ</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Боркунӣ...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Барои дидани ҷадвали пешсафон ворид шавед.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Ин ҷадвали пешсафон барои шумо дастрас нест.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Шумо дар даста нестед.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Ин харита ҷадвали пешсафон надорад.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Ҷадвали пешсафонро бор кардан нашуд.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Ҳоло хол нест.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Хол</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Бозингар</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Вақт</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Ҷой дар харита</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Ҷой дар кишвар дар харита</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Навсозии профил</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>интизорӣ...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>нав шуд</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>сохтааст</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Пешниҳодкунандагон</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Ирсол шуд</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Навшуда</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Манбаъ</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Забон</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Тег</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>боз {0}</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>камтар нишон додан</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Шумораи доираҳо</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Шумораи слайдерҳо</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Шумораи спиннерҳо</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} гузариш аз {1} бозӣ</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Маълумот ҳоло ҳисоб мешавад...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Ҳамагӣ бозӣ</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Бозиҳои душворӣ</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Ҳоло дӯстдошта нест</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Ба харита гузаштан</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>шарҳҳо</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>муҳокима</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Давомнокӣ</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Давомнокӣ (drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Модҳо роҳҳои гуногуни лаззат бурдан аз бозиро пешниҳод мекунанд. Баъзеашон ба холе, ки дар бозии рейтингӣ гирифта метавонед, таъсир мерасонанд. Дигарон танҳо барои хурсандӣ ҳастанд.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Барқарор кардани ҳамаи модҳо</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Танзимоти модҳо</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Идоракунии маҷмӯаҳо</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Нест кардан...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Ҳамчун бозӣшуда қайд кардан</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Хориҷ кардан аз бозӣшудаҳо</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Тоза кардани холҳои маҳаллӣ</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>таҳрир</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Намоиш битмап</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Нусхабардории пайванд</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Ин харита: {0}</value>
+  </data>
+</root>

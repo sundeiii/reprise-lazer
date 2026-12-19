@@ -1,6 +1,8 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using osu.Framework.Localisation;
+using osu.Game.Localisation;
 using osu.Game.Users;
 using osuTK.Graphics;
 
@@ -35,6 +37,17 @@ namespace osu.Game.Skinning.Select
 
         /// <summary>Stable's word for it (the status's name, as its list writes it).</summary>
         public string Word => Action >= 0 && Action < words.Length ? words[Action] : "Idle";
+
+        private static readonly LocalisableString[] shown_words =
+        {
+            StableStrings.StatusIdle, StableStrings.StatusAfk, StableStrings.StatusPlaying, StableStrings.StatusEditing, StableStrings.StatusModding,
+            StableStrings.StatusMultiplayer, StableStrings.StatusWatching, StableStrings.StatusUnknown, StableStrings.StatusTesting,
+            StableStrings.StatusSubmitting, StableStrings.StatusPaused, StableStrings.StatusLobby, StableStrings.StatusMultiplaying,
+            StableStrings.StatusOsuDirect,
+        };
+
+        /// <summary><see cref="Word"/> as shown, in the game's language.</summary>
+        public LocalisableString ShownWord => Action >= 0 && Action < shown_words.Length ? shown_words[Action] : StableStrings.StatusIdle;
 
         /// <summary>Stable's panel colour for it (User.UpdateStatus).</summary>
         public Color4 Colour => Action switch

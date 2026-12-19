@@ -199,7 +199,7 @@ namespace osu.Game.Tests.Visual.Ranking
             // Stable centres the page on wide screens: the 1024px layout starts (1366 - 1024) / 2 = 171 in, so "Overall" (165 + 110 / 2) is at 391 of 1366.
             AddAssert("content centred", () =>
             {
-                var header = this.ChildrenOfType<LegacyRankingOnlineSection>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().First(t => t.Text == "Overall");
+                var header = this.ChildrenOfType<LegacyRankingOnlineSection>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().First(t => t.Shown() == "Overall");
                 var quad = screen.ScreenSpaceDrawQuad;
                 return Math.Abs((header.ScreenSpaceDrawQuad.Centre.X - quad.TopLeft.X) / quad.Width - 391 / 1366f) < 0.005f;
             });
@@ -207,16 +207,16 @@ namespace osu.Game.Tests.Visual.Ranking
             // The local band stays with the right side (measured in stable at 1920x1080): "Local player name:" at 195 + 342 of 1366.
             AddAssert("local band with the right side", () =>
             {
-                var label = this.ChildrenOfType<LegacyRankingLocalSection>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().First(t => t.Text == "Local player name:");
+                var label = this.ChildrenOfType<LegacyRankingLocalSection>().Single().ChildrenOfType<Graphics.Sprites.OsuSpriteText>().First(t => t.Shown() == "Local player name:");
                 var quad = screen.ScreenSpaceDrawQuad;
                 return Math.Abs((label.ScreenSpaceDrawQuad.TopLeft.X - quad.TopLeft.X) / quad.Width - 537 / 1366f) < 0.005f;
             });
 
             // Scores don't carry their player's statistics: the current ones are shown.
             AddUntilStep("card shows current statistics", () => this.ChildrenOfType<LegacyRankingLocalSection>().Single()
-                                                                  .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text == "Performance:1,292pp"));
+                                                                  .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown() == "Performance:1,292pp"));
             AddAssert("overall rank shown", () => this.ChildrenOfType<LegacyRankingOnlineSection>().Single()
-                                                     .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text == "#1"));
+                                                     .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown() == "#1"));
         }
 
         // A play just submitted: the table waits for the server's before-and-after rather than showing the numbers from before the play
@@ -261,7 +261,7 @@ namespace osu.Game.Tests.Visual.Ranking
 
             // Stable shows the rankings page (and its button) only after playing.
             AddUntilStep("screen loaded", () => this.ChildrenOfType<LegacyRankingPanel>().Any(p => p.IsLoaded));
-            AddAssert("no online ranking button", () => !screen.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Text.ToString().Contains("Online Ranking")));
+            AddAssert("no online ranking button", () => !screen.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Any(t => t.Shown().Contains("Online Ranking")));
             AddStep("try the second page", () => screen.ShowSecondPage());
             AddAssert("still the first page", () => !screen.ShowingSecondPage);
         }
@@ -332,7 +332,7 @@ namespace osu.Game.Tests.Visual.Ranking
             // Stable's player panel: the changes off it once the new numbers come (the rank's, the ranked score's, the accuracy's).
             AddUntilStep("rank, score and accuracy changes off the panel", () =>
             {
-                var texts = this.ChildrenOfType<LegacyFooterUser>().SelectMany(p => p.ChildrenOfType<Graphics.Sprites.OsuSpriteText>()).Select(t => t.Text.ToString()).ToArray();
+                var texts = this.ChildrenOfType<LegacyFooterUser>().SelectMany(p => p.ChildrenOfType<Graphics.Sprites.OsuSpriteText>()).Select(t => t.Shown()).ToArray();
                 return texts.Contains("+82") && texts.Contains("+95,232") && texts.Contains("-0.02%");
             });
         }
@@ -358,7 +358,7 @@ namespace osu.Game.Tests.Visual.Ranking
         }
 
         private string[] onlineTexts() =>this.ChildrenOfType<LegacyRankingOnlineSection>().Single()
-                                              .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray();
+                                              .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Shown()).ToArray();
 
         [Test]
         public void TestRating()
@@ -403,7 +403,7 @@ namespace osu.Game.Tests.Visual.Ranking
         }
 
         private string[] ratingTexts() => this.ChildrenOfType<LegacyRankingRating>().SingleOrDefault()?
-                                              .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Text.ToString()).ToArray() ?? Array.Empty<string>();
+                                              .ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Select(t => t.Shown()).ToArray() ?? Array.Empty<string>();
 
         [Test]
         public void TestOldSkinLayout()
@@ -480,7 +480,7 @@ namespace osu.Game.Tests.Visual.Ranking
         }
 
         private Drawable onlineRankingButton => screen.ChildrenOfType<ClickableContainer>().Single(c => c.ChildrenOfType<Graphics.Sprites.OsuSpriteText>()
-                                                                                                         .Any(t => t.Text.ToString().Contains("Online Ranking")));
+                                                                                                         .Any(t => t.Shown().Contains("Online Ranking")));
 
         [Test]
         public void TestOptions()
@@ -493,7 +493,7 @@ namespace osu.Game.Tests.Visual.Ranking
         }
 
         private void clickOption(string text) =>
-            this.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Single(t => t.Text == text).Parent!.TriggerClick();
+            this.ChildrenOfType<Graphics.Sprites.OsuSpriteText>().Single(t => t.Shown() == text).Parent!.TriggerClick();
     
         protected override void Dispose(bool isDisposing)
         {

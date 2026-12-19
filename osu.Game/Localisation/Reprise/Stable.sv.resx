@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Ingen gruppering</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Efter svårighetsgrad</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Efter artist</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Nyligen spelade</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Samlingar</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Efter datum tillagd</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Efter BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Efter skapare</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Efter längd</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Efter titel</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Efter uppnådd rang</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Efter källa</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Efter status</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Favoriter</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Mina maps</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Efter senast spelad</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Efter datum rankad</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Efter inskickningsdatum</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Gruppera</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Sortera</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Sök:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Skriv för att söka!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>skapad av {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Längd: {0} BPM: {1} Objekt: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 map)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} maps)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Lokal topplista</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Nationell rankning</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Global rankning</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Global topplista (valda mods)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Rankning bland vänner</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Personbästa</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Inget personligt rekord</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Inga rekord!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Logga in för att se onlinetopplistor!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Du måste vara supporter för att använda den här topplistan.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Du måste vara med i ett lag för att använda den här topplistan.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Kunde inte hämta topplistorna.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Inga onlinetopplistor för den här beatmapen.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} av {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Poäng: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Uppnått {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Precision:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mods:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Inga</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Svårighetssänkning</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Svårighetsökning</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Speciella</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Poängmultiplikator: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Prestation:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Antal spel: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Inaktiv</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Borta</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Spelar</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Redigerar</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Moddar</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Flerspelare</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Tittar</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Okänd</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Testar</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Skickar in</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>pausad</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Lobby</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>I flerspelare</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Lås paneler</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Alla</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>vänner</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Tidszon</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Världskarta</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Dölj chatten (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Användare online (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Dölj chatten när du spelar och visa den igen efteråt</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Visa nya meddelanden längst ner när chatten är dold</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Ansluter...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Försöker gå med i kanal...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Välkommen till osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>För hjälp med kommandon, skriv !help för serverkommandon och /help för klientkommandon.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Om du ser dåligt beteende (spam/förolämpningar/trakasserier), använd !report &lt;username&gt; &lt;reason&gt; för att kontakta en admin.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Gick med i {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Välj kanalen du vill gå med i!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Stäng</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Gå med i en kanal</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Ingen beskrivning.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} användare)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} användare anslutna</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Inte ansluten</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Visa profil</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Starta chatt</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Åskåda</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> av {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} spelningar</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> sedan {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% klarade</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap av {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Spelad av {0} den {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Du fick #{0}-poängen på den lokala topplistan!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Lokalt spelarnamn:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Exportera replay som .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Onlinefavorit</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Totalt</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Precision</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Max combo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Rankad poäng</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Total poäng</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Prestation</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Laddar resultat...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Total topplista</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Beatmap-topplista</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>ny!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>ditt bästa: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Betyg är inte tillgängligt för den här beatmapen.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Ta en sekund och betygsätt den här beatmapen genom att klicka på en stjärna nedan!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Skickar ditt betyg...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Ditt betyg kunde inte skickas.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Tack för ditt betyg! (du gav {0}) Den här beatmapens betyg är nu {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Onlinetopplista ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Cirklar</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliders och spinners</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Cirkelstorlek</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Närmandehastighet</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Precision</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>HP-dränering</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>mappad av</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>spelad av</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Tagga beatmapen</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Spara repris</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Global rankning</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Global</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Lag</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>vänner</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Lokal</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Laddar...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Logga in för att se topplistan.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Den här topplistan är inte öppen för dig.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Du är inte med i ett lag.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Den här beatmapen har ingen topplista.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Topplistan kunde inte laddas.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Inga poäng ännu.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Poäng</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Spelare</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Tid</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Missar</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Placering på mappen</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Nationell placering på mappen</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Profiluppdatering</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>väntar...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>uppdaterad</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>skapad av</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Nominerad av</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Uppladdat den</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} den</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Uppdaterad den</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Källa</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tagg</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} till</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>visa mindre</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Cirkelantal</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Sliderantal</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Antal spinners</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} klarade av {1} spelningar</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Data beräknas...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Totalt antal spelningar</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Spelningar på svårighetsgraden</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Inga favoriter än</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Gå till beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Kommentarer</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Diskussion</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Längd</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Längd (drain-längd: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mods erbjuder dig olika sätt att spela på. Vissa har en effekt på poängen du kan uppnå, medan andra bara är till för skojs skull.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Återställ alla mods</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Mod-inställningar</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Hantera samlingar</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Radera...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Markera som spelad</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Ta bort från spelade</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Rensa lokala poäng</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>redigera</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Visa beatmap</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Kopiera länk</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Den här beatmapen: {0}</value>
+  </data>
+</root>

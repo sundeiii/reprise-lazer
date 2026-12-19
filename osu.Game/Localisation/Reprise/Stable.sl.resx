@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Brez združevanja</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Po težavnosti</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Po izvajalcu</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Nedavno igrano</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Zbirke</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Po datumu dodajanja</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Po BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Po ustvarjalcu</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Po dolžini</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Po naslovu</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Po doseženi oceni</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Po viru</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Po stanju</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Priljubljene</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Moje mape</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Po zadnjem igranju</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Po datumu uvrstitve</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Po datumu oddaje</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Združi</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Razvrsti</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Iskanje:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Vpiši za iskanje!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>mappal {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Dolžina: {0} BPM: {1} Objekti: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 mapa)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} (map: {1})</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Lokalna lestvica</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Državna lestvica</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Svetovna lestvica</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Globalna lestvica (izbrani modi)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Lestvica prijateljev</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Osebni rekord</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Ni osebnega rekorda</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Ni rekordov!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Prijavi se za ogled spletnih lestvic!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Za to lestvico moraš biti supporter.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Za to lestvico moraš biti v ekipi.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Lestvic ni bilo mogoče pridobiti.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Za to beatmapo ni spletnih lestvic.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} od {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Rezultat: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Doseženo dne {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Natančnost:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Modi:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Brez</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Znižanje težavnosti</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Zvišanje težavnosti</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Posebni</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Množitelj rezultata: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Zmogljivost:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Število iger: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Nedejaven</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Odsoten</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Igra</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Ureja</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Modira</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Večigralski način</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Gleda</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Neznano</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Testira</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Oddaja</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>zaustavljeno</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Preddverje</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>V večigralskem načinu</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Zakleni plošče</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Vsi</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>prijatelji</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Država</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Ime</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Lokacija</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Časovni pas</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Zemljevid sveta</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Skrij klepet (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Prijavljeni uporabniki (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Skrij klepet med igranjem in ga nato vrni</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Prikaži nova sporočila spodaj, ko je klepet skrit</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Povezovanje...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Pridruževanje kanalu...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Dobrodošel na osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Za pomoč pri ukazih vpiši !help za strežniške ukaze in /help za ukaze odjemalca.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Če opaziš slabo vedenje (spam/žalitve/nadlegovanje), uporabi !report &lt;username&gt; &lt;reason&gt; in obvesti admina.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Pridružil si se {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Izberi kanal, ki se mu želiš pridružiti!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Zapri</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Pridruži se kanalu</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Ni opisa.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} (uporabnikov: {1})</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>Povezanih uporabnikov: {0}</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Ni povezave</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Ogled profila</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Začni klepet</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Glej</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Prekliči</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> od {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>Iger: {0}</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> od {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% uspešnost</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmapa od {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Igral(a) {0} dne {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Dosegel(a) si rezultat #{0} na lokalni lestvici!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Ime lokalnega igralca:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Izvozi posnetek kot .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Spletni priljubljeni</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Skupno</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Natančnost</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Največji combo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Število rangiranih točk</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Skupaj točk</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Uspešnost</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Nalaganje rezultatov...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Skupna lestvica</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Lestvica beatmape</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>novo!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>tvoj najboljši: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Ocenjevanje za to beatmapo ni na voljo.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Vzemi si trenutek in oceni to beatmapo s klikom na zvezdico spodaj!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Pošiljanje ocene...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Ocene ni bilo mogoče poslati.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Hvala za oceno! (dal(a) si {0}) Ocena te beatmape je zdaj {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Spletna lestvica ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Krogi</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliderji in spinnerji</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Velikost krogov</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Hitrost približevanja</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Natančnost</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Izguba HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>mapiral(a)</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>igral(a)</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Označi beatmapo z oznakami</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Shrani posnetek</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Svetovna uvrstitev</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Globalno</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Država</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Ekipa</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>prijatelji</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Lokalno</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Nalaganje...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Prijavi se za ogled lestvice.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Ta lestvica ti ni na voljo.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Nisi v ekipi.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Ta beatmapa nima lestvice.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Lestvice ni bilo mogoče naložiti.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Še ni rezultatov.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Rezultat</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Igralec</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Čas</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Uvrstitev na mapi</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Državna uvrstitev na mapi</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Posodobitev profila</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>čakanje...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>posodobljeno</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>ustvaril(a)</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Nominirali</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Objavljeno</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} dne</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Posodobljeno dne</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Vir</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Žanr</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Jezik</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Oznaka</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} več</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>prikaži manj</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Število Krogov</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Število Sliderjev</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Število spinnerjev</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} uspešnih od {1} iger</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Podatki v preračunavanju...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Skupno število iger</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Igre na težavnosti</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Še ni priljubljenih</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Pojdi na beatmapo</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Komentarji</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Razprava</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Dolžina</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Dolžina (dolžina draina: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Modifikatorji omogočajo različne načine uživanja v igranju. Nekateri vplivajo na rezultat, ki ga lahko dosežete med rangiranim igranjem. Drugi so samo za zabavo.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Ponastavi vse mode</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Nastavitve modov</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Upravljaj zbirke</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Izbriši...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Označi kot igrano</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Odstrani iz igranih</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Počisti lokalne rezultate</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>uredi</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Ogled beatmape</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Kopiraj povezavo</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Ta beatmapa: {0}</value>
+  </data>
+</root>

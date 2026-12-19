@@ -17,12 +17,14 @@ using osu.Framework.Graphics.Primitives;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
+using osu.Framework.Localisation;
 using osu.Framework.Platform;
 using osu.Framework.Input.Events;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Utils;
@@ -123,46 +125,46 @@ namespace osu.Game.Skinning.Select
         private CancellationTokenSource? statisticsCancellation;
 
         // Stable's grouping tabs, and its group and sort choices (in its order), as song select's modes.
-        private static readonly (string Text, GroupMode Mode)[] tabs =
+        private static readonly (LocalisableString Text, GroupMode Mode)[] tabs =
         {
-            ("Recently Played", GroupMode.LastPlayed),
-            ("By Artist", GroupMode.Artist),
-            ("By Difficulty", GroupMode.Difficulty),
-            ("No Grouping", GroupMode.None),
+            (StableStrings.RecentlyPlayed, GroupMode.LastPlayed),
+            (StableStrings.ByArtist, GroupMode.Artist),
+            (StableStrings.ByDifficulty, GroupMode.Difficulty),
+            (StableStrings.NoGrouping, GroupMode.None),
         };
 
-        private static readonly (string Text, GroupMode Mode)[] group_choices =
+        private static readonly (LocalisableString Text, GroupMode Mode)[] group_choices =
         {
-            ("No Grouping", GroupMode.None),
-            ("By Difficulty", GroupMode.Difficulty),
-            ("By Artist", GroupMode.Artist),
-            ("Recently Played", GroupMode.LastPlayed),
-            ("Collections", GroupMode.Collections),
-            ("By Date Added", GroupMode.DateAdded),
-            ("By BPM", GroupMode.BPM),
-            ("By Creator", GroupMode.Author),
-            ("By Length", GroupMode.Length),
-            ("By Title", GroupMode.Title),
-            ("By Rank Achieved", GroupMode.RankAchieved),
-            ("By Source", GroupMode.Source),
-            ("By Ranked Status", GroupMode.RankedStatus),
-            ("Favourites", GroupMode.Favourites),
-            ("My Maps", GroupMode.MyMaps),
+            (StableStrings.NoGrouping, GroupMode.None),
+            (StableStrings.ByDifficulty, GroupMode.Difficulty),
+            (StableStrings.ByArtist, GroupMode.Artist),
+            (StableStrings.RecentlyPlayed, GroupMode.LastPlayed),
+            (StableStrings.Collections, GroupMode.Collections),
+            (StableStrings.ByDateAdded, GroupMode.DateAdded),
+            (StableStrings.ByBPM, GroupMode.BPM),
+            (StableStrings.ByCreator, GroupMode.Author),
+            (StableStrings.ByLength, GroupMode.Length),
+            (StableStrings.ByTitle, GroupMode.Title),
+            (StableStrings.ByRankAchieved, GroupMode.RankAchieved),
+            (StableStrings.BySource, GroupMode.Source),
+            (StableStrings.ByRankedStatus, GroupMode.RankedStatus),
+            (StableStrings.Favourites, GroupMode.Favourites),
+            (StableStrings.MyMaps, GroupMode.MyMaps),
         };
 
-        private static readonly (string Text, SortMode Mode)[] sort_choices =
+        private static readonly (LocalisableString Text, SortMode Mode)[] sort_choices =
         {
-            ("By Artist", SortMode.Artist),
-            ("By BPM", SortMode.BPM),
-            ("By Creator", SortMode.Author),
-            ("By Date Added", SortMode.DateAdded),
-            ("By Difficulty", SortMode.Difficulty),
-            ("By Length", SortMode.Length),
-            ("By Title", SortMode.Title),
-            ("By Source", SortMode.Source),
-            ("By Last Played", SortMode.LastPlayed),
-            ("By Date Ranked", SortMode.DateRanked),
-            ("By Date Submitted", SortMode.DateSubmitted),
+            (StableStrings.ByArtist, SortMode.Artist),
+            (StableStrings.ByBPM, SortMode.BPM),
+            (StableStrings.ByCreator, SortMode.Author),
+            (StableStrings.ByDateAdded, SortMode.DateAdded),
+            (StableStrings.ByDifficulty, SortMode.Difficulty),
+            (StableStrings.ByLength, SortMode.Length),
+            (StableStrings.ByTitle, SortMode.Title),
+            (StableStrings.BySource, SortMode.Source),
+            (StableStrings.ByLastPlayed, SortMode.LastPlayed),
+            (StableStrings.ByDateRanked, SortMode.DateRanked),
+            (StableStrings.ByDateSubmitted, SortMode.DateSubmitted),
         };
 
         /// <summary>
@@ -271,8 +273,8 @@ namespace osu.Game.Skinning.Select
                     }
                 },
                 // Grouping, sorting and searching.
-                label("Group", 458),
-                label("Sort", 757),
+                groupLabel = label(StableStrings.Group, 458),
+                sortLabel = label(StableStrings.Sort, 757),
                 tabFlow,
                 createSearchLine(label: true),
             };
@@ -297,8 +299,7 @@ namespace osu.Game.Skinning.Select
             difficultyLine.Parent!.Position = new Vector2(1, 48) * 1.6f;
 
             // "Group" and "Sort" at 22.
-            foreach (var t in InternalChildren.OfType<OsuSpriteText>().Where(t => t.Text == "Group" || t.Text == "Sort"))
-                t.Font = StableFont.Get(22, screenHeight: screenHeight);
+            groupLabel.Font = sortLabel.Font = StableFont.Get(22, screenHeight: screenHeight);
         }
 
         /// <summary>
@@ -330,7 +331,7 @@ namespace osu.Game.Skinning.Select
                 {
                     new OsuSpriteText
                     {
-                        Text = "Search:",
+                        Text = StableStrings.Search,
                         Font = StableFont.Like(OsuFont.GetFont(size: 19, weight: FontWeight.Bold)),
                         Colour = search_colour,
                         Alpha = label ? 1 : 0,
@@ -371,7 +372,7 @@ namespace osu.Game.Skinning.Select
                 updateBeatmap();
             }, true);
             ruleset.BindValueChanged(_ => updateBeatmap(), true);
-            searchText.BindValueChanged(s => search.Text = string.IsNullOrEmpty(s.NewValue) ? "Type to search!" : s.NewValue, true);
+            searchText.BindValueChanged(s => search.Text = string.IsNullOrEmpty(s.NewValue) ? StableStrings.TypeToSearch : s.NewValue, true);
         }
 
         protected override void Dispose(bool isDisposing)
@@ -381,7 +382,10 @@ namespace osu.Game.Skinning.Select
             starCancellation?.Cancel();
         }
 
-        private static Drawable label(string text, float x) => new OsuSpriteText
+        private OsuSpriteText groupLabel = null!;
+        private OsuSpriteText sortLabel = null!;
+
+        private static OsuSpriteText label(LocalisableString text, float x) => new OsuSpriteText
         {
             Anchor = Anchor.TopRight,
             X = x - layout_width,
@@ -413,7 +417,7 @@ namespace osu.Game.Skinning.Select
 
             showStatus(info.Status);
             title.Text = StableMetadata.ArtistTitle(info.Metadata, after: $" [{info.DifficultyName}]");
-            mapper.Text = $"Mapped by {info.Metadata.Author.Username}";
+            mapper.Text = StableStrings.MappedBy(info.Metadata.Author.Username);
 
             // CS/HP/AR/OD with the mods (HR, EZ, and the speed mods' effect on AR and OD), and the stars with them.
             try
@@ -475,7 +479,7 @@ namespace osu.Game.Skinning.Select
                     var points = playable.ControlPointInfo;
 
                     var statistics = new PlayableStatistics(info, currentRuleset, points.BPMMinimum, points.BPMMaximum, 60000 / playable.GetMostCommonBeatLength(),
-                        playable.HitObjects.Count, string.Join(" ", playable.GetStatistics().Select(s => $"{s.Name}: {s.Content}")));
+                        playable.HitObjects.Count, playable.GetStatistics().Select(s => (s.Name, s.Content)).ToArray());
 
                     Schedule(() =>
                     {
@@ -493,7 +497,7 @@ namespace osu.Game.Skinning.Select
             }, cancellation.Token);
         }
 
-        private record PlayableStatistics(BeatmapInfo Beatmap, RulesetInfo Ruleset, double BPMMinimum, double BPMMaximum, double BPMCommon, int Objects, string Counts);
+        private record PlayableStatistics(BeatmapInfo Beatmap, RulesetInfo Ruleset, double BPMMinimum, double BPMMaximum, double BPMCommon, int Objects, (LocalisableString Name, string Content)[] Counts);
 
         private PlayableStatistics? playableStatistics;
 
@@ -507,8 +511,10 @@ namespace osu.Game.Skinning.Select
                 : $"{bpmMinimum:0}-{bpmMaximum:0} ({common:0})";
             string length = TimeSpan.FromMilliseconds(statistics.Beatmap.Length / rate).ToString(@"mm\:ss", CultureInfo.InvariantCulture);
 
-            lengthLine.Text = string.Create(CultureInfo.InvariantCulture, $"Length: {length} BPM: {bpm} Objects: {statistics.Objects}");
-            countsLine.Text = statistics.Counts;
+            lengthLine.Text = StableStrings.LengthLine(length, bpm, statistics.Objects.ToString(CultureInfo.InvariantCulture));
+            // "Circles: 835 Sliders: 72 Spinners: 0", each name as osu! translates it.
+            countsLine.Text = LocalisableString.Format(string.Join(" ", statistics.Counts.Select((_, i) => $"{{{i * 2}}}: {{{i * 2 + 1}}}")),
+                statistics.Counts.SelectMany(c => new object[] { c.Name, c.Content }).ToArray());
         }
 
         // Stable's status icon before the title (SongSelection.ShowStatusIcon): ranked (and qualified) popping in, approved and loved
@@ -697,7 +703,7 @@ namespace osu.Game.Skinning.Select
             private readonly Drawable background;
             private readonly OsuSpriteText text;
 
-            public LegacyTab(string label, Bindable<GroupMode> group, GroupMode mode, Texture? texture)
+            public LegacyTab(LocalisableString label, Bindable<GroupMode> group, GroupMode mode, Texture? texture)
             {
                 this.group = group;
                 this.mode = mode;

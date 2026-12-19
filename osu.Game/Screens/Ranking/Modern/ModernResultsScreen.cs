@@ -591,7 +591,7 @@ namespace osu.Game.Screens.Ranking.Modern
                             Padding = new MarginPadding(20),
                             Children = new Drawable[]
                             {
-                                new OsuSpriteText { Text = "Tag the beatmap", Font = OsuFont.Style.Heading2 },
+                                new OsuSpriteText { Text = StableStrings.TagTheBeatmap, Font = OsuFont.Style.Heading2 },
                                 new UserTagControl(beatmap) { RelativeSizeAxes = Axes.X },
                             }
                         },
@@ -644,7 +644,7 @@ namespace osu.Game.Screens.Ranking.Modern
                 new ScreenFooterButton
                 {
                     Icon = FontAwesome.Solid.Download,
-                    Text = "Save Replay",
+                    Text = StableStrings.SaveReplay,
                     AccentColour = footerColours.Blue1,
                     Action = details.ExportReplay,
                     Enabled = { Value = details.ExportReplay != null },

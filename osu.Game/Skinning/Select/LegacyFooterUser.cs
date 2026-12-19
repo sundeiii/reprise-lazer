@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using osu.Framework.Extensions.IEnumerableExtensions;
+using osu.Framework.Localisation;
+using osu.Game.Localisation;
 using osu.Game.Users;
 using osu.Framework.Extensions;
 using System.Linq;
@@ -219,10 +221,12 @@ namespace osu.Game.Skinning.Select
                 ? DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(offset))
                 : user != null && location.Length > 0 ? CountryTimeZones.Now(user.CountryCode) : null;
             string doing = $"{status}{(string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}")}";
+            var shownDoing = LocalisableString.Format("{0}{1}", current.ShownWord, string.IsNullOrEmpty(beatmap) ? string.Empty : $" {beatmap}");
             // (Only what they're doing changing counts, not the clock.)
             bool changed = shownStatus != doing;
             shownStatus = doing;
-            statusText.Text = $"{(location.Length > 0 ? $"{(time != null ? time.Value.ToString(@"HH:mm ", CultureInfo.InvariantCulture) : string.Empty)}@ {location}" : string.Empty)}\n{doing}";
+            statusText.Text = LocalisableString.Format("{0}\n{1}",
+                location.Length > 0 ? $"{(time != null ? time.Value.ToString(@"HH:mm ", CultureInfo.InvariantCulture) : string.Empty)}@ {location}" : string.Empty, shownDoing);
 
             background.FadeColour((IsHovered ? lighten(statusColour) : statusColour).Opacity(200 / 255f), 300);
             border?.FadeColour(IsHovered ? Color4.White : darken(statusColour), 300);
@@ -356,13 +360,13 @@ namespace osu.Game.Skinning.Select
                 usernameText.Text = userOf(statistics).Username;
                 infoText.Clear();
                 // As stable writes them (whatever the system's number format): "1,292pp", "94.24%".
-                infoText.AddText(string.Create(CultureInfo.InvariantCulture, $"Performance:{statistics.PP ?? 0:N0}pp"));
+                infoText.AddText(StableStrings.PerformanceLine((statistics.PP ?? 0).ToString(@"N0", CultureInfo.InvariantCulture)));
                 infoText.NewLine();
-                infoText.AddText(string.Create(CultureInfo.InvariantCulture, $"Accuracy:{statistics.Accuracy:0.00}%"));
+                infoText.AddText(StableStrings.AccuracyLine(statistics.Accuracy.ToString(@"0.00", CultureInfo.InvariantCulture)));
                 infoText.NewLine();
                 // The user list's: "Play Count: 173752 (Lv104)".
                 infoText.AddText(Extended
-                    ? string.Create(CultureInfo.InvariantCulture, $"Play Count: {statistics.PlayCount} (Lv{statistics.Level.Current})")
+                    ? StableStrings.PlayCountLine(statistics.PlayCount.ToString(CultureInfo.InvariantCulture), statistics.Level.Current.ToString(CultureInfo.InvariantCulture))
                     : $"Lv{statistics.Level.Current}");
 
                 if (!statistics.GlobalRank.HasValue)
@@ -422,6 +426,9 @@ namespace osu.Game.Skinning.Select
             return true;
         }
 
+        /// <summary>Reprise: what a click does instead of opening the profile (the chat's player list: stable's menu for the player).</summary>
+        public Action<APIUser>? ClickAction { get; init; }
+
         protected override bool OnClick(ClickEvent e)
         {
             var user = shownUser ?? api.LocalUser.Value;
@@ -429,7 +436,11 @@ namespace osu.Game.Skinning.Select
             if (user.OnlineID <= 1)
                 return false;
 
-            game?.ShowUser(user);
+            if (ClickAction != null)
+                ClickAction(user);
+            else
+                game?.ShowUser(user);
+
             return true;
         }
 

@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>不分組</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>依難度</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>依演出者</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>最近遊玩</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>依加入日期</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>依 BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>依作者</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>依長度</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>依標題</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>依取得評級</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>依來源</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>依上架狀態</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>收藏次數</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>我的圖譜</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>依最後遊玩</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>依上架日期</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>依提交日期</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>群組</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>排序</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>搜尋：</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>請輸入以搜尋！</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>由 {0} 製作</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>長度: {0} BPM: {1} 物件: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 張圖譜)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} 張圖譜)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>本機排名</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>國內排行榜</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>全球排名</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>全球排名 (所選 Mod)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>好友排名</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>個人最佳成績</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>尚無個人最佳</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>尚無紀錄！</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>請登入以查看線上排名！</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>你需要成為 supporter 才能使用此排名。</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>你需要加入隊伍才能使用此排名。</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>無法取得排名。</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>此圖譜沒有線上排名。</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} / {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>分數: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>於 {0}達成</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>準確率:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mod:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>降低難度</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>提高難度</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>特殊</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>分數倍率: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>表現:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>遊玩次數: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>閒置</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>離開</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>正在遊玩</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>編輯中</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Mod 中</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>多人遊戲</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>觀看中</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>測試中</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>提交中</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>已暫停</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>大廳</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>多人遊戲中</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>篩選：</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>鎖定面板</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>好友</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>國家</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>排行榜</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>時區</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>世界地圖</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>隱藏聊天 (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>線上使用者 (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>遊玩時隱藏聊天，結束後再顯示</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>聊天隱藏時在底部顯示新訊息</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>連線中...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>正在加入頻道...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>歡迎來到 osu!Bancho，{0}！</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>指令說明：伺服器指令請輸入 !help，用戶端指令請輸入 /help。</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>如果看到不良行為（洗版/辱罵/騷擾），請使用 !report &lt;username&gt; &lt;reason&gt; 聯絡管理員。</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>已加入 {0}！</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>請選擇你想加入的頻道！</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>關閉</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>加入頻道</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>沒有描述。</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} 位使用者)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} 位使用者已連線</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>未連線</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>檢視個人資料</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>開始聊天</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>旁觀</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> 作者: {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} 次遊玩</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> (自 {0})</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | 通過率 {0}%</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>圖譜作者: {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>由 {0} 於 {1} 遊玩。</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>你在本機排名中取得了第 #{0} 名！</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>本機玩家名稱：</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>將重播匯出為 .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>線上最愛</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>總計</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>準確率</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>最大連擊</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>進榜圖譜總分</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>總分</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>成績</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>正在載入結果...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>總排名</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>圖譜排名</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>新！</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>你的最佳: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>此圖譜無法評分。</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>請花一秒鐘點擊下方的星星為此圖譜評分！</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>正在送出你的評分...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>無法送出你的評分。</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>感謝評分！(你給了 {0}) 此圖譜的評分現在是 {1}。</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ 線上排名 ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>圓圈</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>滑條與轉盤</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>圓圈大小</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>縮圈速度</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>準確率</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>扣血速度</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>玩家</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>為圖譜加上標籤</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>儲存重播</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>世界排名</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>全球</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>國家</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>戰隊</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>好友</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>本機</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>載入中...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>登入以查看排行榜。</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>此排行榜不對你開放。</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>你不在任何隊伍中。</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>此圖譜沒有排行榜。</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>無法載入排行榜。</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>尚無成績。</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>分數</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>玩家</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Miss</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>圖譜排名</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>地區圖譜排名</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>個人資料更新</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>等待中...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>已更新</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>建立者</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>提名者</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>達成時間</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0}於</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>更新於</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>來源</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>曲風</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>標籤</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>還有 {0} 個</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>圓圈總數</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>滑條總數</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>轉盤數</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{1} 次遊玩中通過 {0} 次</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>資料還在計算中...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>總遊玩次數</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>難度遊玩次數</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>無人收藏</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>開啟圖譜</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>評論</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>討論</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>長度</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>長度 (drain 長度: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Mod 提供了多種方式來享受遊戲樂趣。某些 Mod 會影響您遊玩進榜圖譜所能獲得的分數；某些則純屬娛樂。</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>重設所有 Mod</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Mod 設定</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>管理收藏</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>刪除...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>標記為已玩過</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>從已遊玩中移除</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>清除本機成績</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>編輯</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>檢視圖譜</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>複製連結</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>此圖譜：{0}</value>
+  </data>
+</root>

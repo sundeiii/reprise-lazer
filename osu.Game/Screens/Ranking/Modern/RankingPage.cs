@@ -19,6 +19,7 @@ using osu.Game.Beatmaps;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.Leaderboards;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
@@ -104,11 +105,11 @@ namespace osu.Game.Screens.Ranking.Modern
                             Direction = FillDirection.Horizontal,
                             Children = new[]
                             {
-                                new ScopeTab("Global", BeatmapLeaderboardScope.Global, scope),
-                                new ScopeTab("Country", BeatmapLeaderboardScope.Country, scope),
-                                new ScopeTab("Team", BeatmapLeaderboardScope.Team, scope),
-                                new ScopeTab("Friends", BeatmapLeaderboardScope.Friend, scope),
-                                new ScopeTab("Local", BeatmapLeaderboardScope.Local, scope),
+                                new ScopeTab(StableStrings.ScopeGlobal, BeatmapLeaderboardScope.Global, scope),
+                                new ScopeTab(StableStrings.ScopeCountry, BeatmapLeaderboardScope.Country, scope),
+                                new ScopeTab(StableStrings.ScopeTeam, BeatmapLeaderboardScope.Team, scope),
+                                new ScopeTab(StableStrings.ScopeFriends, BeatmapLeaderboardScope.Friend, scope),
+                                new ScopeTab(StableStrings.ScopeLocal, BeatmapLeaderboardScope.Local, scope),
                             }
                         },
                         // The mods to filter by (exactly those, when any are picked).
@@ -210,7 +211,7 @@ namespace osu.Game.Screens.Ranking.Modern
 
             if (scores == null)
             {
-                status.Text = "Loading...";
+                status.Text = StableStrings.Loading;
                 return;
             }
 
@@ -218,17 +219,17 @@ namespace osu.Game.Screens.Ranking.Modern
             {
                 status.Text = scores.FailState switch
                 {
-                    LeaderboardFailState.NotLoggedIn => "Sign in to see the leaderboard.",
-                    LeaderboardFailState.NotSupporter => "This leaderboard isn't open to you.",
-                    LeaderboardFailState.NoTeam => "You aren't in a team.",
-                    LeaderboardFailState.BeatmapUnavailable => "This beatmap has no leaderboard.",
-                    _ => "The leaderboard couldn't be loaded.",
+                    LeaderboardFailState.NotLoggedIn => StableStrings.SignInForLeaderboard,
+                    LeaderboardFailState.NotSupporter => StableStrings.LeaderboardNotOpen,
+                    LeaderboardFailState.NoTeam => StableStrings.NotInTeam,
+                    LeaderboardFailState.BeatmapUnavailable => StableStrings.NoLeaderboard,
+                    _ => StableStrings.LeaderboardFailed,
                 };
                 return;
             }
 
             var top = scores.TopScores.ToList();
-            status.Text = top.Count == 0 ? "No scores yet." : string.Empty;
+            status.Text = top.Count == 0 ? StableStrings.NoScoresYet : default;
 
             for (int i = 0; i < top.Count; i++)
                 rows.Add(new ScoreRow(top[i], top[i].Position ?? i + 1, judgements));
@@ -481,12 +482,12 @@ namespace osu.Game.Screens.Ranking.Modern
                     AddRangeInternal(new[]
                     {
                         label(9, "RANK"),
-                        label(score_x, "SCORE"),
-                        label(accuracy_x, "ACCURACY"),
-                        label(player_x, "PLAYER"),
-                        label(combo_x, "MAX COMBO"),
+                        label(score_x, StableStrings.Score.ToUpper()),
+                        label(accuracy_x, StableStrings.Accuracy.ToUpper()),
+                        label(player_x, StableStrings.Player.ToUpper()),
+                        label(combo_x, StableStrings.MaxCombo.ToUpper()),
                         label(pp_x, "PP"),
-                        label(time_x, "TIME"),
+                        label(time_x, StableStrings.Time.ToUpper()),
                         label(mods_x, "MODS"),
                     });
 
@@ -524,14 +525,14 @@ namespace osu.Game.Screens.Ranking.Modern
                             case HitResult.Great: return "300";
                             case HitResult.Ok: return "100";
                             case HitResult.Meh: return "50";
-                            case HitResult.Miss: return "MISS";
+                            case HitResult.Miss: return StableStrings.Miss.ToUpper();
                         }
                     }
 
-                    return result.GetDescription().ToUpper();
+                    return result.GetLocalisableDescription().ToUpper();
                 }
 
-                private static Drawable label(float x, string text) => new OsuSpriteText
+                private static Drawable label(float x, LocalisableString text) => new OsuSpriteText
                 {
                     Anchor = Anchor.CentreLeft,
                     Origin = Anchor.CentreLeft,

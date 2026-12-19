@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>グループ化なし</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>難易度順</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>アーティスト順</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>最近プレイした順</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>追加日順</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>BPM順</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>作成者順</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>長さ順</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>タイトル順</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>獲得ランク順</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>ソース順</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>ランク状況順</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>自分の譜面</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>最終プレイ順</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>ランク日順</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>投稿日順</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>ソート</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>検索:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>入力して検索！</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>作者 {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>長さ: {0} BPM: {1} オブジェクト: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1譜面)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1}譜面)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>ローカルランキング</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>国別ランキング</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>世界ランキング</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>グローバルランキング (選択中のMod)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>フレンドランキング</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>自己ベスト</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>自己ベストはまだありません</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>記録がありません！</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>オンラインランキングを見るにはサインインしてください！</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>このランキングを使うにはサポーターである必要があります。</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>このランキングを使うにはチームに入っている必要があります。</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>ランキングを取得できませんでした。</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>この譜面のオンラインランキングはありません。</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} / {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>スコア: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>達成日 {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>精度:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mod:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>難易度を下げる</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>難易度を上げる</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>特殊</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>スコア倍率: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>パフォーマンス:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>プレイ回数: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>離席中</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>プレイ中</value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>編集中</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>モッディング中</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>マルチプレイ中</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>観戦中</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>テスト中</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>投稿中</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>一時停止中</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>ロビー</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>マルチプレイ中</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>フィルター:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>パネルを固定</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>フレンド</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>国別</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>順位</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>地域</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>タイムゾーン</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>世界地図</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>チャットを隠す (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>オンラインユーザー (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>プレイ中はチャットを隠し、終わったら戻す</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>チャットを隠している間、新着メッセージを下に表示する</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>接続中…</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>チャンネルに参加しています...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>osu!Banchoへようこそ、{0}さん！</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>コマンドのヘルプは、サーバー側のコマンドは!help、クライアント側のコマンドは/helpと入力してください。</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>迷惑行為（スパム・暴言・嫌がらせ）を見かけたら、!report &lt;username&gt; &lt;reason&gt; で管理者に連絡してください。</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>{0}に参加しました！</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>参加したいチャンネルを選んでください！</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>チャンネルに参加</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>説明はありません。</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1}人)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0}人が接続中</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>接続されていません</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>プロフィールを表示</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>チャットを開始</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>観戦する</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> 作: {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0}回プレイ</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> ({0}から)</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | クリア率 {0}%</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>譜面作成: {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>{0}がプレイ ({1})</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>ローカルランキングで#{0}のスコアを達成しました！</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>ローカルプレイヤー名:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>リプレイを.osrで書き出す</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>オンラインのお気に入り</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>総合</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>精度</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>最大コンボ</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>合計Rankedスコア</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>合計スコア</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>パフォーマンス</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>結果を読み込み中...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>総合ランキング</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>譜面ランキング</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>new!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>自己ベスト: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>この譜面は評価できません。</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>下の星をクリックして、この譜面を評価してください！</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>評価を送信中...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>評価を送信できませんでした。</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>評価ありがとうございます！(あなたの評価: {0}) この譜面の評価は現在{1}です。</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ オンラインランキング ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>サークルの数</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>スライダーとスピナー</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>サークルサイズ</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>アプローチレート</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>精度</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>HPドレイン</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>この譜面にタグを付ける</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>リプレイを保存</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>世界ランキング</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>グローバル</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>国別</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>チーム</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>フレンド</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>ローカル</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>読み込み中・・・</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>リーダーボードを見るにはサインインしてください。</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>このリーダーボードは利用できません。</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>チームに入っていません。</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>この譜面にはリーダーボードがありません。</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>リーダーボードを読み込めませんでした。</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>まだスコアがありません。</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>スコア</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>ミス</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>譜面順位</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>国内譜面順位</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>プロフィール更新</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>待機中...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>更新済み</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>ノミネーター</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>投稿日</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0}日</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>更新日</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>ジャンル</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>他{0}件</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>表示を縮小する</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>サークルの数</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>スライダーの数</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>スピナー数</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{1}回中{0}回クリア</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>データはまだ計算中です・・・</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>総プレイ回数</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>難易度プレイ回数</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>お気に入りはまだありません</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>譜面へ移動</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>コメント</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>ディスカッション</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>長さ</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>長さ (ドレイン時間: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Modsはゲームプレイを楽しむための様々な方法を提供します。Rankedビートマップをプレイしている時のスコアに影響を与えるものもあります。その他の物は、さらに楽しむための物です。</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Modをすべてリセット</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Modの設定</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>コレクションを管理</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>削除...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>プレイ済みとしてマーク</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>未プレイに戻す</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>ローカルスコアを消去</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>ビートマップを表示</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>リンクをコピー</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>この譜面: {0}</value>
+  </data>
+</root>

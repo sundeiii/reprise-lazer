@@ -9,6 +9,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Scoring;
 using osuTK;
 using osuTK.Graphics;
@@ -62,13 +63,13 @@ namespace osu.Game.Skinning.Ranking
                 new OsuSpriteText
                 {
                     Position = new Vector2(text_left, 33),
-                    Text = beatmap == null ? string.Empty : $"Beatmap by {beatmap.Metadata.Author.Username}",
+                    Text = beatmap == null ? string.Empty : StableStrings.BeatmapBy(beatmap.Metadata.Author.Username),
                     Font = StableFont.Like(OsuFont.GetFont(size: 26)),
                 },
                 new OsuSpriteText
                 {
                     Position = new Vector2(text_left, 56),
-                    Text = $"Played by {score.User.Username} on {score.Date.ToLocalTime().ToString("G", CultureInfo.CurrentCulture)}.",
+                    Text = StableStrings.PlayedByOn(score.User.Username, score.Date.ToLocalTime().ToString("G", CultureInfo.CurrentCulture)),
                     Font = StableFont.Like(OsuFont.GetFont(size: 26)),
                 },
                 new Sprite

@@ -1,0 +1,589 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="no_grouping" xml:space="preserve">
+    <value>Χωρίς ομαδοποίηση</value>
+  </data>
+  <data name="by_difficulty" xml:space="preserve">
+    <value>Κατά δυσκολία</value>
+  </data>
+  <data name="by_artist" xml:space="preserve">
+    <value>Κατά καλλιτέχνη</value>
+  </data>
+  <data name="recently_played" xml:space="preserve">
+    <value>Παίχτηκαν πρόσφατα</value>
+  </data>
+  <data name="collections" xml:space="preserve">
+    <value>Συλλογές</value>
+  </data>
+  <data name="by_date_added" xml:space="preserve">
+    <value>Κατά ημερομηνία προσθήκης</value>
+  </data>
+  <data name="by_bpm" xml:space="preserve">
+    <value>Κατά BPM</value>
+  </data>
+  <data name="by_creator" xml:space="preserve">
+    <value>Κατά δημιουργό</value>
+  </data>
+  <data name="by_length" xml:space="preserve">
+    <value>Κατά διάρκεια</value>
+  </data>
+  <data name="by_title" xml:space="preserve">
+    <value>Κατά τίτλο</value>
+  </data>
+  <data name="by_rank_achieved" xml:space="preserve">
+    <value>Κατά βαθμό που πέτυχες</value>
+  </data>
+  <data name="by_source" xml:space="preserve">
+    <value>Κατά πηγή</value>
+  </data>
+  <data name="by_ranked_status" xml:space="preserve">
+    <value>Κατά κατάσταση</value>
+  </data>
+  <data name="favourites" xml:space="preserve">
+    <value>Αγαπημένα</value>
+  </data>
+  <data name="my_maps" xml:space="preserve">
+    <value>Τα maps μου</value>
+  </data>
+  <data name="by_last_played" xml:space="preserve">
+    <value>Κατά τελευταίο παιχνίδι</value>
+  </data>
+  <data name="by_date_ranked" xml:space="preserve">
+    <value>Κατά ημερομηνία ranked</value>
+  </data>
+  <data name="by_date_submitted" xml:space="preserve">
+    <value>Κατά ημερομηνία υποβολής</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>Ομάδα</value>
+  </data>
+  <data name="sort" xml:space="preserve">
+    <value>Ταξινόμηση</value>
+  </data>
+  <data name="search" xml:space="preserve">
+    <value>Αναζήτηση:</value>
+  </data>
+  <data name="type_to_search" xml:space="preserve">
+    <value>Πληκτρολογήστε για αναζήτηση!</value>
+  </data>
+  <data name="mapped_by" xml:space="preserve">
+    <value>δημιουργήθηκε από {0}</value>
+  </data>
+  <data name="length_line" xml:space="preserve">
+    <value>Διάρκεια: {0} BPM: {1} Αντικείμενα: {2}</value>
+  </data>
+  <data name="group_one_map" xml:space="preserve">
+    <value>{0} (1 χάρτης)</value>
+  </data>
+  <data name="group_maps" xml:space="preserve">
+    <value>{0} ({1} χάρτες)</value>
+  </data>
+  <data name="local_ranking" xml:space="preserve">
+    <value>Τοπική κατάταξη</value>
+  </data>
+  <data name="country_ranking" xml:space="preserve">
+    <value>Κατάταξη στη Χώρα</value>
+  </data>
+  <data name="global_ranking" xml:space="preserve">
+    <value>Παγκόσμια Κατάταξη</value>
+  </data>
+  <data name="global_ranking_selected_mods" xml:space="preserve">
+    <value>Παγκόσμια κατάταξη (επιλεγμένα mods)</value>
+  </data>
+  <data name="friend_ranking" xml:space="preserve">
+    <value>Κατάταξη στους Φίλους</value>
+  </data>
+  <data name="personal_best" xml:space="preserve">
+    <value>Προσωπικό ρεκόρ</value>
+  </data>
+  <data name="no_personal_record" xml:space="preserve">
+    <value>Κανένα προσωπικό ρεκόρ</value>
+  </data>
+  <data name="no_records" xml:space="preserve">
+    <value>Δεν υπάρχουν ρεκόρ!</value>
+  </data>
+  <data name="sign_in_for_rankings" xml:space="preserve">
+    <value>Συνδέσου για να δεις τις online κατατάξεις!</value>
+  </data>
+  <data name="need_supporter" xml:space="preserve">
+    <value>Πρέπει να είσαι supporter για να χρησιμοποιήσεις αυτή την κατάταξη.</value>
+  </data>
+  <data name="need_team" xml:space="preserve">
+    <value>Πρέπει να είσαι σε ομάδα για να χρησιμοποιήσεις αυτή την κατάταξη.</value>
+  </data>
+  <data name="could_not_get_rankings" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η λήψη των κατατάξεων.</value>
+  </data>
+  <data name="no_online_rankings" xml:space="preserve">
+    <value>Δεν υπάρχουν online κατατάξεις για αυτό το beatmap.</value>
+  </data>
+  <data name="place_of" xml:space="preserve">
+    <value>#{0} από {1}</value>
+  </data>
+  <data name="score_line" xml:space="preserve">
+    <value>Σκορ: {0} ({1}x)</value>
+  </data>
+  <data name="achieved_on" xml:space="preserve">
+    <value>Επιτεύχθηκε στις {0}</value>
+  </data>
+  <data name="accuracy_line" xml:space="preserve">
+    <value>Ακρίβεια:{0}%</value>
+  </data>
+  <data name="mods_line" xml:space="preserve">
+    <value>Mods:{0}</value>
+  </data>
+  <data name="no_mods" xml:space="preserve">
+    <value>Κανένα</value>
+  </data>
+  <data name="difficulty_reduction" xml:space="preserve">
+    <value>Μείωση δυσκολίας</value>
+  </data>
+  <data name="difficulty_increase" xml:space="preserve">
+    <value>Αύξηση δυσκολίας</value>
+  </data>
+  <data name="special" xml:space="preserve">
+    <value>Ειδικά</value>
+  </data>
+  <data name="score_multiplier" xml:space="preserve">
+    <value>Πολλαπλασιαστής σκορ: {0}x</value>
+  </data>
+  <data name="performance_line" xml:space="preserve">
+    <value>Απόδοση:{0}pp</value>
+  </data>
+  <data name="play_count_line" xml:space="preserve">
+    <value>Παιχνίδια: {0} (Lv{1})</value>
+  </data>
+  <data name="status_idle" xml:space="preserve">
+    <value>Αδρανής</value>
+  </data>
+  <data name="status_afk" xml:space="preserve">
+    <value>Λείπει</value>
+  </data>
+  <data name="status_playing" xml:space="preserve">
+    <value>Παίζεται </value>
+  </data>
+  <data name="status_editing" xml:space="preserve">
+    <value>Επεξεργάζεται</value>
+  </data>
+  <data name="status_modding" xml:space="preserve">
+    <value>Κάνει modding</value>
+  </data>
+  <data name="status_multiplayer" xml:space="preserve">
+    <value>Πολλαπλών παικτών</value>
+  </data>
+  <data name="status_watching" xml:space="preserve">
+    <value>Παρακολουθεί</value>
+  </data>
+  <data name="status_unknown" xml:space="preserve">
+    <value>Άγνωστο</value>
+  </data>
+  <data name="status_testing" xml:space="preserve">
+    <value>Δοκιμάζει</value>
+  </data>
+  <data name="status_submitting" xml:space="preserve">
+    <value>Υποβάλλει</value>
+  </data>
+  <data name="status_paused" xml:space="preserve">
+    <value>παύση</value>
+  </data>
+  <data name="status_lobby" xml:space="preserve">
+    <value>Λόμπι</value>
+  </data>
+  <data name="status_multiplaying" xml:space="preserve">
+    <value>Σε πολλαπλών παικτών</value>
+  </data>
+  <data name="status_osu_direct" xml:space="preserve">
+    <value>osu!direct</value>
+  </data>
+  <data name="filter" xml:space="preserve">
+    <value>Φίλτρο:</value>
+  </data>
+  <data name="lock_panels" xml:space="preserve">
+    <value>Κλείδωμα πάνελ</value>
+  </data>
+  <data name="filter_all" xml:space="preserve">
+    <value>Όλοι</value>
+  </data>
+  <data name="filter_friends" xml:space="preserve">
+    <value>φίλοι</value>
+  </data>
+  <data name="filter_country" xml:space="preserve">
+    <value>Χώρα</value>
+  </data>
+  <data name="sort_name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="sort_rank" xml:space="preserve">
+    <value>Κατάταξη</value>
+  </data>
+  <data name="sort_location" xml:space="preserve">
+    <value>Τοποθεσία</value>
+  </data>
+  <data name="sort_time_zone" xml:space="preserve">
+    <value>Ζώνη ώρας</value>
+  </data>
+  <data name="sort_world_map" xml:space="preserve">
+    <value>Παγκόσμιος χάρτης</value>
+  </data>
+  <data name="hide_chat" xml:space="preserve">
+    <value>Απόκρυψη συνομιλίας (F8)</value>
+  </data>
+  <data name="online_users" xml:space="preserve">
+    <value>Συνδεδεμένοι χρήστες (Ctrl+F8)</value>
+  </data>
+  <data name="auto_hide_chat" xml:space="preserve">
+    <value>Απόκρυψη συνομιλίας όσο παίζεις και επαναφορά μετά</value>
+  </data>
+  <data name="chat_ticker" xml:space="preserve">
+    <value>Εμφάνιση νέων μηνυμάτων κάτω όσο η συνομιλία είναι κρυμμένη</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Σύνδεση...</value>
+  </data>
+  <data name="attempting_to_join" xml:space="preserve">
+    <value>Γίνεται είσοδος στο κανάλι...</value>
+  </data>
+  <data name="welcome" xml:space="preserve">
+    <value>Καλώς ήρθες στο osu!Bancho, {0}!</value>
+  </data>
+  <data name="command_help" xml:space="preserve">
+    <value>Για βοήθεια με εντολές, γράψε !help για εντολές διακομιστή και /help για εντολές πελάτη.</value>
+  </data>
+  <data name="report_help" xml:space="preserve">
+    <value>Αν δεις κακή συμπεριφορά (spam/προσβολές/κακοποίηση), χρησιμοποίησε !report &lt;username&gt; &lt;reason&gt; για να επικοινωνήσεις με έναν admin.</value>
+  </data>
+  <data name="joined" xml:space="preserve">
+    <value>Μπήκες στο {0}!</value>
+  </data>
+  <data name="select_channel" xml:space="preserve">
+    <value>Διάλεξε το κανάλι στο οποίο θέλεις να μπεις!</value>
+  </data>
+  <data name="close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="join_channel" xml:space="preserve">
+    <value>Είσοδος σε κανάλι</value>
+  </data>
+  <data name="no_description" xml:space="preserve">
+    <value>Δεν υπάρχει περιγραφή.</value>
+  </data>
+  <data name="channel_users" xml:space="preserve">
+    <value>{0} ({1} χρήστες)</value>
+  </data>
+  <data name="users_connected" xml:space="preserve">
+    <value>{0} χρήστες συνδεδεμένοι</value>
+  </data>
+  <data name="not_connected" xml:space="preserve">
+    <value>Χωρίς σύνδεση</value>
+  </data>
+  <data name="view_profile" xml:space="preserve">
+    <value>Προβολή προφίλ</value>
+  </data>
+  <data name="start_chat" xml:space="preserve">
+    <value>Έναρξη συνομιλίας</value>
+  </data>
+  <data name="spectate" xml:space="preserve">
+    <value>Παρακολούθηση</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="by_mapper" xml:space="preserve">
+    <value> από {0}</value>
+  </data>
+  <data name="plays" xml:space="preserve">
+    <value>{0} παιχνίδια</value>
+  </data>
+  <data name="since" xml:space="preserve">
+    <value> από {0}</value>
+  </data>
+  <data name="pass_rate" xml:space="preserve">
+    <value> | {0}% ποσοστό επιτυχίας</value>
+  </data>
+  <data name="beatmap_by" xml:space="preserve">
+    <value>Beatmap από {0}</value>
+  </data>
+  <data name="played_by_on" xml:space="preserve">
+    <value>Παίχτηκε από {0} στις {1}.</value>
+  </data>
+  <data name="local_rank" xml:space="preserve">
+    <value>Πέτυχες το σκορ #{0} στην τοπική κατάταξη!</value>
+  </data>
+  <data name="local_player_name" xml:space="preserve">
+    <value>Όνομα τοπικού παίκτη:</value>
+  </data>
+  <data name="export_replay" xml:space="preserve">
+    <value>Εξαγωγή replay ως .osr</value>
+  </data>
+  <data name="online_favourite" xml:space="preserve">
+    <value>Online αγαπημένο</value>
+  </data>
+  <data name="overall" xml:space="preserve">
+    <value>Συνολικά</value>
+  </data>
+  <data name="accuracy" xml:space="preserve">
+    <value>Ακρίβεια</value>
+  </data>
+  <data name="max_combo" xml:space="preserve">
+    <value>Μέγιστο Combo</value>
+  </data>
+  <data name="ranked_score" xml:space="preserve">
+    <value>Ranked Σκορ</value>
+  </data>
+  <data name="total_score" xml:space="preserve">
+    <value>Συνολικό Σκορ</value>
+  </data>
+  <data name="performance" xml:space="preserve">
+    <value>Eπίδοση</value>
+  </data>
+  <data name="loading_results" xml:space="preserve">
+    <value>Φόρτωση αποτελεσμάτων...</value>
+  </data>
+  <data name="overall_ranking" xml:space="preserve">
+    <value>Συνολική κατάταξη</value>
+  </data>
+  <data name="beatmap_ranking" xml:space="preserve">
+    <value>Κατάταξη beatmap</value>
+  </data>
+  <data name="new" xml:space="preserve">
+    <value>νέο!</value>
+  </data>
+  <data name="your_best" xml:space="preserve">
+    <value>το καλύτερό σου: {0}</value>
+  </data>
+  <data name="rating_unavailable" xml:space="preserve">
+    <value>Η βαθμολόγηση δεν είναι διαθέσιμη για αυτό το beatmap.</value>
+  </data>
+  <data name="please_rate" xml:space="preserve">
+    <value>Αφιέρωσε ένα δευτερόλεπτο για να βαθμολογήσεις αυτό το beatmap πατώντας ένα αστέρι παρακάτω!</value>
+  </data>
+  <data name="sending_rating" xml:space="preserve">
+    <value>Αποστολή της βαθμολογίας σου...</value>
+  </data>
+  <data name="rating_not_sent" xml:space="preserve">
+    <value>Η βαθμολογία σου δεν στάλθηκε.</value>
+  </data>
+  <data name="thanks_for_rating" xml:space="preserve">
+    <value>Ευχαριστούμε για τη βαθμολογία! (έδωσες {0}) Η βαθμολογία αυτού του beatmap είναι τώρα {1}.</value>
+  </data>
+  <data name="online_ranking" xml:space="preserve">
+    <value>▼ Online κατάταξη ▼</value>
+  </data>
+  <data name="circles" xml:space="preserve">
+    <value>Κύκλοι</value>
+  </data>
+  <data name="sliders_and_spinners" xml:space="preserve">
+    <value>Sliders και spinners</value>
+  </data>
+  <data name="circle_size" xml:space="preserve">
+    <value>Μέγεθος Κύκλου</value>
+  </data>
+  <data name="approach_rate" xml:space="preserve">
+    <value>Ποσοστό Προσέγγισης</value>
+  </data>
+  <data name="overall_difficulty" xml:space="preserve">
+    <value>Ακρίβεια</value>
+  </data>
+  <data name="hp_drain" xml:space="preserve">
+    <value>Αποστράγγιση HP</value>
+  </data>
+  <data name="mapped_by_lower" xml:space="preserve">
+    <value>χαρτογράφηση από</value>
+  </data>
+  <data name="played_by" xml:space="preserve">
+    <value>παίχτηκε από</value>
+  </data>
+  <data name="tag_the_beatmap" xml:space="preserve">
+    <value>Πρόσθεσε tags στο beatmap</value>
+  </data>
+  <data name="save_replay" xml:space="preserve">
+    <value>Αποθήκευση επανάληψης</value>
+  </data>
+  <data name="global_rank" xml:space="preserve">
+    <value>Καθολική Κατάταξη</value>
+  </data>
+  <data name="scope_global" xml:space="preserve">
+    <value>Παγκόσμια</value>
+  </data>
+  <data name="scope_country" xml:space="preserve">
+    <value>Χώρα</value>
+  </data>
+  <data name="scope_team" xml:space="preserve">
+    <value>Ομάδες</value>
+  </data>
+  <data name="scope_friends" xml:space="preserve">
+    <value>φίλοι</value>
+  </data>
+  <data name="scope_local" xml:space="preserve">
+    <value>Τοπικά</value>
+  </data>
+  <data name="loading" xml:space="preserve">
+    <value>Φόρτωση...</value>
+  </data>
+  <data name="sign_in_for_leaderboard" xml:space="preserve">
+    <value>Συνδέσου για να δεις την κατάταξη.</value>
+  </data>
+  <data name="leaderboard_not_open" xml:space="preserve">
+    <value>Αυτή η κατάταξη δεν είναι διαθέσιμη για σένα.</value>
+  </data>
+  <data name="not_in_team" xml:space="preserve">
+    <value>Δεν είσαι σε ομάδα.</value>
+  </data>
+  <data name="no_leaderboard" xml:space="preserve">
+    <value>Αυτό το beatmap δεν έχει κατάταξη.</value>
+  </data>
+  <data name="leaderboard_failed" xml:space="preserve">
+    <value>Η κατάταξη δεν φορτώθηκε.</value>
+  </data>
+  <data name="no_scores_yet" xml:space="preserve">
+    <value>Δεν υπάρχουν σκορ ακόμα.</value>
+  </data>
+  <data name="score" xml:space="preserve">
+    <value>Σκορ</value>
+  </data>
+  <data name="player" xml:space="preserve">
+    <value>Παίκτης</value>
+  </data>
+  <data name="time" xml:space="preserve">
+    <value>Χρόνος</value>
+  </data>
+  <data name="great" xml:space="preserve">
+    <value>Great</value>
+  </data>
+  <data name="ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="meh" xml:space="preserve">
+    <value>Meh</value>
+  </data>
+  <data name="miss" xml:space="preserve">
+    <value>Αστοχίες</value>
+  </data>
+  <data name="map_rank" xml:space="preserve">
+    <value>Θέση στον χάρτη</value>
+  </data>
+  <data name="country_map_rank" xml:space="preserve">
+    <value>Εθνική θέση στον χάρτη</value>
+  </data>
+  <data name="profile_update" xml:space="preserve">
+    <value>Ενημέρωση προφίλ</value>
+  </data>
+  <data name="waiting" xml:space="preserve">
+    <value>αναμονή...</value>
+  </data>
+  <data name="updated" xml:space="preserve">
+    <value>ενημερώθηκε</value>
+  </data>
+  <data name="created_by" xml:space="preserve">
+    <value>δημιουργήθηκε από</value>
+  </data>
+  <data name="nominated_by" xml:space="preserve">
+    <value>Προτάθηκε από</value>
+  </data>
+  <data name="submitted_on" xml:space="preserve">
+    <value>Υποβλήθηκε στις</value>
+  </data>
+  <data name="status_on" xml:space="preserve">
+    <value>{0} στις</value>
+  </data>
+  <data name="updated_on" xml:space="preserve">
+    <value>Ενημερώθηκε στις</value>
+  </data>
+  <data name="source" xml:space="preserve">
+    <value>Προέλευση</value>
+  </data>
+  <data name="genre" xml:space="preserve">
+    <value>Είδος</value>
+  </data>
+  <data name="language" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="more_tags" xml:space="preserve">
+    <value>+{0} ακόμα</value>
+  </data>
+  <data name="show_less" xml:space="preserve">
+    <value>εμφάνιση λιγότερων</value>
+  </data>
+  <data name="circle_count" xml:space="preserve">
+    <value>Αριθμός Κύκλων</value>
+  </data>
+  <data name="slider_count" xml:space="preserve">
+    <value>Αριθμός Sliders</value>
+  </data>
+  <data name="spinner_count" xml:space="preserve">
+    <value>Αριθμός spinners</value>
+  </data>
+  <data name="passes_of" xml:space="preserve">
+    <value>{0} επιτυχίες από {1} παιχνίδια</value>
+  </data>
+  <data name="still_calculating" xml:space="preserve">
+    <value>Τα δεδομένα ακόμα υπολογίζονται...</value>
+  </data>
+  <data name="total_play_count" xml:space="preserve">
+    <value>Συνολικά παιχνίδια</value>
+  </data>
+  <data name="difficulty_play_count" xml:space="preserve">
+    <value>Παιχνίδια δυσκολίας</value>
+  </data>
+  <data name="no_favourites" xml:space="preserve">
+    <value>Κανένα αγαπημένο ακόμα</value>
+  </data>
+  <data name="go_to_beatmap" xml:space="preserve">
+    <value>Μετάβαση στο beatmap</value>
+  </data>
+  <data name="tab_comments" xml:space="preserve">
+    <value>Σχόλια</value>
+  </data>
+  <data name="tab_discussion" xml:space="preserve">
+    <value>Συζήτηση</value>
+  </data>
+  <data name="length" xml:space="preserve">
+    <value>Διάρκεια</value>
+  </data>
+  <data name="length_with_drain" xml:space="preserve">
+    <value>Διάρκεια (διάρκεια drain: {0})</value>
+  </data>
+  <data name="mods_intro" xml:space="preserve">
+    <value>Τα Mods παρέχουν διαφορετικούς τρόπους για να απολαύσετε το παιχνίδι. Μερικά επιδρούν στο σκορ που μπορείτε να επιτύχετε σε ένα παιχνίδι κατάταξης. Άλλα είναι απλά για πλάκα.</value>
+  </data>
+  <data name="reset_all_mods" xml:space="preserve">
+    <value>Επαναφορά όλων των mods</value>
+  </data>
+  <data name="mod_settings" xml:space="preserve">
+    <value>Ρυθμίσεις mods</value>
+  </data>
+  <data name="manage_collections" xml:space="preserve">
+    <value>Διαχείριση συλλογών</value>
+  </data>
+  <data name="delete" xml:space="preserve">
+    <value>Διαγραφή...</value>
+  </data>
+  <data name="mark_as_played" xml:space="preserve">
+    <value>Σήμανση ως αναπαραγμένο</value>
+  </data>
+  <data name="remove_from_unplayed" xml:space="preserve">
+    <value>Αφαίρεση από τα παιγμένα</value>
+  </data>
+  <data name="clear_local_scores" xml:space="preserve">
+    <value>Εκκαθάριση τοπικών σκορ</value>
+  </data>
+  <data name="edit" xml:space="preserve">
+    <value>επεξεργασία</value>
+  </data>
+  <data name="view_beatmap" xml:space="preserve">
+    <value>Προβολή beatmap</value>
+  </data>
+  <data name="copy_link" xml:space="preserve">
+    <value>Αντιγραφή συνδέσμου</value>
+  </data>
+  <data name="this_beatmap" xml:space="preserve">
+    <value>Αυτό το beatmap: {0}</value>
+  </data>
+</root>
