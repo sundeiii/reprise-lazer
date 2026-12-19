@@ -589,4 +589,112 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nema pronađenih igrača.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Sljedeći broj mapa je dostupan: {0}!
+osu! radi {1}.
+Trenutno je {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Sljedeći broj mapa je dostupan: {0}!
+Molimo vas da se prijavite kako biste uživali u mogućnostima na vezi.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekundi</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Dodajte nove mape u igru povlačenjem .osz datoteke u prozor igre, duplim klikanjem datoteke u windowsima, ili odabiranjem "otvori" pri preuzimanju u vašem online pretraživaču.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Možete efikasno upravljati velikim listama mapa u odabiru pjesama držanjem lijeve tipke miša za povlačenje po listi, ili desne tipke za brzi pregled.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Pritisnite F8/F9 bilo gdje u igri za pridruživanje čavrljanju!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Desnim klikom miša na mapu ili klikanje tipke "Opcije" u izborniku pjesama otvorit će izbornik u kojem možete baratati mapom.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Ako vam igra ili miš imaju zastoje, probajte uključiti FPS granicu u opcijama! Možda može pomoći!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Za brze, neprekidne pogotke, probajte koristiti obje tipke miša ili alternative na tipkovnici Y/X</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Ako imate problema s reproduciranjem videozapisa, molimo pročitajte wiki prije nego što prijavite grešku!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Slikajte ekran unutar igre pritiskom na F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Probajte gledati ostale kako igraju koristeći mod promatrača. Pritisnite F9 za uvećano sučelje i iskoristite ovo!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Kada je mapa ažurirana, sve dok ste na vezi moći ćete pritiskom gumba ažurirati na najnoviju inačicu.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Wiki ima bogatstvo informacija unutar sebe.
+Ozbiljno, pročitajte ga.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Jeste li znali da možete pokrenuti nove mape samo s duplim klikom na .osz datoteku ili povlačenjem iste u prozor igre?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Možete izvesti bilo koji snimak igranja bilo online ili offline pritiskom tipke F2 na ekranu s ljestvicom.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Ako čujete da se ritam čuje prerano ili prekasno u svakoj mapi koju igrate, probajte namjestiti univerzalni pomak u opcijama.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Najbrži način na koji možete pronaći mapu je samo da napišete dio njezinog naslova/izvođača/urednika u ekran izbornika pjesama.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Čavrljanje se može namjestiti da bude automatski zatvoreno tijekom igranja. Pogledaj tipke na donjem desnom kutu ekrana kada je čavrljanje otvoreno.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Namjestite jačinu zvuka u igri koristeći kotačić miša.
+Ovo se može onemogućiti u opcijama ukoliko želite.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Brzo pauzirajte/nastavite igru pritiskom srednje tipke miša. Ovo se može onemogućiti u opcijama ako želite.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Možete dobiti brzi pristup hipervezama pritiskom na ikonu mjehurića u izborniku pjesama, smještenu iznad liste uspjeha.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Poboljšajte vaše osu! iskustvo sa novim skinovima!
+Preuzmite ih sa Skinning foruma.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Pritisnite F8 u bilo koje vrijeme za aktivaciju prozora čavrljanja. Možete pogledati naredbe koje su ponuđene tako da upišete !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Budite sigurni da uzimate pauze svako toliko. Vaše ruke i oči vam moraju služiti za više toga u životu, a ne samo za osu! okretače.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ne ignorirajte nerankirane mape. Ako nađete neke koje vam se sviđaju i ostavite konstruktivne komentare postoji velika šansa da se rankiraju!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Možete igrati pjesme skupa s drugim igračima u multiplayer modu!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Jeste li se ikada pitali od gdje je netko? Pritisnite F9 i provjerite njegovu/njezinu pločicu!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Pritisnite F5 u izborniku pjesama za osvježavanje liste i za pokretanje bilo kojih novih pjesama sa diska.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Pritisnite Shift+F12 bilo gdje u igri za slikanje ekrana i automatsko dizanje na internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Možete prilagoditi tipke koje koristite za igranje pod Opcije &gt; Ulaz.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Možete tražiti pjesme po posebnim uvjetima, kao "ar&gt;8 od=9". Podržane riječi su: ar, od, hp, cs, bpm, stars, length i drain (vrijeme u sekundama do gubljenja energije)</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Ponovno zaigrajte mapu brzim držanjem tipki CTRL+R na kratko vrijeme.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klikni za prijavu!</value>
+  </data>
 </root>

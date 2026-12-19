@@ -27,6 +27,11 @@ namespace osu.Game.Screens.Menu
 
         public bool FetchOnlineContent { get; set; } = true;
 
+        /// <summary>
+        /// Shown like osu!stable's (2015) title image: a plain fade in over a second, 1.1 with a bounce on hover, an additive copy fading over 400ms on click.
+        /// </summary>
+        public bool StableStyle { get; set; }
+
         internal Bindable<APIMenuContent> Current { get; } = new Bindable<APIMenuContent>(new APIMenuContent());
 
         private const float transition_duration = 500;
@@ -192,6 +197,8 @@ namespace osu.Game.Screens.Menu
 
             private ScheduledDelegate? openUrlAction;
 
+            private bool stableStyle => (Parent?.Parent as OnlineMenuBanner)?.StableStyle == true;
+
             public MenuImage(APIMenuImage image)
             {
                 AutoSizeAxes = Axes.Both;
@@ -220,9 +227,14 @@ namespace osu.Game.Screens.Menu
 
                 Action = () =>
                 {
-                    flash.FadeInFromZero(50)
-                         .Then()
-                         .FadeOut(500, Easing.OutQuint);
+                    if (stableStyle)
+                        flash.FadeOutFromOne(400);
+                    else
+                    {
+                        flash.FadeInFromZero(50)
+                             .Then()
+                             .FadeOut(500, Easing.OutQuint);
+                    }
 
                     // Delay slightly to allow animation to play out.
                     openUrlAction?.Cancel();
@@ -236,33 +248,48 @@ namespace osu.Game.Screens.Menu
 
             public override void Show()
             {
+                if (stableStyle)
+                {
+                    flash.FadeOut();
+                    this.FadeInFromZero(1000);
+                    return;
+                }
+
                 this.FadeInFromZero(500, Easing.OutQuint);
                 flash.FadeOutFromOne(4000, Easing.OutQuint);
             }
 
             protected override bool OnHover(HoverEvent e)
             {
-                this.ScaleTo(1.05f, 2000, Easing.OutQuint);
+                if (stableStyle)
+                    this.ScaleTo(1.1f, 500, Easing.OutBounce);
+                else
+                    this.ScaleTo(1.05f, 2000, Easing.OutQuint);
                 return true;
             }
 
             protected override void OnHoverLost(HoverLostEvent e)
             {
-                this.ScaleTo(1f, 500, Easing.OutQuint);
+                this.ScaleTo(1f, 500, stableStyle ? Easing.OutCubic : Easing.OutQuint);
                 base.OnHoverLost(e);
             }
 
             protected override bool OnMouseDown(MouseDownEvent e)
             {
-                this.ScaleTo(0.95f, 500, Easing.OutQuint);
+                if (!stableStyle)
+                    this.ScaleTo(0.95f, 500, Easing.OutQuint);
                 return true;
             }
 
             protected override void OnMouseUp(MouseUpEvent e)
             {
-                this
-                    .ScaleTo(0.95f)
-                    .ScaleTo(1, 500, Easing.OutElastic);
+                if (!stableStyle)
+                {
+                    this
+                        .ScaleTo(0.95f)
+                        .ScaleTo(1, 500, Easing.OutElastic);
+                }
+
                 base.OnMouseUp(e);
             }
 

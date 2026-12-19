@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Ingen spillere fundet.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Du har {0} beatmaps tilgængelige!
+osu! har kørt i {1}.
+Klokken er nu {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Du har {0} beatmaps tilgængelige!
+Log venligst ind for at muliggøre onlineservice.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekunder</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Tilføj nye beatmaps til osu! ved at trække .osz filer ind i vinduet, ved at dobbelt-klikke på filen eller vælg "åben" i din browser efter download.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Du kan effektivt navigere lange lister af beatmaps ved at holde venstre museknap nede og trække i listen eller højre musetast for at hurtig-søge.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Tryk på F8/F9 hvor som helst i spillet for at deltage i osu! chatten</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Højre-klikker du på et beatmap eller klikker på "Beatmap Indstillinger" i sanglisten, vil det vise en menu der lader dig administrere beatmappet.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Hvis dit spil eller mus føles langsom, prøv at slå FPS-begrænseren til i instillinger! Det hjælper måske!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>For hurtige combos, prøv at skifte mellem venstre og højre museknap, eller brug Z/X tasterne!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Hvis du ikke kan afspille videoer, så vær sød at læse FAQ 'en fuldt ud før du poster en fejlrapport.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Tag et billede inde i Osu! ved at trykke på F12</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Du kan se andre spille ved hjælp af tilskuertilstand. Tryk på F9 for at slå den udvidede chat til og brug det!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Når en beatmap er blevet opdatered, vil du, så længe du er i online rangeringstilstand, blive givet en knap til at opdatere til den nyeste version.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Wikien har et væld af oplysninger i den. Seriøst, læs den.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Vidste du, at du kan indlæse nye beatmaps ved blot at dobbeltklikke på en osz fil eller trække den ind i et kørende osu! vindue?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Du kan eksportere alle replays hvad enten det er online eller offline ved at trykke F2 under rankskærmen</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Hvis du opdager, at slagene lyder for tidligt eller for sent i hver beatmap du spiller, kan du prøve at justere Universal Offset i Indstillinger.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Den hurtigste måde at finde en beatmap er simpelthen at skrive en del af sin titel / kunstner / forfatter direkte ind i sang vælgeren.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chatten kan indstilles til automatisk at lukke under gameplay. Se de toggle-knapper der er placeret nederst til højre på skærmen, når chatten er åben.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Juster lydstyrken i spillet ved hjælp af muse-hjulet. Dette kan slås fra i indstillinger, hvis du ønsker det.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Pause / Genoptag spillet hurtigt ved at ramme den midterste museknap. Dette kan slås fra i indstillinger, hvis du ønsker det.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Du kan hurtigt og enkelt få adgang til web links ved at klikke på chat-bobleikonet i sangvælgeren lige over point listen.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Skræddersy din osu! oplevelse med nye skins! Download dem fra Skinning forumet.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Tryk F8 når som helst for at aktivere spillets chat vindue. Du kan se de tilgængelige kommandoer i chatten ved at skrive !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Pas på og husk at tage pauser nu og da. Du skal bruge dine hænder til meget mere i livet end bare osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Lad vær med at ignorere baner der ikke er rangerede. Hvis du finder nogle som du kan lide og efterlader konstruktive kommetarer, så er der en højere chance for at de bliver rangeret!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Du kan spille med andre spillere i multiplayer mode!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Nogensinde undret dig over hvor nogen kommer fra? Tryk F9 og hold musen over deres User-Panel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Tryk F5 i sangvælgeren for at opdatere og loade nye sange fra disken</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Tryk Shift+F12 hvor som helst i spillet for at tage et billed og automatisk uploade det til internettet</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Du kan tilpasse knapperne du anvender for at spille osu! under Instillinger &gt; Input</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Du kan søge efter specifikke vilkår i sangvælgeren, som "ar&gt;8 od=9". Understøttede nøgleord er: ar, od, hp, cs, bpm, stars, length og drain (tid i sekunder).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Du kan hurtigt genstarte en beatmap ved at holde Ctrl+R i kort tid!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klik for at logge ind!</value>
+  </data>
 </root>

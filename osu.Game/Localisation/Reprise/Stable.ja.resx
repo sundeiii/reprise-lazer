@@ -589,4 +589,110 @@
   <data name="no_players_found" xml:space="preserve">
     <value>プレイヤーが見つかりません。</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>現在{0}個の譜面を持っています！
+osu!の起動経過時間は{1}です。
+現在時刻は{2}です。</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>現在{0}個の譜面を持っています！
+オンライン機能を利用するにはログインをしてください。</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>新しい譜面を追加するには、ダウンロードした.oszファイルをosu!の画面にドラッグ＆ドロップ、
+もしくは.oszをダブルクリックする、またはブラウザでダウンロード時に”開く”を選択する方法があります。</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>多くなった譜面から選択する際には、マウスの左クリックをホールドしてドラッグだけでなく、右クリックのホールド＆ドラッグを使うと高速なシークが出来て便利です。</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>F8/F9キーを使えばゲーム中いつでもosu!チャットを表示できます！</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>譜面選択画面で、譜面を右クリックor画面下のオプションボタンで譜面に関する操作メニューが出ます。</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>ゲーム中「マウスの動きがどうも･･･」と感じた場合はOptionsでフレームリミッターを変更すると改善されるかも！</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>速い連打の場合、マウスボタンやキーボードを交互に叩いてみよう！</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>背景の動画が映らない場合、慌てて「バグだ！」と騒がずにFAQを良く読みましょう！</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>F12キーでスクリーンショットが撮れます（オプション画面で画像フォーマットが選べます）</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>osu!には、他人のプレイを見る"Spectator"モードが存在します。これを使うにはF9を押して見たい人を選択しましょう！</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>譜面がアップデートされた際には、オンラインランキングが表示される場所にアップデートボタンが出現します。</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQはたくさんの情報が書いてあります。読んでおいて損はないです。</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>譜面を読み込む方法は、.oszファイルをダブルクリックで開く方法と、osu!画面に.oszファイルをドラック&amp;ドロップで読み込む方法があります。</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>結果画面でF2を押すとリプレイを保存することができます。</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>あなたが叩くタイミングがほとんどの譜面で早い&amp;遅いと感じた場合、Optionsで"全体Offset設定"をいじってみましょう。</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>選曲時プレイしたい譜面を選ぶ一番良い方法は、タイトル/アーティスト/作者のどれか一部を検索欄に入力することです。</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>右下にあるトグルボタンを設定すると、プレイ時にチャット画面を自動で閉じることができます。</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>マウスホイールや矢印ボタンでゲーム内の音量を調整できます。これはOptionsで無効化できます。</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>マウスの中ボタンでゲーム中のポーズ・解除がすぐに出来ます。必要でない場合はオプション画面で無効に出来ます。</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>選曲画面で吹き出しアイコンを押すと、選択中の譜面のWebページに飛ぶことができます。</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>自分の好きなスキンでosu!の見た目を変えてしまいましょう！スキンForumからダウンロードできます。</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>ゲーム内のチャットはF8を押すと開くことができます。チャットコマンドリストを見たい場合は!helpと打ってください。</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>ほどほどに休憩を取りましょう。スピン等頑張りすぎると手を痛めちゃいますよ！</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ranked以外のマップもプレイしてみましょう。そして気に入った譜面には改善点その他コメントを付けたりすると、Rankedになるチャンスも増えます！</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>マルチプレイヤーモードで他の人と一緒に同じ曲をプレイできます！</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>誰がどこに住んでいるのか知りたいですか？ [F9]キーを押して、ユーザーパネルを見てみよう！</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>選曲画面でF5キーを押すことで、画面を更新したり新しい譜面を読み込むことができます</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>ShiftキーとF12キーを同時に押すことでスクリーンショットを撮り、自動的にインターネットにアップロードすることができます</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Options&gt;入力　から、osu!で使うキーを設定することができます</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>譜面選択画面で譜面の難易度設定に検索をかける事ができます。使用例に"ar&gt;8 od=9"と打つ事でARが9以上でODが9の譜面だけが表示されます。使用できるキーワードはar, od, hp, cs, bpm, stars, length, とdrainです。</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>CtrlキーとRキーを同時にプレイ中に押すことで直ぐにリトライできます</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>ここを押してログインします！</value>
+  </data>
 </root>

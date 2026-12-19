@@ -589,4 +589,126 @@
   <data name="no_players_found" xml:space="preserve">
     <value>ไม่พบผู้เล่น</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>คุณมี {0} แมพที่เล่นได้!
+osu! ได้เปิดเกมเป็นระยะเวลา {1}
+เวลาท้องถิ่นของคุณคือ {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>คุณมี {0} แมพที่เล่นได้!
+โปรดล็อคอินเพื่อเปิดใช้งานคุณสมบัติออนไลน์</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} วินาที</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>เพิ่ม Beatmap เข้า osu! ได้ง่ายๆ เพียงลากไฟล์ .osz เข้ามายังหน้าต่างเกม, ดับเบิ้ลคลิกเพื่อเปิดไฟล์
+หรือเลือก Open เพื่อดาวน์โหลดในเบราเซอร์ของคุณ</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>คุณสามารถดูรายชื่อเพลงที่มีจำนวนมากได้อย่างมีประสิทธิภาพ
+ด้วยการกดคลิกซ้ายค้างแล้วเลื่อนขึ้นลง หรือคลิกขวาสำหรับการหาที่รวดเร็ว</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>กดปุ่ม F8 หรือ F9 ที่ไหนก็ได้ในเกมเพื่อเข้าสู่หน้าต่างแชท!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>คลิกขวาที่ Beatmap หรือคลิกปุ่ม Beatmap Options ในหน้าเลือกเพลง
+จะแสดงเมนูเพื่อให้คุณได้จัดการกับ Beatmap นี้ได้</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>ถ้าเกมหรือเมาส์ของคุณรู้สึกกระตุกหรือแลค, ลองเข้าไปปรับ Framerate Limit ใน Options ดูสิ
+มันอาจช่วยได้นะ!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>สำหรับคอมโบที่รวดเร็ว ลองคลิกเมาส์ซ้ายขวาสลับกัน
+หรือถ้าใช้คีย์บอร์ดก็กด z/x สลับกันก็ได้!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>ถ้าคุณไม่สามารถเล่นวีดีโอได้ กรุณาอ่าน FAQ ให้ละเอียดก่อนตั้งกระทู้ในฟอรั่ม Bug report!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>บันทึก Screenshot ใน osu! ได้โดยการกดปุ่ม F12</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>ลองเข้าไปดูผู้เล่นอื่นกำลังเล่นด้วยโหมดผู้ชม กดปุ่ม F9 เพื่อเข้าสู่หน้าต่างแชทและใช้ประโยชน์นี้กันเถอะ!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>เมื่อ Beatmap มีการอัพเดท ตราบใดที่คุณยังออนไลน์ในโหมด Ranking
+คุณจะเห็นปุ่มอัพเดทเพื่อทำให้เป็นเวอร์ชั่นล่าสุด</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ มีข้อมูลต่างๆ ที่เป็นประโยชน์มากมาย กรุณาอ่านให้ละเอียดนะครับ</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>คุณรู้หรือไม่ว่าคุณสามารถเพิ่ม Beatmap ใหม่ได้แค่ดับเบิ้ลคลิกไฟล์ .osz
+หรือลากไฟล์เข้ามายังหน้าจอเกม osu!</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>คุุณสามารถบันทึก Replay ได้ไม่ว่าจะออนไลน์หรือออฟไลน์โดยกดปุ่ม F2 ที่หน้า Ranking</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>ถ้าคุณรู้สึกว่าเสียง "จังหวะ" เล่นเร็วหรือช้าเกินไปในทุก Beatmap ที่เล่น
+ลองปรับแต่งค่า Offset พื้นฐานที่ Options ดูสิ</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>วิธีค้นหา Beatmap ที่เร็วที่สุดคือพิมพ์ชื่อเพลงหรือศิลปินหรือ Creator ในหน้าเลือกเพลง</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>หน้าต่างแชทสามารถตั้งค่าให้ปิดโดยอัตโนมัติได้ในขณะที่กำลังเล่นเกม
+ดูตัวเลือกนี้ได้ที่อยู่ด้านล่างขวาเมื่อแชทถูกเปิดขึ้น</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>ปรับระดับเสียงในเกมได้โดยการหมุนลูกกลิ้ง (mouse wheel)
+คุณสมบัตินี้สามารถสั่งปิดได้ใน Options ถ้าคุณต้องการ</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>หยุด/เล่นเกมต่อได้อย่างรวดเร็วโดยการกดปุ่มลูกกลิ้ง (mouse wheel)
+คุณสมบัตินี้สามารถสั่งปิดได้ใน Options ถ้าคุณต้องการ</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>คุณสามารถดูข้อมูลของเพลงได้ด้วยการคลิกที่ปุ่มรูปเครื่องหมายคำพูดที่หน้าเลือกเพลง
+อยู่ด้านบนของรายชื่อคะแนน</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>ปรับแต่งของคุณ osu! ประสบการณ์กับสกินใหม่! ดาวน์โหลดได้จากฟอรั่มที่น่าสนใจ</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>กดปุ่ม F8 ตอนไหนก็ได้เพื่อแสดงหน้าต่างแชทในเกม
+คุณสามารถดูคำสั่งที่ใช้ได้ในแชทโดยพิมพ์ !help หรือ /help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>เล่นนานๆ แล้วพักสักหน่อยนะครับ ชีวิตนี้คุณยังต้องใช้มืออีกเยอะไม่ใช่แค่เอาไว้หมุนสปินเนอร์ :)</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>อย่าเพิกเฉยแก่ Beatmap ที่ยังไม่ได้รับการจัดอันดับ ถ้าคุณเจอ Beatmap ที่ชอบแล้ว
+ให้ความเห็นที่เป็นประโยชน์แก่ผู้ทำ มันอาจทำให้เพลงได้รับการจัดอันดับก็ได้!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>คุณสามารถร่วมเล่นเกมกับผู้เล่นอื่นได้โดยเข้าไปที่โหมด Multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>อยากรู้ว่าใครสักคนอยู่ที่ไหนใช่ไหม? กดปุ่ม F9 แล้วดูที่ User panel ของเขาสิ!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>กดปุ่ม F5 ที่หน้าเลือกเพลงเพื่อรีเฟรชและโหลดเพลงในเครื่องใหม่</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>กดปุ่ม Shift+F12 ที่ไหนก็ได้ในเกมเพื่อบันทึก Screenshot
+และอัพโหลดภาพขึ้นอินเตอร์เน็ตโดยอัตโนมัติ</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>คุณสามารถปรับแต่งปุ่มที่ใช้เล่น osu! ได้
+โดยเข้าไปที่ Options &gt; การรับค่า</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>คุณสามารถค้นหาเพลงด้วยการกำหนดเงื่อนไขของเพลงได้ เช่น "ar&gt;8 od=9"
+โดยสนับสนุนคำสั่งต่อไปนี้คือ "ar, od, hp, cs, bpm, stars, length และ drain" (ค่าเวลาให้ใส่เป็นวินาที)</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>คุณสามารถเริ่มเล่นเกมใหม่ได้ทันทีโดยกดปุ่ม Ctrl+R ค้างไว้สักครู่!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>คลิกที่นี่เพื่อเข้าสู่ระบบ!</value>
+  </data>
 </root>

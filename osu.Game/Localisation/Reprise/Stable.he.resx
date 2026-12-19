@@ -590,4 +590,114 @@
   <data name="no_players_found" xml:space="preserve">
     <value>לא נמצאו שחקנים.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>יש לך {0} מפות זמינות!
+osu! רץ במשך {1}
+השעה היא {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>יש לך {0} מפות זמינות!
+אנא התחבר כדי להפעיל אפשרויות רשת.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} שניות</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>הוסף מפות חדשות ל osu! באמצעות גרירה פשוטה של קובץ ה .osz לחלון, לחיצה על הקובץ פעמיים, או בחירה ב "פתח" כאשר אתה מוריד מהדפדפן שלך.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>אתה יכול לנווט ביעילות דרך רשימות גדולות של מפות בתפריט בחירת השירים על ידי החזקה של הלחצן השמאלי של העכבר כדי להזיז את הרשימה, או לחצן ימני כדי לחפש במהירות.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>לחץ F8/F9 בכל מקום כדי להצטרף לצ'אט המשחק!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>לחיצה ימנית על מפה או לחיצה על לחצן "אפשרויות מפה" בתפריט בחירת השירים יעלה תפריט שנותן לך לנהל את המפה.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>אם תזוזת העכבר שלך מרגישה תקועה/מעוכבת, נסה לשנות את הגבלת הפריימים שלך בהגדרות או לשחק על מצב מסך מלא, יתכן שזה יעזור!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>לקומבואים מהירים, נסה לתמרן בין הלחצן הימני והשמאלי של העכבר, או שתשתמש במקשי המקלדת Z/X!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>אם אתה לא יכול להריץ סרטונים, בבקשה קרא את הosu!wiki לפני שאתה מתלונן על תקלה!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>קח תמונת מסך מתוך osu! על ידי לחיצה על מקש F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>נסה לצפות באחרים כשהם משחקים באמצעות מצב הצפייה.
+לחץ F9 כדי להפעיל את ממשק הצ'אט המורחב ולהשתמש באופציה זו!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>כאשר מפה עודכנה, כל עוד אתה מחובר ובמצב מדורג ינתן לך לחצן כדי לעדכן את המפה לגרסתה האחרונה.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>ה FAQ מכיל ידע רב. ברצינות, קרא אותו.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>הידעת שאתה יכול לטעון מפות חדשות בקלות באמצעות לחיצה כפולה על קובץ osz או גרירתו לתוך חלון osu! פעיל?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>אתה יכול לייצא כל הקלטה של תוצאה בין אם היא מקוונת או לא, על ידי לחיצה על F2 במסך התוצאה.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>אם אתה מוצא שהקצב מאחר מדי או מקדים מדי בכל המפות שאתה משחק, נסה לכוונן את האופ-סט האוניברסלי באפשרויות.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>הדרך המהירה ביותר למצוא מפה היא פשוט לרשום חלק מהשם של השיר/שם המחבר/שם היוצר ישירות לתוך תפריט בחירת השירים.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>הצ'אט יכול להיות מוגדר כך שיסגר אוטומטית באמצע משחק.
+ראה את הלחצנים הנמצאים למטה מצד ימין של המסך כאשר הצ'אט פתוח.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>כוון את הווליום בתוך המשחק על ידי שימוש בגלגלת העכבר.
+אתה יכול לבטל את זה באפשרויות אם אתה רוצה.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>הפסק/המשך את המשחק במהירות על ידי לחיצה על הלחצן האמצעי של העכבר.
+ניתן לבטל זאת באפשרויות אם תרצה.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>אתה יכול לקבל גישה מהירה לקישורים על ידי לחיצה על סמל בועת הצ'אט בתפריט בחירת השירים, מעל רשימת התוצאות.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>התאם אישית את ה!osu שלך! נסה סקינים חדשים! ניתן להוריד אותם מפורום הסקינים.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>לחץ על F8 בכל זמן נתון כדי להפעיל את חלון הצ'אט. אתה יכול לבדוק את הפקודות הזמינות בצ'אט על ידי הקשה על !help או /help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>הייה בטוח שאתה לוקח הפסקות מפעם לפעם. הידיים שלך צריכות לשרת אותך בחיים ליותר מרק ספינרים ב osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>אל תתעלם ממפות לא מדורגות. אם אתה מוצא כמה מהן שאתה אוהב ונותן תגובות בונות, יש סיכוי הרבה יותר גבוה שהן ידורגו!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>אתה יכול לשחק במפות יחד עם שחקנים אחרים במצב שחקנים מרובים.</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>האם אי פעם סקרן אותך לדעת מאיפה מישהו בא? לחץ על F9 ורחף מעל פאנל המשתמש שלהם!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>לחץ על F5 במסך בחירת השירים כדי לרענן ולטעון שירים חדשים מהמחשב שלך.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>לחץ על SHIFT+F12 בכל מקום במשחק כדי לקחת תמונה ולהעלות אותה אוטומטית לאינטרנט.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>אתה יכול לשנות את המקשים שבהם אתה משתמש כדי לשחק osu! תחת אפשרויות &gt; קלט.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>אתה יכול לחפש תנאים מסוימים בבחירת שירים, כמו "ar&gt;8 od=9".
+המילים הנתמכות הן: ar, od, hp, cs, bpm, stars, length, ו - drain (זמן בשניות)</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>נסה שוב מפה במהירות על ידי לחיצה על CTRL+R לזמן קצר!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>לחץ כדי להתחבר!</value>
+  </data>
 </root>

@@ -262,6 +262,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.SkinCursorInMenus, false);
             SetDefault(OsuSetting.SectionPassFail, false);
             SetDefault(OsuSetting.StablePermanentSongInfo, false);
+            SetDefault(OsuSetting.StableMenuTip, 0, 0, 29);
             SetDefault(OsuSetting.StableLayoutVersion, StableLayoutVersion.Automatic);
             SetDefault(OsuSetting.BeatmapColours, true);
             SetDefault(OsuSetting.BeatmapHitsounds, true);
@@ -723,6 +724,11 @@ namespace osu.Game.Configuration
         /// osu!stable's "PermanentSongInfo": its main menu's song title stays up (toggled with its music bar's info button).
         /// </summary>
         StablePermanentSongInfo,
+
+        /// <summary>
+        /// osu!stable's "MenuTip": which of its 30 main menu tips is next (they're shown in turn).
+        /// </summary>
+        StableMenuTip,
 
         /// <summary>
         /// Which osu!stable the stable layouts look like (<see cref="Skinning.StableLayoutVersion"/>).

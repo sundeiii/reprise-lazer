@@ -589,4 +589,91 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Δεν βρέθηκαν παίκτες.</value>
   </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Προσθέστε νέα beatmaps στο osu! κάνοντας απλά διπλό κλικ σε ένα .osz αρχείο, σύροντάς το στο τρέχον παράθυρο ή επιλέγοντας "άνοιγμα" όταν το κατεβάσετε από το internet.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Μπορείτε να μετακινηθείτε εύκολα σε μεγάλες λίστες τραγουδιών κρατώντας πατημένο το αριστερό κλικ και σύροντας τη λίστα ή το δεξί κλικ για γρήγορη μετακίνηση.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Πατήστε το F8 ή F9 οπουδήποτε για να ανοίξετε το παράθηρο συζήτησης του osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Κάνοντας δεξί κλικ σε ένα beatmap ή κάνοντας κλικ στο κουμπί των επιλογών του beatmap στην οθόνη επιλογής τραγουδιών, θα εμφανιστεί το μενού διαχείρησης του beatmap.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Αν το παιχνίδι ή ο κέρσορας φαίνεται να έχουν lag, δοκιμάστε να ρυθμίσετε το όριο των FPS στις Επιλογές! Μπορεί να σας βοηθήσει!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Για γρήγορα combos, προσπαθήστε να εναλλάσσετε μεταξύ των δύο κουμπιών του ποντικιού ή αντίστοιχα στο πληκτρολόγιο τα z/x ή ctrl/space!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Αν δεν μπορείτε να δείτε videos, παρακαλούμε διαβάστε το FAQ πριν υποβάλετε αναφόρα για bug.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Πάρτε screenshots από οπουδήποτε μέσα στο osu! πατώντας το F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Μπορείτε να παρακολουθήσετε άλλους χρήστες όταν παίζουν. Για να το κάνετε, πατήστε το F9 για να ανοίξετε το εκτεταμένο chat.</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Αν ένα beatmap έχει αλλαγές και είστε online, θα υπάρχει ένα κουμπί για να το ενημερώσετε στην τελευταία έκδοση.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Το FAQ περιέχει σημαντικές πληροφορίες. Σοβαρά, διαβάστε το.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Μπορείτε να φορτώσετε νέα beatmaps κάνοντας απλά διπλό κλικ σε ένα .osz αρχείο ή σύροντάς το στο τρέχον παράθυρο του osu!</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Μπορείτε να εξάγετε οποιοδήποτε replay, είτε είναι online είτε offline, πατώντας το F2 στην οθόνη αποτελέσματος.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Αν δείτε ότι ο ήχος ακούγεται νωρίς ή αργά σε κάθε beatmap που παίζετε, προσπαθήστε να ρυθμίσετε το Γενικό Offset στις Επιλογές.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Ο γρηγορότερος τρόπος να βρείτε ένα beatmap είναι να γράψετε μέρος του τίτλου/ερμηνευτή/δημιουργού του στην οθόνη επιλογής τραγουδιών.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Το chat γίνεται να κλείνει αυτόματα όταν παίζετε. Δείτε τα κουμπιά που βρίσκονται κάτω-δεξιά όταν είναι ανοιχτό το chat.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Ρυθμίστε την ένταση του ήχου όταν παίζετε με τη ρόδα του ποντικιού. Μπορείτε να το απενεργοποιήσετε στις Επιλογές.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Διακόψτε/συνεχίστε το παιχνίδι σας γρήγορα πατώντας το μεσαίο κουμπί του ποντικιού. Μπορείτε να το απενεργοποιήσετε στις Επιλογές.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Μπορείτε να πάτε γρήγορα σε μερικά links κάνοντας κλικ στο εικονίδιο με το συννεφάκι στην οθόνη επιλογής τραγουδιών, ακριβώς πάνω από τη λίστα βαθμολογιών.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Προσαρμόστε τη εμπειρία σας στο osu! με νέα skins! Κατεβάστε τα απο το Skinning forum.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Πατήστε το F8 για να ανοίξετε το chat. Έπειτα, γράφοντας !help μπορείτε να δείτε τις διαθέσιμες εντολές του chat.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Μην ξεχνάτε να κάνετε διαλείμματα. Τα χέρια σας τα χρειάζεστε και για πιο σημαντικά πράγματα από τις σβούρες του osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Μην αγνοείτε τα μη εγκεκριμένα beatmaps. Αν σας αρέσει κάποιο και αφήσετε θετικά σχόλια, υπάρχει μεγαλύτερη πιθανότητα να εγκριθεί!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Μπορείτε να παίξετε τραγούδια μαζί με άλλους παίχτες στο multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Αναρωτηθήκατε ποτέ από που είναι κάποιος χρήστης; Πατήστε το F9 και βάλτε τον κέρσορα πάνω στην κάρτα του.</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Πατήστε το F5 στην οθόνη επιλογής τραγουδιού για να την ανανεώσετε και να φορτώσετε νέα τραγούδια από το δίσκο.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Πατήστε το Shift+F12 οπουδήποτε για να τραβήξετε screenshot και ταυτόχρονα να το ανεβάσετε αυτόματα στο internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Μπορείτε να τροποποιήσετε τα πλήκτρα με τα οποία παίζετε osu! στις Επιλογές &gt; Χειρισμός.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Κάντε κλικ για να συνδεθείτε!</value>
+  </data>
 </root>

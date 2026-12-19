@@ -480,8 +480,17 @@ namespace osu.Game.Screens.Menu
             logo?.StopSamplePlayback();
         }
 
+        /// <summary>
+        /// osu!stable's menu, its logo clicked (in the menu's states): true if it took the click (left alone, the click only wakes it).
+        /// </summary>
+        public Func<bool>? OnStableLogo { get; set; }
+
         private bool onOsuLogo()
         {
+            if (stableLayout && state is ButtonSystemState.TopLevel or ButtonSystemState.Play or ButtonSystemState.Multi or ButtonSystemState.Initial
+                && OnStableLogo?.Invoke() == true)
+                return false;
+
             switch (state)
             {
                 default:

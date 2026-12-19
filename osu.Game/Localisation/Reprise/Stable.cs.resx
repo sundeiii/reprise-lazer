@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nebyli nalezeni žádní hráči.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Momentálně máš {0} map k dispozici!
+osu! beží již {1}.
+Nyní je {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Momentálně máš {0} map k dispozici!
+Přihlaš se pro zpřístupnění online možností.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekund</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Přidej nové beatmapy do osu! jednoduchým přetažením .osz souboru do okna, dvojklikem ve windows nebo výběrem "otevřít" ve vašem prohlížeči.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Můžete efektivně navigovat dlouhým seznamem beatmap ve výběru skladeb držením levého tlačítka, nebo pravého pro rychlé posouvání.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Stiskněte F8/F9 kdekoliv ve hře pro připojení do osu! chatu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Pravým kliknutím na beatmapu nebo kliknutí na ''Možnosti Beatmapy'' otevře menu které ti dovolí spravovat beatmapu.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Pokud máte pocit, že se vám hra nebo myš zasekává, zkuste přepnout frame limit v Nastavení! To by mohlo pomoct!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Pro rychlá komba, zkus střídat mezi levým a pravým tlačítkem myši, nebo použij z/x nebo Ctrl/mezerník na klávesnici!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Pokud nemůžete přehrát video, přečtěte si prosím FAQ před nahlášením chyby!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Pořiď screenshot z osu! stisknutím F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Zkus se podívat na ostatní jak hrají pomocí spectator módu. Stiskni F9 pro zapnuti rozšířeného chatového rozhraní a využij ho!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Pokud je mapa aktualizována a jste přihlášeni, bude zobrazeno tlačítko pro aktualizaci.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Wiki obsahuje mnoho informací. Vážně, přečti si je.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Věděl jste, že můžete přidat nové mapy jednoduchým dvojklikem na osz soubor, nebo přetažením tohoto souboru do okna osu!?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Stisknutím F2 na obrazovce se skóre po dokončení mapy můžete exportovat jakýkoliv replay, ať už online nebo offline.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Pokud zjistíte, že "beaty" jsou příliš pozdě, nebo naopak brzo v každé beatmapě kterou hrajete, zkuste změnit Univerzální Offset v Nastavení.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Jednoduché napsáni části názvu, nebo autora skladby je nejrychlejší způsob pro nalezení beatmapy.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chat může být nastaven tak, aby se automaticky schoval během hry. Všimni si tlačítek napravo vespod obrazovky, když je chat otevřený.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Změň hlasitost během hry použitím kolečka myši. Toto může být vypnuto v nastavení.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Stisknutím kolečka myši můžete hru rychle pozastavit, nebo v ní pokračovat. Toto může být vypnuto v nstavení.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Kliknutím na ikonku chatové bublinky ve výběru skladeb nad žebříčkem skóre, můžete získat rychlý přístup na webové odkazy.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Přizpůsobte si Osu! Zkušenosti s novými skiny! Stáhnout ze Skinning fóra.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Stiskni F8 kdykoliv pro aktivování chatového okna. Pro seznam dostupných příkazů napiš !help nebo /help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Ujistěte se, že si sem tam uděláte přestávku. Vaše ruce vám musí sloužit na víc než jen osu! spinnery.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Neignorujte neschválené mapy. Pokud naleznete nějaké, které se vám líbí a zanecháte konstruktivní komentář, zvyšujete šanci, že mapa bude schválena!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Můžete hrát skladby s ostatními v multiplayer módu!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Divil jste se někdy odkud někdo je? Stiskněte F9 and najeďte na jejich uživatelský panel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Stiskněte F5 na výberu skladeb pro aktualizaci a načtení nových skladeb z disku.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Stisknutím Shift+F12 kdekoliv ve hře můžete pořídit screenshot a rovnou ho nahrát na internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Klávesy které používáš pro hraní osu! můžeš změnit v Nastavení &gt; Vstup.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Ve výběru písníček můžete vyhledávat pomocí specifických podmínek jako "ar&gt;á od=9". Podporovaná klíčová slova jsou: ar, od, hp, cs, bpm, stars, length a drain (čas v sekundách).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Rychlé opakování mapy podržením Ctrl+R na krátkou dobu.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klikněte pro přihlášení!</value>
+  </data>
 </root>

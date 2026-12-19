@@ -589,4 +589,108 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Oyuncu bulunamadı.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Mevcut {0} mapiniz var!
+osu! Şu saatten beri açık {1}
+Şu anda saat {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Mevcut {0} mapiniz var! Lütfen çevrimiçi olanakları kullanmak için giriş yapın.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} saniye</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>.osz dosyalarını osu! penceresine sürükleyerek, windows gezgininde dosyaya çift tıklayarak ya da tarayıcınızda indirirken "Aç" diyerek osu!ya yeni haritalar ekleyebilirsiniz.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Uzun beatmap listelerini etkini biçimde gezinmek için farenin sol tuşuna basıp listeyi sürükleyebilir ya da sağ tuşa basıp hızlı-arayabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>osu! sohbete katılmak için herhangi bir yerde F8/F9'a basabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Bir beatmape sağ tıklayarak ya da şarkı seçiminde "Beatmap Ayarlarına" tıklayarak beatmapi yönetmenizi sağlayan bir menü açabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Eğer oyununuz laglı ise, osu! Framerate Limitini, Ayarlardan değiştirmeyi ve Tam Ekran/Sinemaskop modunu deneyebilirsiniz! Yardımı dokunacaktır!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Hızlı kombolar için hızlıca sağ ve sol fare tuşlarına ya da klavyeden z/x veya ctrl/space alternatiflerine basmayı deneyebilirsiniz!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Eğer video oynayatamıyorsanız, hata raporu bildirmeden önce lütfen SSS başlığını başlıca okuyun.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>osu!dan ekran görüntüsü almak için F12'ye basabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>İzleyici modunu kullanarak diğerinizi izlemeyi deniyebilirsiniz. F9'a basıp sohbet arayüzünü açın ve bundan faydalanın!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Bir beatmap güncellendiğinde, çevrim içi sıralama modunda olduğunuz sürece size "en son sürüme güncelle" yazısı çıkacaktır. .</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>SSS kısmında bilgi bolluğu var. Cidden, bi' okuyun.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Yeni beatmapleri kolayca bir .osz dosyasının üstüne çift tıklayarak ya da osu! penceresine sürükleyerek yükleyebileceğinizi biliyor muydunuz?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Çevrim-içi olsun olmasın herhangi bir tekarı sıralama ekranında F2ye basarak çıkartabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Eğer "notaların" oynadığınız beatmapte erken veya geç geldiğini hissederseniz, Ayarlar kısmında Universal Offset'i ayarlamayı deneyin.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>En hızlı beatmap bulma yolu basitçe şarkı seçim ekranında şarkının adını/şarkıcıyı/yapıcısını aratmaktır.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Sohbet oyun oynama sırasında otomatik olarak kapatılmaya ayarlanabilir. Sohbet açık olduğunda sağ-alt köşedeki değiştirme tuşlarına bakabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Oyun içerisindeyken sesi fare tekerleğini kullanarak ayarlayabilirsiniz. Eğer isterseniz bu özellik kapatılabilir.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Oyunu fare tekerleğine 'basarak' hızlıca dondurup/devam edebilirsiniz. Eğer isterseniz bu özellik kapatılabilir.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Şarkı seçiminde, hemen skor listesinin üstünde ki sohbet baloncuğuna tıklayarak web linklerine hızlıca erişebilirsiniz.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>osu! tecrübenizi yeni skinler ile özelleştirin! Skinning forumundan skin indirebilirsin.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Oyun-içi sohbeti açmak için F8'e basabilirsiniz. Mevcut komutları öğrenmek için !help veya /help yazabilirsiniz.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Arada mola verdiğinizden emin olun. Elleriniz hayatta osu!nun spinnerlarını çevirmekten başka işlerde de lazım olacak.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Unranked mapleri görmezden gelmeyin. Eğer beğendiğiniz bir tane bulursanız ve yararlı bir yorum bırakırsanız, ranked olma şansları daha çok artar!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Çok oyunculuda diğer oyuncularla beraber oynayabilirsiniz!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Hiç, birisinin nerede yaşadığını merak ettiniz mi? F9'a basın ve kullanıcı panellerinin üstüne gelin!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Şarkı seçim ekranında yenilemek ve diskten yeni şarkı yüklemek için F5'e basın.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Oyun içi herhangi bir yerde ekran görüntüsü alıp otomatik olarak internete yüklemek için Shift+F12'ye basın.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Ayarlar &gt; Giriş kısmından osu!yu oynamak için kullandığınız tuşları değiştirebilirsiniz.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Şarkı seçiminde belirli bir özelliğe göre arama yapabilirsiniz mesela "ar&gt;8 od=9" gibi. Desteklenen anahtar kelimeler: ar, od, hp, cs, bpm, stars, length, ve drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Kısa bir süre Ctrl + R'ye basılı tutup beatmap'i çabucak yeniden deneyin!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Giriş için tıkla!</value>
+  </data>
 </root>

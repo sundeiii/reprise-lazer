@@ -589,4 +589,45 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Žaidėjų nerasta.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Jūs turite {0} mapų!
+osu! įjungtas jau {1}.
+Dabar yra {2}.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekundžių</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Spausk F8/F9 betkada žaidime kad prisijunktum prie osu! Pokalbio.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Jeigu žaidime jūsų pelė juda lėčiau negu turėtu, bandykit pakeisti FPS limita žaidimo nustatymuose arba pabandykit naudoti Pilno ekrano/Letterboxing rėžimus.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Padaryk žaidimo nuotrauka spausdamas F12</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Didink/mažink garsa žaisdamas su pelės ratuku. Tai gali išjunkti žaidimo nustatymuose.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Sustabdyk/tesk žaidima spausdamas pelės ratuka. Tai gali išjunkti žaidimo nustatymuose.</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Ar kadanors susimastei iš kokios šalies yra kitas žaidėjas? Paspausk F9 užvesk pele ant jo slapyvardžio!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Paspausk F5 dainų pasirinkimo skiltyje kad perkrautum saraša ir pridėtum naujas dainas iš disko.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Žaisdamas bet kada gali paspausti Shift+F12 kad padarytum žaidimo nuotrauka ir ją įkeltum į interneta.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Tu gali pakeisti kuriuos klaviatūros klavišus naudoji žaisdamas osu! Tai gali padaryti eidamas į Nustatymus &gt; Įvestis</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Tu gali greitai iš naujo pradėti daina trumpai laikydamas Ctrl+R. Tam gali priskirti bet kurį klaviatūros klaviša (Jieškok Quick Retry klaviatūros nustatymuose)</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Paspausk kad prisijungtum!</value>
+  </data>
 </root>

@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Tidak ada pemain ditemukan.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Anda memiliki {0} beatmap tersedia!
+osu! telah berjalan selama {1}.
+Waktu menunjukkan pukul {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Anda memiliki total {0} beatmap tersedia!
+Mohon masuk terlebih dahulu untuk dapat menggunakan fasilitas online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} detik</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Tambahkan beatmap baru dengan menarik file .osz ke jendela osu!, meng-klik file .osz tersebut dua kali di Windows Explorer, atau memilih "open" ketika mengunduhnya di peramban (browser) Anda.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Anda dapat dengan cepat mengelilingi daftar beatmap yang panjang pada menu pemilihan lagu dengan menahan tombol kiri mouse untuk menarik daftarnya, atau klik kanan untuk dengan cepat mengarah ke bagian tertentu dari daftar.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Tekan F8/F9 dimanapun dalam game untuk bergabung dalam chat osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Klik kanan di beatmap atau klik tombol "Beatmap Options" di menu pemilihan lagu untuk memunculkan menu yang berkaitan dengan pengaturan beatmap.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Jika Anda mengalami lag dalam permainan, cobalah untuk mengatur Batasan FPS di pengaturan atau gunakan mode Fullscreen/Letterbox! Ini mungkin akan membantu!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Untuk kombo yang cepat, cobalah berganti-ganti tombol antara tombol kiri dan kanan mouse, atau gunakan alternatif z/x dan Ctrl/spasi pada keyboard!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Jika Anda tidak bisa memainkan video latar, mohon baca bagian FAQ sepenuhnya sebelum menerbitkan/mem-post sebuah laporan bug!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Anda dapat mengambil screenshot dari dalam osu! dengan menekan F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Cobalah untuk melihat permainan pemain lain dalam mode spectator. Tekan F9 untuk mengaktifkan antarmuka chat yang lebih detil dan memanfaatkan fitur ini!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Jika suatu beatmap telah diperbaharui, selama Anda masih dalam mode ranking online, Anda akan diberikan tombol untuk memperbaharui ke versi terbaru.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Halaman FAQ mengandung banyak informasi berharga yang sayang untuk dilewatkan. Sangat direkomendasikan untuk dibaca!</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Tahukah Anda bahwa Anda bisa menambah beatmap baru dengan mengeklik dua kali pada file .osz atau menariknya ke jendela osu!?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Anda dapat mengekspor replay apapun (online maupun offline) dengan cara menekan F2 pada layar ranking.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Jika Anda merasa 'ketukan-ketukan' (beat) yang ada terdengar terlalu cepat atau lambat di setiap beatmap yang Anda mainkan, cobalah untuk mengatur setelan Offset Audio Universal di menu Options.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Cara tercepat untuk mencari sebuah beatmap adalah dengan mengetikkan judul/nama artis/pembuat map yang ingin Anda cari pada layar pemilihan lagu.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Layar chat dapat diatur agar tertutup secara otomatis ketika Anda sedang bermain. Hal ini dapat diatur via tombol-tombol pengatur yang terletak di kanan bawah layar ketika layar chat sedang terbuka.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Anda dapat mengatur volume lagu ketika sedang bermain dengan roda penggulung (mouse wheel) pada tetikus (mouse) Anda. Hal ini dapat dinonaktifkan via menu Options jika Anda tidak menghendakinya.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Anda dapat dengan cepat menjeda (pause) permainan dengan menekan tombol tengah tetikus (mouse) Anda. Hal ini dapat dinonaktifkan via menu Options jika Anda tidak menghendakinya.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Anda dapat mengakses tautan (link) web secara cepat dengan cara meng-klik ikon chat-bubble pada lagu, di atas daftar nilai.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Percantik tampilan osu! Anda dengan beragam skin-skin menarik yang dapat Anda unduh di sub-forum Skinning!</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Tekan F8 untuk membuka jendela obrolan dalam game. Anda bisa melihat perintah-perintah yang ada dalam obrolan dengan mengetik !help atau /help!</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Pastikan untuk beristirahat secukupnya. Tangan Anda lebih dibutuhkan dalam kehidupan sebenarnya untuk hal-hal yang lebih penting daripada memutar putaran (spinnner) di osu!.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Janganlah mengabaikan map yang belum/tidak di-rank (unranked).  Jika Anda menemukan map unranked yang Anda suka, dan Anda memberikan komentar yang membangun untuk map tersebut, kemungkinan map tersebut di-rank menjadi lebih besar!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Anda bisa bermain bersama pemain lain dalam mode multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Pernah terpikir dari mana seseorang berasal? Tekan F9 dan arahkan kursormu di atas user panel mereka untuk mengetahuinya!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Tekan F5 pada layar pemilihan lagu untuk memuat ulang dan menampilkan lagu-lagu yang baru Anda muat.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Tekan Shift+F12 dimanapun dalam game untuk mengambil screenshot yang akan diunggah secara otomatis ke internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Anda dapat mengubah konfigurasi tombol-tombol yang Anda gunakan untuk bermain osu! dalam menu Options &gt; Masukan (Input).</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Anda dapat mencari beatmap dengan parameter yang spesifik, misalnya "ar&gt;8 od=9". Parameter yang didukung meliputi ar, od, hp, cs, bpm, stars, length, dan drain time (dalam detik).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Tekan kombinasi tombol Ctrl+R atau tombol ~ dalam permainan selama beberapa saat untuk mengulang beatmap (retry) secara cepat!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klik untuk login!</value>
+  </data>
 </root>

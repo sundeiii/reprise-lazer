@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Không tìm thấy người chơi.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Bạn đang có {0} beatmaps!
+osu! đã chạy được {1}.
+Hiện tại đang là {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Hiện tại bạn đang có {0} beatmap!
+Hãy đăng nhập để sử dụng các chức năng online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} giây</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Thêm beatmap mới vào osu! đơn giản bằng cách kéo file osz vào cửa sổ osu!, hoặc double click file ấy, hoặc chọn "open" khi download file từ trình duyệt.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Bạn có thể lướt danh sách beatmap một cách tiện lợi bằng cách giữ chuột trái để kéo danh sách hoặc giữ phải chuột để lướt nhanh.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Nhấn F8/F9 để tham gia Osu! chat!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Nháy chuột phải vào một beatmap hoặc chọn nút "Tùy chỉnh" trong menu Chọn Bài Nhạc, menu hiển thị lên sẽ giúp bạn quản lý beatmap đó.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Nếu có cảm giác trò chơi hoặc chuột bị lag, hãy điều chỉnh Giới hạn frame trong Tùy chỉnh! Có thể nó có tác dụng đấy.</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Đối với những combo quá nhanh, hãy thử sử dụng cả hai nút chuột trái và chuột phải, hay sử dụng phím Z/X!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Nếu bạn không thể xem video, hãy đọc FAQ một cách cẩn thận trước khi báo lỗi!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Chụp ảnh màn hình nhanh trong game bằng cách nhấn phím F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Hãy theo dõi phần chơi của những người chơi khác bằng chế độ Spectator bằng cách nhấn F9, click chuột trái vào người chơi bạn muốn theo dõi và chọn "1. Bắt đầu theo dõi".</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Khi một beatmap được cập nhật, chừng nào bạn còn nằm trong chế độ xếp hạng trực tuyến, bạn sẽ có một nút bấm để cập nhật phiên bản mới nhất của beatmap.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Phần FAQ (Những câu hỏi thường gặp) chứa rất nhiều thông tin. Bạn nên bỏ thời gian ra đọc nó.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Bạn có biết bạn có thể thêm beatmap mới vào osu! rất đơn giản bằng cách nhấp đúp chuột vào tệp .osz hoặc kéo thả nó vào cửa sổ osu! ?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Bạn có thể lưu replay của mình kể khi online hay offline bằng nút F2 tại màn hình kết quả.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Nếu bạn thấy các beatmap đều bị lệch nhịp, hãy thử chỉnh Độ trễ trong Tùy chỉnh.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Cách nhanh nhất để tìm 1 beatmap là đánh 1 phần tên beatmap/nhạc sĩ/người làm map vào ô chọn bài hát.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Các đoạn chat sẽ tự động đóng khi đang chơi. Bạn sẽ thấy nút bật tắt đoạn chat ở phía dưới bên phải màn hình.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Điều chỉnh nhanh âm lượng của trò chơi bằng cách sử dụng bánh trượt của con chuột. Bạn có thể tắt chức năng này trong Tùy chỉnh.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Ngừng/Tiếp tục chơi bằng cách ấn chuột giữa. Bạn có thể tắt chức năng này trong Tùy chỉnh.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Bạn có thể truy cập nhanh vào các liên kết web bằng cách nhấn vào biểu tượng bong bóng chat ở phần chọn bài hát, ngay phía trên danh sách điểm.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Tùy biến trải nghiệm chơi game với giao diện mới! Tải chúng ở Skinning Forum.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Nhấn F8 bất cứ lúc nào để xem bảng tán gẫu trong game. Bạn có thể xem các lệnh trong lúc chat với lệnh !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Hãy nhớ nghỉ ngơi thường xuyên. Tay bạn không chỉ dùng để quay các nốt xoay đâu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Đừng bỏ qua những map chưa được xếp hạng. Nếu bạn thích nó hãy để lại góp ý, sẽ có nhiều khả năng map đó được xếp hạng hơn!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Bạn có thể cùng chơi với những người chơi khác trong chế độ Multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Đã bao giờ bạn thắc mắc một ai đó đến từ đâu? Nhấn F9 và kiểm tra bảng thông tin của họ!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Nhấn F5 tại màn hình chọn nhạc để làm refresh và tải lại các beatmap mới từ đĩa.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Nhấn Shift + F12 ở bất cứ nơi đâu để chụp lại màn hình và tự động tải lên mạng internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Bạn có thể tùy biến các phím mà bạn sử dụng để chơi osu! qua Tùy chọn &gt; Thiết bị nhập</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Bạn có thể tìm những điều kiện cụ thể của một bài nhạc khi chọn bài, như "ar&gt;8 or=9". Hỗ trợ từ khoá: ar, od, hp, cs, bpm, stars, length và drain (thời gian tính bằng giây).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Nhanh chóng chơi lại một beatmap bằng cách nhấn giữ Crtl+R trọng một thời gian ngắn.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Nhấp vào để đăng nhập!</value>
+  </data>
 </root>

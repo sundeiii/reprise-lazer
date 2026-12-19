@@ -589,4 +589,116 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Keine Spieler gefunden.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Du hast momentan {0} Beatmaps!
+osu! läuft bereits seit {1}.
+Es ist im Moment {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Du hast momentan {0} Beatmaps!
+Bitte melde dich an, um alle Funktionen freizuschalten.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} Sekunden</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Du kannst neue Beatmaps importieren, indem du die osz-Datei in das Fenster ziehst, im Explorerfenster doppelklickst oder direkt vom Browser aus von osu! öffnen lässt.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Du kannst auch durch große Listen von Beatmaps einfach und schnell navigieren, indem du sie mit gedrückter linker Maustaste verschiebst oder mit der rechten Maustaste an einen bestimmten Punkt in der Liste springst.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Du kannst überall in osu! F8 oder F9 drücken, um den Chat zu öffnen.</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Ein Rechtsklick auf die Beatmap oder ein Klick auf die Beatmap-Optionen öffnet ein Menü, mit dem du deine Beatmaps organisieren kannst.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Wenn du das Gefühl hast, dass das Spiel oder der Mauszeiger nicht schnell genug auf deine Eingaben reagieren, stelle in den Optionen ein höheres FPS-Limit ein. Das könnte helfen.</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>In schnellen Liedern kannst du beide Maustasten abwechselnd verwenden oder auf die Tastatur wechseln.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Wenn du Probleme damit hast, Videos abzuspielen, informiere dich bitte erst in der Wiki, bevor du einen Bug-Report postest.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Du kannst überall in osu! einen Screenshot aufnehmen, indem du F12 drückst.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Du kannst anderen beim Spielen zusehen indem du den Zuschauer modus nutzt.
+Drücke F9 für die erweiterte Chat-Anzeige und probiere es aus!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Wenn eine neue Version einer Beatmap verfügbar ist, wird an Stelle der Online-Rangliste ein Update-Knopf angezeigt, mit dem du die neueste Version herunterladen kannst.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Das Wiki beinhaltet viele nützliche Informationen. Schau doch mal rein!</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Wusstest du, dass du neue Beatmaps ganz einfach importieren kannst, indem du die Datei doppelklickst oder ins osu!-Fenster ziehst?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Auf der Punkteübersicht kannst du mit F2 ein Replay speichern, egal ob du online oder offline gespielt hast.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Wenn du das Gefühl hast, dass die Beats in jeder Beatmap zu früh oder zu spät kommen, solltest du versuchen, in den Optionen das universelle Audio-Offset anzupassen.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Du kannst eine Beatmap am schnellsten wiederfinden, indem du in der Songauswahl den Interpreten, den Titels oder den Ersteller der Beatmap eintippst.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Der Chat kann automatisch während des Spielens geschlossen werden. Wähle dafür den Schalter in der unteren rechten Ecke, wenn der Chat geöffnet ist.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Im Spiel kannst du mit dem Mausrad die Lautstärke anpassen.
+Wenn du das nicht willst, kannst du dies in den Optionen deaktivieren.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Mit der mittleren Maustaste kannst du ein Lied schnell pausieren oder weitermachen.
+Wenn du das nicht willst, kannst du dies in den Optionen deaktivieren.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Über der Rankliste ist ein Knopf mit einer Sprechblase, mit dem du Schnellzugriff auf diverse Weblinks dieser Beatmap hast.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Passe dein osu! Erlebnis mit neuen Skins an!
+Lade sie vom Skinning Forum herunter.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Du kannst überall F8 drücken, um den In-Game-Chat zu öffnen.
+Tippe "!help" oder "/help" ein, um eine Übersicht über die verfügbaren Befehle zu erhalten.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Lege hin und wieder mal eine Pause ein und gönne deinen Augen und Händen eine Pause. Du könntest sie noch brauchen.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ignoriere nicht gerankte Maps nicht einfach. Wenn du welche findest, die du magst, und Verbesserungsvorschläge hinterlässt, erhöhst du die Wahrscheinlichkeit, dass sie gerankt wird!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Im Multiplayer-Modus kannst du zusammen mit anderen spielen!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Hast du dich schon mal gefragt, woher die ganzen Spieler kommen?
+Drücke F9 und bewege die Maus über ihr User-Panel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Drücke F5 in der Songauswahl, um neue Lieder in deinem Songs-Ordner zu importieren.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Wenn du Shift gedrückt hältst, während du mit F12 einen Screenshot aufnimmst, wird er automatisch ins Internet hochgeladen.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Die Tasten, mit denen du osu! spielst, kannst du unter Optionen &gt; Steuerung anpassen.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Du kannst Beatmaps nach ihren Schwierigkeitseinstellungen filtern, indem du beispielsweise "ar&gt;8 od=9" ins Suchfeld eingibst. Die unterstützten Schlüsselwörter zum Filtern sind: "ar", "od", "hp", "cs", "bpm", "stars", "length" und "drain".</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Wiederhole eine Beatmap direkt, indem du für kurze
+Zeit Strg+R hältst!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klicke, um dich anzumelden!</value>
+  </data>
 </root>

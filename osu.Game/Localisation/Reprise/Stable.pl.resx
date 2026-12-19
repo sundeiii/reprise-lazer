@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nie znaleziono graczy.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Posiadasz {0} map! 
+osu! działa już przez {1}. 
+Jest teraz {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Posiadasz {0} beatmap! 
+Zaloguj się by aktywować funkcje trybu online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekund</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Dodaj nowe beatmapy do osu! poprzez przeciągnięcie pliku .osz do okna, podwójne kliknięcie na niego w eksploratorze Windows lub wybranie "Otwórz", jeżeli pobierasz ją przez przeglądarkę.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Efektywne przewijanie listy beatmap możliwe jest poprzez przytrzymanie lewego przycisku myszy (w celu przeciągnięcia listy) lub prawego (do szybkiego przeskoku).</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Naciśnij F8/F9, by dołączyć do czatu osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Kliknięcie prawego przycisku myszy na beatmapie bądź kliknięcie przycisku "Beatmap Options" w menu wyboru piosenki otworzy menu, które pozwoli ci zarządzać beatmapą.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Jeśli twoja gra lub myszka się zawiesza, spróbuj włączyć limit klatek w opcjach, spróbować Trybu pełnoekranowego czy Letterboxingu. Może pomóc!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>W szybszych momentach mapy możesz używać naprzemiennie obu przycisków myszy lub Z/X na klawiaturze!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Jeśli nie możesz odtwarzać filmów, zajrzyj na wiki zanim zgłosisz błąd!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Zrzuty ekranu w osu! wykonywane są poprzez naciśnięcie F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Tryb widza umożliwia ci oglądanie gry innych - naciśnij F9, by włączyć rozszerzony interfejs czatu i przekonaj się!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Jeśli beatmapa została zaktualizowana, to tak długo jak jesteś online, ujrzysz odpowiedni przycisk umożliwiający pobranie najnowszej wersji.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Wiki to bogactwo informacji. Przeczytaj. Warto.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Czy wiesz, że możesz załadować nowe beatmapy poprzez podwójne kliknięcie na plik .osz lub przeciągnięcie go do uruchomionego okna osu! ?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Możesz wyeksportować powtórkę z gry (online lub offline) poprzez naciśnięcie klawisza F2 na ekranie podsumowującym grę.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Jeśli z jakiegoś powodu klikasz kółka zbyt wcześnie lub zbyt późno w każdej mapie którą grasz, spróbuj ustawić odpowiednie Globalne opóźnienie w opcjach.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Najszybszy sposób znalezienia beatmapy to wpisanie części tytułu, wykonawcy lub twórcy danej beatmapy prosto w menu wyboru piosenek.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Czat może być automatycznie ukrywany podczas gry. Użyj do tego przycisków zlokalizowanych w prawym dolnym rogu ekranu gdy okno czatu jest aktywne.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Kontroluj głośność w grze używając kółka myszy. Jeśli wolisz, tę funkcję możesz wyłączyć w opcjach.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Pauzuj i wznawiaj grę poprzez naciskanie kółka myszy. Jeśli wolisz, tę funkcję możesz wyłączyć w opcjach.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Szybki dostęp do odnośników związanych z beatmapą uzyskasz poprzez kliknięcie dymka znajdującego się nad listą wyników.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Urozmaić swoje wrażenia z osu! używając nowych skórek! Możesz je pobrać z forum z działu Skinning.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Naciśnij F8, by przywołać okno czatu w grze. Dostępne komendy uzyskasz po wpisaniu !help lub /help.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Pamiętaj o częstym robieniu przerw. Twoje ręce nie służą tylko do kręcenia spinnerów!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Nie ignoruj nierankingowych map. Jeśli znajdziesz takie, które lubisz i pozostawisz konstruktywne opinie, to zwiększa się szansa uzyskania na nich statusu rankingowego!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Możesz grać piosenki razem z innymi graczami w trybie wieloosobowym!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Czy kiedykolwiek zastanawiałeś się kto jest skąd? Naciśnij F9 i najedź na ich kartę użytkownika!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Naciśnij F5 w menu wyboru piosenek aby je odświeżyć oraz załadować nowe z dysku.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Naciśnij Shift+F12, by wykonać zrzut ekranu i automatycznie opublikować go online.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Dostosowanie klawiszy dostępne jest w opcjach, w zakładce Sterowanie w Opcjach.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Możesz szukać beatmapy w menu wybierania piosenek z wybranymi parametrami jak np. "ar&gt;8 od=9". Słowa kluczowe to: ar, od, hp, cs, bpm, stars, length i drain (czas w sekundach).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Możesz szybko powtórzyć mapę poprzez przytrzymanie Ctrl+R.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Kliknij, aby się zalogować!</value>
+  </data>
 </root>

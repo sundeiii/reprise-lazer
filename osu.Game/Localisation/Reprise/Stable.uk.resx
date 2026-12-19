@@ -589,4 +589,43 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Гравців не знайдено.</value>
   </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} секунд</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Відкривайте нові мапи osu! перетягуючи файл .osz у вікно гри, просто відкривши його подвійним кліком, або виберіть "Відкрити за допомогою" при завантаженні у вашому браузері.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Ви можете ефективно керувати великими списками мап. Вибрати та переміщати лівою клавішею миші та швидко шукати правою.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Натисни F8/F9 де завгодно в грі щоб приєднатися до чату!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Натисніть правою клавішею на мапі, щоб відкрити список взаємодій із мапою, або ж зайдіть у "опції мапи".</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Якщо у вашій грі відчуваються лаги, спробуйте знизити частоту кадрів в налаштуваннях, це повинно допомогти.</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Для швидких комбо спробуйте швидко перемикатись між лівою та правою клавішею миші, або використовуйте клавіші клавіатури Z/X.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Якщо у вас не відтворюється відео, загляньте у довідку, перш ніж відправляти звіт про помилку!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Для того, щоб зняти скріншот, натисніть F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Спробуйте глянути на гру інших у режимі спостереження. Натисніть F9, щоб зайти у розштрений чат і розпочніть спостереження.</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Якщо мапу оновлено, то з'явиться клавіша про оновлення мапи до останньої версії, як тільки ви з'явитесь онлайн і виберете мапу.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>В довідці чимало інформації про гру. Раджу прочитати.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Натисніть, щоб ввійти!</value>
+  </data>
 </root>

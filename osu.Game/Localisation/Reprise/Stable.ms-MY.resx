@@ -589,4 +589,101 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Tiada pemain ditemui.</value>
   </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} saat</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Tambah beatmap baru ke osu! dengan hanya menyeret fail .osz ke dalam tetingkap, mengklik dua kali di atas fail tersebut dalam windows explorer, atau memilih "open" selepas memuat turun di pelayar internet anda.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Anda boleh mengemudi senarai beatmap yang besar secara efektif dalam pilihan lagu dengan menekan dan menahan butang tetikus kiri untuk menyeret senarai, atau butang kanan untuk carian pantas.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Tekan F8/F9 bila-bila sahaja di mana jua ketika dalam permainan untuk menyertai chat osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Klik-kanan pada beatmap atau klik butang "Tetapan" dalam Pilihan Lagu untuk keluarkan menu dimana anda boleh menguruskan beatmap.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Jika permainan anda atau tetikus anda berasa perlahan, cuba selaraskan Had FPS dalam Tetapan! Ini mungkin membantu!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Untuk kombo laju, cuba tekan secara silih-berganti antara butang kiri dan kanan tetikus, atau gunakan papan kekunci z/x atau ctrl/space!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Jika anda tidak boleh mainkan video, sila baca daftaran Soalan Lazim secara mendalam sebelum membuat aduan!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Ambil syot layar dalam osu! dengan menekan F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Cuba tonton pemain lain yang sedang bermain dengan menggunakan mod penonton. Tekan F9 untuk buka atau tutup paparan chat terperinci dan gunakan kelebihan ini sepenuhnya!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Apabila beatmap telah di kemas kini, selagi anda berada di mod 'online ranking', anda akan ditunjukkan satu butang untuk mengemas kini beatmap anda kepada versi terkini.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Soalan Lazim mengandungi pelbagai maklumat berguna.  Tolonglah baca dulu.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Adakah anda tahu bahawa anda boleh memuatnaik beatmap baru dengan hanya mengklik dua kali pada fail osz atau menyeret fail tersebut ke dalam tetingkap osu! yang terbuka?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Anda boleh mengeksport sebarang siaran ulangan permainan tak kira secara online ataupun offline dengan menekan F2 di skrin kedudukan.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Sekiranya anda rasa 'rentak' bunyi bermain terlalu cepat atau lambat dalam semua beatmap yang anda main, cuba selaraskan Pengimbang Bunyi Sejagat dalam Tetapan.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Cara terpantas untuk mencari beatmap ialah dengan menaip sebahagian tajuk/nama artis/pembuat beatmap terus dalam skrin Pilihan Lagu.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chat boleh ditetapkan untuk ditutup secara automatik ketika dalam permainan. Lihat butang pilihan yang terletak di bahagian bawah kanan skrin apabila tetingkap chat dibuka.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Selaraskan kelantangan bunyi semasa dalam permainan dengan menggunakan roda tetikus. Tetapan ini boleh dilumpuhkan sekiranya diingini.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Berhenti sebentar/Sambung semula permainan dengan segera dengan menekan butang tengah tetikus. Tetapan ini boleh dilumpuhkan sekiranya diingini.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Anda boleh mengakses pautan lawan sesawang dengan segera dengan mengklik ikon bulatan perbualan, di atas senarai markah.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Ubah suai pengalaman osu! anda dengan skin baru!
+Muat turun skin tersebut melalui forum Skinning.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Tekan F8 pada bila-bila masa untuk mengaktifkan tetingkap chat dalam permainan.  Anda boleh memeriksa perintah sedia ada untuk chat dengan menaip !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Pastikan anda sentiasa mengambil masa untuk berehat sekali-sekala. Banyak lagi yang tangan anda perlu buat selain daripada memutar pemutar osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Jangan abaikan map yang 'belum di'rank' '. Jika anda jumpa map yang anda suka dan tinggalkan komen yang membina, map tersebut akan mempunyai peluang yang lebih tinggi untuk di'rank'!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Anda boleh mainkan lagu bersama dengan pemain lain dalam mod multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Teringin nak tahu tempat asal seorang pemain? Tekan F9 dan legarkan tetikus di atas panel pengguna mereka!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Tekan F5 di skrin Pemilih Lagu untuk menyegar semula dan memuat semula sebarang lagu baru daripada cakera.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Tekan Shift+F12 semasa dalam permainan untuk mengambil syot layar dan muatnaikkan syot tersebut ke Internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Anda boleh menukar ketetapan kunci anda untuk bermain osu! di Tetapan &gt; Input.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Anda boleh memilih lagu dari segi kondisi, seperti "ar&gt;8 od=9". Ayat disokong adalah : ar, od, hp, cs, bpm, length dan drain (masa dalam saat).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Cepat-cepat cuba semula beatmap melalui Ctrl+R untuk jangka masa yang cepat!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klik untuk daftar masuk!</value>
+  </data>
 </root>

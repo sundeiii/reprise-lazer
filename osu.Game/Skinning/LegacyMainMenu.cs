@@ -14,6 +14,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Framework.Platform;
 using osu.Framework.Utils;
 using osu.Game.Audio;
@@ -22,6 +23,7 @@ using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Database;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Overlays;
 using osu.Game.Screens.Menu;
@@ -73,17 +75,7 @@ namespace osu.Game.Skinning
             return new Vector2(0.5f + LOGO_OFFSET * unit / screenSize.X, 0.5f);
         }
 
-        private static readonly string[] tips =
-        {
-            "Try watching others as they play using spectator mode.",
-            "You can press F2 in song select to pick a random beatmap.",
-            "Right-click a beatmap in song select for its options.",
-            "Press F1 in song select to choose mods.",
-            "Hold ~ (tilde) during a beatmap to skip its intro.",
-            "You can drag and drop beatmaps and skins onto the game to import them.",
-            "Change your skin from the options to give the game a whole new look.",
-            "Press Ctrl+T to bring the toolbar back if you miss it.",
-        };
+        // Stable's tips are StableStrings.MenuTips (its 30, shown in turn: OsuSetting.StableMenuTip).
 
         private readonly ButtonSystem buttons;
 
@@ -107,7 +99,7 @@ namespace osu.Game.Skinning
 
         private Container buttonLayer = null!;
         private StableLogo stableLogo = null!;
-        private FillFlowContainer<OsuSpriteText> info = null!;
+        private OsuTextFlowContainer info = null!;
         private TruncatingSpriteText nowPlayingText = null!;
 
         // Reprise: the song's title in its original language when the setting prefers it.
@@ -119,18 +111,26 @@ namespace osu.Game.Skinning
         private string titleOf(WorkingBeatmap working) => StableMetadata.ArtistTitle(working.Metadata).GetPreferred(preferOriginal.Value);
         private Sprite nowPlayingBar = null!;
         private Box progress = null!;
-        private OsuSpriteText tip = null!;
+        private OsuTextFlowContainer tip = null!;
+        private Bindable<int> nextTip = null!;
+        private Bindable<bool> showTips = null!;
         private Container corners = null!;
 
         private readonly Dictionary<ButtonSystemState, StableButton[]> levels = new Dictionary<ButtonSystemState, StableButton[]>();
 
         private int beatmapCount;
+        private SkinnableSound menuHit = null!;
         private float fontScreenHeight = 1080;
 
         /// <summary>
         /// Where the corners and the tip are drawn, over the logo (which the game draws above the screens); without one, behind it.
         /// </summary>
         public Container? FrontTarget { get; init; }
+
+        /// <summary>
+        /// Where the tip's drawn: stable's is over its title image (the game's menu banners).
+        /// </summary>
+        public Container? TipTarget { get; init; }
 
         public LegacyMainMenu(ButtonSystem buttons)
         {
@@ -142,11 +142,16 @@ namespace osu.Game.Skinning
         private void load(TextureStore textures, GameHost host, Configuration.OsuConfigManager config)
         {
             permanentSongInfo = config.GetBindable<bool>(Configuration.OsuSetting.StablePermanentSongInfo);
+            nextTip = config.GetBindable<int>(Configuration.OsuSetting.StableMenuTip);
+            showTips = config.GetBindable<bool>(Configuration.OsuSetting.MenuTips);
 
-            beatmapCount = realm.Run(r => r.All<BeatmapSetInfo>().Count(s => !s.DeletePending && !s.Protected));
+            countBeatmaps();
 
             if (host.Window != null)
                 fontScreenHeight = host.Window.ClientSize.Height;
+
+            menuHit = new SkinnableSound(new SampleInfo("menuhit"));
+            AddInternal(menuHit);
 
             levels[ButtonSystemState.TopLevel] = new[]
             {
@@ -159,7 +164,7 @@ namespace osu.Game.Skinning
             levels[ButtonSystemState.Play] = new[]
             {
                 new StableButton(textures, "freeplay", -92.5f, () => enterMode(() => buttons.OnSolo?.Invoke())),
-                new StableButton(textures, "multiplayer", -27.5f, () => buttons.State = ButtonSystemState.Multi, flash: false),
+                new StableButton(textures, "multiplayer", -27.5f, () => buttons.State = ButtonSystemState.Multi),
                 new StableButton(textures, "back", 37.5f, () => buttons.State = ButtonSystemState.TopLevel, flash: false, sample: "menuback"),
             };
 
@@ -179,6 +184,8 @@ namespace osu.Game.Skinning
                 Strategy = DrawSizePreservationStrategy.Minimum,
                 Children = new Drawable[]
                 {
+                    // Stable's flashes up the sides, behind everything.
+                    new StableSideFlashes(),
                     // Behind stable's logo, which follows the game's (above the screens, unseen).
                     buttonLayer = new Container
                     {
@@ -205,27 +212,33 @@ namespace osu.Game.Skinning
                                 Alpha = 0.4f,
                             },
                             new LegacyFooterUser { Position = new Vector2(3 * 1.6f, 2 * 1.6f) },
-                            // "You have ... beatmaps available! / osu! has been running for ... / It is currently ...", size 14 at 210 across.
-                            info = new FillFlowContainer<OsuSpriteText>
+                            // "You have ... beatmaps available! / osu! has been running for ... / It is currently ...", size 14 at 210 across
+                            // (signed out: "Please sign in to enable online facilities."); hidden while the menu's left alone.
+                            info = new OsuTextFlowContainer(t =>
+                            {
+                                t.Font = StableFont.Get(14, screenHeight: fontScreenHeight);
+                                t.Shadow = true;
+                            })
                             {
                                 X = 210 * 1.6f,
                                 AutoSizeAxes = Axes.Both,
-                                Direction = FillDirection.Vertical,
-                                ChildrenEnumerable = Enumerable.Range(0, 3).Select(_ => new OsuSpriteText
-                                {
-                                    Font = StableFont.Get(14, screenHeight: fontScreenHeight),
-                                    Shadow = true,
-                                }),
+                                Alpha = 0,
                             },
-                            // A tip, size 16 across the middle 58 up from the bottom, gone after twelve seconds.
-                            tip = new OsuSpriteText
+                            // A tip, size 16 across the middle 58 up from the bottom (as wide as the screen), from 2.4 seconds in for
+                            // twelve seconds.
+                            tip = new OsuTextFlowContainer(t =>
+                            {
+                                t.Font = StableFont.Get(16, screenHeight: fontScreenHeight);
+                                t.Shadow = true;
+                            })
                             {
                                 Anchor = Anchor.BottomCentre,
                                 Origin = Anchor.TopCentre,
                                 Y = -58 * 1.6f,
+                                RelativeSizeAxes = Axes.X,
+                                AutoSizeAxes = Axes.Y,
+                                TextAnchor = Anchor.TopCentre,
                                 Alpha = 0,
-                                Font = StableFont.Get(16, screenHeight: fontScreenHeight),
-                                Shadow = true,
                             },
                             createNowPlaying(textures),
                             createDirectTab(textures),
@@ -236,6 +249,7 @@ namespace osu.Game.Skinning
             };
 
             FrontTarget?.Add(corners.CreateProxy());
+            TipTarget?.Add(tip.CreateProxy());
         }
 
         protected override void LoadComplete()
@@ -246,10 +260,54 @@ namespace osu.Game.Skinning
             preferOriginal = frameworkConfig.GetBindable<bool>(osu.Framework.Configuration.FrameworkSetting.ShowUnicode);
             beatmap.BindValueChanged(b => showTitle(titleOf(b.NewValue), b.OldValue != null), true);
             preferOriginal.BindValueChanged(_ => showTitle(titleOf(beatmap.Value), false));
+            buttons.OnStableLogo = onLogo;
             onStateChanged(buttons.State);
+            updateInfo(true);
 
-            tip.Text = tips[RNG.Next(tips.Length)];
-            tip.Delay(500).FadeIn(1000).Delay(11000).FadeOut(500);
+            ShowTip();
+        }
+
+        /// <summary>
+        /// Coming back to the menu (stable's is made again each time): the beatmaps counted again and the next tip.
+        /// </summary>
+        public void Refresh()
+        {
+            countBeatmaps();
+            ShowTip();
+        }
+
+        // Stable's: every difficulty.
+        private void countBeatmaps() => beatmapCount = realm.Run(r => r.All<BeatmapSetInfo>().Where(s => !s.DeletePending && !s.Protected).AsEnumerable().Sum(s => s.Beatmaps.Count));
+
+        /// <summary>
+        /// The next of stable's tips (if they're on), fading in 2.4 seconds from now and out twelve seconds after that.
+        /// </summary>
+        public void ShowTip()
+        {
+            tip.ClearTransforms();
+            tip.Alpha = 0;
+
+            if (!showTips.Value)
+                return;
+
+            int index = Math.Clamp(nextTip.Value, 0, StableStrings.MenuTips.Length - 1);
+            nextTip.Value = (index + 1) % StableStrings.MenuTips.Length;
+
+            tip.Text = StableStrings.MenuTips[index];
+            tip.Delay(2400).FadeIn(1000).Delay(11000).FadeOut(500);
+        }
+
+        // Stable's logo, clicked: it squashes a little; while the menu's left alone, that only wakes it (with menuhit).
+        private bool onLogo()
+        {
+            stableLogo.Squash();
+
+            if (!asleep || shownLevel == null)
+                return false;
+
+            menuHit.Play();
+            wake();
+            return true;
         }
 
         private ButtonSystemState? shownLevel;
@@ -292,6 +350,7 @@ namespace osu.Game.Skinning
             }
 
             setIdle(false);
+            updateInfo(false);
         }
 
         private static int depth(ButtonSystemState? level) => level switch
@@ -302,6 +361,7 @@ namespace osu.Game.Skinning
         };
 
         // Stable's: the buttons not chosen slide away left.
+        // (The one clicked stays.)
         private void enterMode(Action? action)
         {
             foreach (var b in levels.Values.SelectMany(l => l))
@@ -315,6 +375,9 @@ namespace osu.Game.Skinning
         private Vector2 lastMousePosition;
         private double lastMovement;
         private bool idle;
+
+        // Left alone (or not opened yet: stable's menu starts so).
+        private bool asleep => idle || shownLevel == null;
 
         private void setIdle(bool value)
         {
@@ -334,6 +397,28 @@ namespace osu.Game.Skinning
                         b.Show(-100 * 1.6f, 350, 400);
                 }
             }
+
+            updateInfo(false);
+        }
+
+        // Stable's: once left alone only a click on the logo (or a key) brings the buttons back, not the mouse.
+        private void wake()
+        {
+            lastMovement = Time.Current;
+            setIdle(false);
+        }
+
+        private bool infoShown;
+
+        private void updateInfo(bool instant)
+        {
+            bool show = !asleep;
+
+            if (show == infoShown && !instant)
+                return;
+
+            infoShown = show;
+            info.FadeTo(show ? 1 : 0, instant ? 0 : 500);
         }
 
         #endregion
@@ -342,6 +427,21 @@ namespace osu.Game.Skinning
         {
             if (e.Repeat)
                 return false;
+
+            // Stable's: left alone, a key of the menu's first only wakes it (with menuhit), though P still opens Play and Q still
+            // quits.
+            if (idle && shownLevel != null && isMenuKey(shownLevel.Value, e.Key))
+            {
+                bool acts = shownLevel == ButtonSystemState.TopLevel && e.Key is Key.P or Key.Q;
+
+                if (!acts)
+                    menuHit.Play();
+
+                wake();
+
+                if (!acts)
+                    return true;
+            }
 
             // Stable's shortcuts.
             switch (shownLevel, e.Key)
@@ -429,6 +529,14 @@ namespace osu.Game.Skinning
             return base.OnKeyDown(e);
         }
 
+        private static bool isMenuKey(ButtonSystemState level, Key key) => level switch
+        {
+            ButtonSystemState.TopLevel => key is Key.P or Key.E or Key.O or Key.D or Key.Q,
+            ButtonSystemState.Play => key is Key.P or Key.M or Key.B,
+            ButtonSystemState.Multi => key is Key.L or Key.R or Key.P or Key.D or Key.B,
+            _ => false,
+        };
+
         protected override void Update()
         {
             base.Update();
@@ -437,46 +545,56 @@ namespace osu.Game.Skinning
             nowPlayingBar.X = nowPlayingText.X - nowPlayingText.DrawWidth - 100 * 1.6f;
             nowPlayingBar.Alpha = nowPlayingText.Alpha;
 
-            var lines = info.Children;
-            lines[0].Text = $"You have {beatmapCount} beatmaps available!";
-            lines[1].Text = $"osu! has been running for {runningFor(Time.Current)}.";
-            lines[2].Text = $"It is currently {DateTime.Now.ToString("h:mm tt", CultureInfo.InvariantCulture)}.";
+            // Once a second, as stable.
+            if (Time.Current - lastInfoUpdate >= 1000 || lastInfoUpdate < 0)
+            {
+                lastInfoUpdate = Time.Current;
+
+                info.Text = string.IsNullOrEmpty(api.ProvidedUsername)
+                    ? StableStrings.MenuInformationOffline(beatmapCount.ToString(CultureInfo.InvariantCulture))
+                    : StableStrings.MenuInformation(beatmapCount.ToString(CultureInfo.InvariantCulture), runningFor(Time.Current),
+                        DateTime.Now.ToShortTimeString());
+            }
 
             var track = music.CurrentTrack;
             progress.Width = track.Length > 0 ? (float)Math.Clamp(track.CurrentTime / track.Length, 0, 1) : 0;
 
-            // Stable's idle: six seconds without the mouse moving (with the buttons out).
+            // Stable's idle: six seconds without the mouse moving (more than 5 a frame) with the buttons out. Moving it then doesn't
+            // bring them back (only the bars).
             var mouse = GetContainingInputManager()?.CurrentState.Mouse.Position ?? Vector2.Zero;
+            bool moved = Vector2.Distance(mouse, lastMousePosition) > 5 * Time.Elapsed / 16.666;
+            lastMousePosition = mouse;
 
-            if (Vector2.DistanceSquared(mouse, lastMousePosition) > 25)
-            {
-                lastMousePosition = mouse;
+            if (moved && !asleep)
                 lastMovement = Time.Current;
-                setIdle(false);
-            }
-            else if (shownLevel != null && Time.Current - lastMovement >= idle_time)
+
+            if (!idle && shownLevel != null && Time.Current - lastMovement > idle_time)
                 setIdle(true);
 
-            // Then the bars and the rest fade away slowly (back quickly); not while the menu's closing or leaving (they're going).
+
+            // The bars and the rest fade away slowly while the mouse is still and the menu's been left six seconds (back quickly when
+            // it moves); not while the menu's closing or leaving (they're going).
             if (buttons.State is not (ButtonSystemState.Exit or ButtonSystemState.EnteringMode) && !corners.Transforms.Any())
             {
-                corners.Alpha = idle && shownLevel != null
+                corners.Alpha = !moved && Time.Current - lastMovement >= idle_time
                     ? Math.Max(0.01f, corners.Alpha - 0.00006f * (float)Time.Elapsed)
                     : Math.Min(1, corners.Alpha + 0.0048f * (float)Time.Elapsed);
             }
         }
 
-        private static string runningFor(double milliseconds)
+        private double lastInfoUpdate = -1;
+
+        private static LocalisableString runningFor(double milliseconds)
         {
             // Stable's: "12 seconds", then "01:23", then "01:02:03".
             var time = TimeSpan.FromMilliseconds(milliseconds);
 
             if (time.TotalHours >= 1)
-                return time.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
+                return $"{(int)time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}";
             if (time.TotalMinutes >= 1)
-                return time.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
+                return $"{time.Minutes:00}:{time.Seconds:00}";
 
-            return $"{(int)time.TotalSeconds} seconds";
+            return StableStrings.MenuRunningSeconds((int)time.TotalSeconds);
         }
 
         // Stable's music bar (from its 2015 source): seven controls 20 apart from the right edge, 11 down (31 while the song's shown),
@@ -501,21 +619,21 @@ namespace osu.Game.Skinning
                 (FontAwesome.Solid.Bars, 16, () => nowPlaying?.ToggleVisibility()),
             };
 
-            musicControls = new Container
-            {
-                Anchor = Anchor.TopRight,
-                Y = control_y,
-                ChildrenEnumerable = controls.Select(c => new MusicControl(c.Icon, c.Action) { X = -c.X * 1.6f }),
-            };
-
+            // (The song's progress moves down with the controls.)
             var seekBar = new SeekBar(music)
             {
-                Anchor = Anchor.TopRight,
-                Position = new Vector2(-143 * 1.6f, 20 * 1.6f),
+                Position = new Vector2(-143 * 1.6f, 20 * 1.6f - control_y),
                 Size = new Vector2(134 * 1.6f, 3 * 1.6f),
             };
 
             progress = seekBar.Fill;
+
+            musicControls = new Container
+            {
+                Anchor = Anchor.TopRight,
+                Y = control_y,
+                ChildrenEnumerable = controls.Select(c => (Drawable)new MusicControl(c.Icon, c.Action) { X = -c.X * 1.6f }).Append(seekBar),
+            };
 
             return new Container
             {
@@ -537,7 +655,6 @@ namespace osu.Game.Skinning
                         Alpha = 0,
                         Font = StableFont.Get(14, screenHeight: fontScreenHeight),
                     },
-                    seekBar,
                     musicControls,
                 }
             };
@@ -611,6 +728,13 @@ namespace osu.Game.Skinning
             {
                 icon.ScaleTo(1, 100, Easing.Out);
                 base.OnHoverLost(e);
+            }
+
+            // Stable's: a little pop when clicked.
+            protected override bool OnClick(ClickEvent e)
+            {
+                icon.ScaleTo(1.1f).ScaleTo(1.2f, 100, Easing.Out);
+                return base.OnClick(e);
             }
         }
 
@@ -693,12 +817,17 @@ namespace osu.Game.Skinning
 
             protected override bool OnHover(HoverEvent e)
             {
-                over?.FadeIn(100);
+                over?.FadeIn(140);
 
                 if (Bounce)
                 {
+                    // Stable's: orange, and a bounce in five steps (to 1.15, 1.05, 1.1, 1.07, settling at 1.085).
                     image.FadeColour(new Color4(255, 179, 59, 255), 100);
-                    image.ScaleTo(1.1f, 540, Easing.OutElastic);
+                    image.ScaleTo(1.15f, 180, Easing.Out)
+                         .Then().ScaleTo(1.05f, 180, Easing.In)
+                         .Then().ScaleTo(1.1f, 180, Easing.Out)
+                         .Then().ScaleTo(1.07f, 180, Easing.In)
+                         .Then().ScaleTo(1.085f, 180, Easing.Out);
                 }
 
                 return true;
@@ -706,9 +835,9 @@ namespace osu.Game.Skinning
 
             protected override void OnHoverLost(HoverLostEvent e)
             {
-                over?.FadeOut(300);
+                over?.FadeOut(140);
                 image.FadeColour(Color4.White, 400);
-                image.ScaleTo(1, 600, Easing.OutQuint);
+                image.ScaleTo(1, 600, Easing.Out);
                 base.OnHoverLost(e);
             }
         }
@@ -718,6 +847,9 @@ namespace osu.Game.Skinning
             base.Dispose(isDisposing);
             buttons.StateChanged -= onStateChanged;
             buttons.StableIdle = false;
+
+            if (buttons.OnStableLogo == onLogo)
+                buttons.OnStableLogo = null;
         }
 
         /// <summary>
@@ -734,6 +866,9 @@ namespace osu.Game.Skinning
             private readonly SkinnableSound clickSound;
 
             private bool shown;
+
+            // Being clicked: stable leaves the clicked button where it is as the menu's left.
+            private bool clicked;
 
             public StableButton(TextureStore textures, string name, float y, Action action, bool flash = true, string sample = "menuhit")
             {
@@ -785,7 +920,7 @@ namespace osu.Game.Skinning
 
             public void Leave()
             {
-                if (!shown)
+                if (!shown || clicked)
                     return;
 
                 shown = false;
@@ -805,7 +940,7 @@ namespace osu.Game.Skinning
                 over.FadeOut(500);
 
                 if (shown)
-                    this.MoveTo(basePosition, 400, Easing.Out);
+                    this.MoveTo(basePosition, 400, Easing.OutCubic);
 
                 base.OnHoverLost(e);
             }
@@ -830,7 +965,16 @@ namespace osu.Game.Skinning
                     copy.FadeOut(500).Expire();
                 }
 
-                return base.OnClick(e);
+                clicked = true;
+
+                try
+                {
+                    return base.OnClick(e);
+                }
+                finally
+                {
+                    clicked = false;
+                }
             }
         }
 
@@ -843,7 +987,11 @@ namespace osu.Game.Skinning
             private readonly ButtonSystem buttons;
             private readonly Container logoContainer;
             private readonly Sprite logoSprite;
+            private readonly Sprite glow;
             private readonly Texture? shockwave;
+
+            // Stable's loudness (0.6 to 1 with the music, 1 in kiai), smoothed: how bright the glow and the shockwaves are.
+            private float loudness = 0.5f;
 
             public Sprite Image => logoSprite;
 
@@ -864,14 +1012,29 @@ namespace osu.Game.Skinning
                 {
                     Origin = Anchor.Centre,
                     Size = new Vector2(logo_image_size),
-                    Child = logoSprite = new Sprite
+                    Children = new Drawable[]
                     {
-                        Anchor = Anchor.Centre,
-                        Origin = Anchor.Centre,
-                        RelativeSizeAxes = Axes.Both,
-                        Texture = textures.Get(@"Stable/menu-osu@2x"),
+                        logoSprite = new Sprite
+                        {
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            RelativeSizeAxes = Axes.Both,
+                            Texture = textures.Get(@"Stable/menu-osu@2x"),
+                        },
+                        // Stable's second "menu-osu" over it, growing and fading with each beat (additive in kiai).
+                        glow = new Sprite
+                        {
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            RelativeSizeAxes = Axes.Both,
+                            Texture = textures.Get(@"Stable/menu-osu@2x"),
+                            Alpha = 0,
+                        },
                     },
                 };
+
+                // Over the logo: stable's kiai stars.
+                AddInternal(new StableKiaiStars());
             }
 
             protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
@@ -892,10 +1055,11 @@ namespace osu.Game.Skinning
                     Size = logoContainer.Size * logoSprite.Scale,
                     Texture = shockwave,
                     Blending = BlendingParameters.Additive,
-                    Alpha = 0.1f * (0.6f + 0.4f * Math.Clamp(averageAmplitude, 0, 1)),
+                    Alpha = 0.1f * loudness,
                 };
 
-                AddInternal(ring);
+                // (Behind the logo.)
+                AddInternal(ring.With(r => r.Depth = 1));
                 ring.ScaleTo(1.4f, 1000, Easing.Out).FadeOut(1000).Expire();
             }
 
@@ -923,12 +1087,37 @@ namespace osu.Game.Skinning
                 float smoothing = (float)Math.Pow(0.5, Time.Elapsed / 16.666);
                 pulse = pulse * smoothing + target * (1 - smoothing);
 
-                hoverBoost = logo.IsHovered
-                    ? Math.Min(0.1f, hoverBoost + 0.0007f * (float)Time.Elapsed)
-                    : Math.Max(0, hoverBoost - 0.0007f * (float)Time.Elapsed);
+                // Stable's: up to 0.1 bigger under the mouse, back when it leaves (a squash from a click comes back up either way).
+                float step = 0.00072f * (float)Time.Elapsed;
+                hoverBoost = !logo.IsHovered && hoverBoost >= 0
+                    ? Math.Max(0, hoverBoost - step)
+                    : Math.Min(0.1f, hoverBoost + step);
 
-                logoSprite.Scale = new Vector2(1.05f + hoverBoost - 0.05f * pulse);
+                var track = BeatSyncSource.Clock;
+                bool kiai = IsKiaiTime && track?.IsRunning == true;
+
+                if (track?.IsRunning == true)
+                {
+                    var levels = BeatSyncSource.CurrentAmplitudes;
+                    float level = (levels.LeftChannel + levels.RightChannel) * 32768;
+                    float loudnessTarget = kiai ? 1 : 0.6f + Math.Clamp((level - 30000) / 35536, 0, 1) * 0.4f;
+                    float keep = (float)Math.Pow(0.8, Time.Elapsed / 16.666);
+                    loudness = loudness * keep + loudnessTarget * (1 - keep);
+                }
+
+                // Stable eases these in (quadratically) from the beat's pulse.
+                float eased = pulse * (2 - pulse);
+
+                logoSprite.Scale = new Vector2(1.05f + hoverBoost - 0.05f * eased);
+                glow.Scale = new Vector2(1.05f + hoverBoost + 0.03f * eased);
+                glow.Alpha = (kiai ? 0.1f : 0.4f) * (1 - eased) * loudness;
+                glow.Blending = kiai ? BlendingParameters.Additive : BlendingParameters.Inherit;
             }
+
+            /// <summary>
+            /// Stable's logo, clicked: a little smaller for a moment.
+            /// </summary>
+            public void Squash() => hoverBoost -= 0.08f;
         }
     }
 }

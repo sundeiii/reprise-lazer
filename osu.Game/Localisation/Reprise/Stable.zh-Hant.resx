@@ -589,4 +589,112 @@
   <data name="no_players_found" xml:space="preserve">
     <value>找不到玩家。</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>你共有 {0} 張圖譜！
+osu! 已經運行了 {1}。
+現在時間是{2}。</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>你共有 {0} 張圖譜！
+請先登入以啟用線上功能。</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>想給 osu! 加張新圖嗎？你可以直接在 .osz 檔案上按兩下，或是把它拖曳進 osu! 的視窗中，也可以在下載圖時選擇「開啟」！</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>你可以透過按住左鍵拖拉以更有效率地瀏覽歌曲選單，按住右鍵還能拖得更快。</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>按下 F8 / F9 就可以打開 osu! 的內建聊天室！</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>在歌曲列表的圖上按下右鍵，或點擊畫面最下方的 Beatmap Options（圖譜選項）就會顯示該圖的操作選單。</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>如果你覺得 osu! 或是滑鼠會延遲，到設定中調一下 FPS 限制，或者啟用全螢幕模式吧！同時也別忘了還有「畫面黑邊」這項功能。設定過後應該會好一點！</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>試著輪流按滑鼠左、右鍵，或鍵盤的 z / x 來對付連打！</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>如果看不到背景影片，在到論壇回報 Bug 之前請先參閱一下 Wiki！</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>按下 F12 給 osu! 拍張照吧。</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>試試用觀察模式看別人玩吧。按下 F9 打開玩家列表，然後點擊對方的玩家面版即可使用這項功能！</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>只要你有登入，當圖有更新時，就可以按旁邊的按鈕進行更新。</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Wiki 裡有很豐富的資訊，遊戲時若有疑問，可去點閱。</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>你知道要加入新圖只需輕易地在 osz 檔上按兩下，或把它拖曳進正在執行的 osu! 視窗中就好了嗎？</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>無論是線上玩或是單機玩，在成績畫面中按下 F2 都能匯出重播。</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>如果發現你玩任何圖時打擊音效都偏早或偏晚，試試在設定中調整整體 Offset。</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>選歌時，輸入曲名 / 演出者名 / 作圖者名的一部分就可以快速找到你想玩的圖。</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>聊天視窗可以在遊戲時自動關閉。開啟聊天視窗後，就可以看見右下角有個 Hide Chat（隱藏聊天視窗）功能。</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>在遊戲中可以滾動滑鼠滾輪來調整音量。
+這功能可以在設定中停用。</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>按下滑鼠滾輪可以快速暫停 / 繼續遊戲。這功能可以在設定中停用。</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>在歌曲選單中，你可以點擊排行榜上方的對話框圖示快速連結至其網頁。</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>來打扮一下你的 osu! 吧！官方論壇的 Skinning 版有很多 Skin 可供下載。</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>按下 F8 以開啟遊戲中的聊天室。輸入 !help 或 /help 可以查看在聊天室中可用的指令。</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>記得多多休息。你的雙手得為你效勞一生，別把它們全耗在 osu! 的轉盤上了。</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>別忽略還沒 Rank 的圖。如果你為喜歡的圖留下具建設性的意見，它們將有更大的機會成為 Ranked 圖！</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>你可以在 Multi（多人）模式中和其他玩家一起玩！</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>想知道某人住哪裡嗎？按下 F9 然後把游標移到他的玩家面版上試試！</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>在歌曲選單按下 F5 即可重新整理並從硬碟中讀取新的歌曲。</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>在遊戲中隨時都能按下 Shift+F12 進行擷圖並自動上傳。</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>在設定 &gt; 輸入中可以設定你自己習慣的按鍵來玩 osu! 。</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>在歌曲選單搜尋時，你可以設定搜尋條件。像這樣：ar&gt;8 od=9。
+可使用的關鍵字有：ar、od、hp、cs、bpm、stars、length（歌曲長度） 以及 drain（實際遊玩長度）。
+用最後兩者搜尋時請輸入秒數。</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>遊戲中按住 Ctrl+R，可以立即重玩！</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>點此登入！</value>
+  </data>
 </root>

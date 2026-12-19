@@ -306,6 +306,61 @@ namespace osu.Game.Localisation
         /// <summary>"This beatmap: {0}"</summary>
         public static LocalisableString ThisBeatmap(LocalisableString title) => get(@"this_beatmap", @"This beatmap: {0}", title);
 
+        // ---- Main menu ----
+
+        /// <summary>The player panel with no one logged in.</summary>
+        public static LocalisableString Guest => get(@"guest", @"Guest");
+
+        public static LocalisableString ClickToSignIn => get(@"click_to_sign_in", @"Click to sign in!");
+
+        /// <summary>"You have {0} beatmaps available!\nosu! has been running for {1}.\nIt is currently {2}."</summary>
+        public static LocalisableString MenuInformation(string beatmaps, LocalisableString running, string time) =>
+            get(@"menu_information", "You have {0} beatmaps available!\nosu! has been running for {1}.\nIt is currently {2}.", beatmaps, running, time);
+
+        /// <summary>"You have {0} beatmaps available!\nPlease sign in to enable online facilities."</summary>
+        public static LocalisableString MenuInformationOffline(string beatmaps) =>
+            get(@"menu_information_offline", "You have {0} beatmaps available!\nPlease sign in to enable online facilities.", beatmaps);
+
+        /// <summary>"{0} seconds"</summary>
+        public static LocalisableString MenuRunningSeconds(int seconds) => get(@"menu_running_seconds", @"{0} seconds", seconds);
+
+        /// <summary>
+        /// osu!stable's 30 main menu tips, in its order.
+        /// </summary>
+        public static readonly LocalisableString[] MenuTips =
+        {
+            get(@"menu_tip_1", @"Add new beatmaps to osu! by simply dragging the .osz file into the window, double-clicking it in Windows Explorer, or choosing ""open"" when downloading in your browser."),
+            get(@"menu_tip_2", @"You can efficiently navigate large lists of beatmaps in song select by holding left-mouse to drag the list, or right-mouse to quick-seek."),
+            get(@"menu_tip_3", @"Press F8/F9 anywhere in game to join osu! chat!"),
+            get(@"menu_tip_4", @"Right-clicking on a beatmap or click the ""Beatmap Options"" button in Song Selection will bring up a menu which allows you to manage the beatmap."),
+            get(@"menu_tip_5", @"If your game or mouse feels laggy, try toggling the Framerate Limit in Options or using Fullscreen mode/Letterboxing! It might just help!"),
+            get(@"menu_tip_6", @"For fast combos, try toggling between left and right mouse button, or use keyboard alternative Z/X!"),
+            get(@"menu_tip_7", @"If you can't play videos, take a look at the wiki before posting a bug report!"),
+            get(@"menu_tip_8", @"Take a screenshot from within osu! by hitting F12."),
+            get(@"menu_tip_9", @"Try watching others as they play using spectator mode. Hit F9 to toggle the extended chat interface and utilise this!"),
+            get(@"menu_tip_10", @"When a beatmap has been updated, as long as you are in online ranking mode you will be given a button to update to the latest version."),
+            get(@"menu_tip_11", @"The wiki has a wealth of information in it. Seriously, read it."),
+            get(@"menu_tip_12", @"Did you know you can load new beatmaps by simply double-clicking on an osz file or dragging it into a running osu! window?"),
+            get(@"menu_tip_13", @"You can export any replay whether it be online or offline by hitting F2 at the ranking screen."),
+            get(@"menu_tip_14", @"If you find that the 'beats' sound too early or late in every beatmap you play, try adjusting the Universal Offset in Options."),
+            get(@"menu_tip_15", @"The fastest way to find a beatmap is to simply type part of its title/artist/creator directly into the song select screen."),
+            get(@"menu_tip_16", @"Chat can be set to automatically close during gameplay. See the toggle-buttons located at the bottom-right of the screen when chat is open."),
+            get(@"menu_tip_17", @"Adjust the volume in-game using the mouse-wheel. This can be disabled in options if you wish."),
+            get(@"menu_tip_18", @"Pause/unpause the game quickly by hitting the middle mouse-button. This can be disabled in options if you wish."),
+            get(@"menu_tip_19", @"You can gain quick access to web links by clicking the chat-bubble icon in song select, just above the score listings."),
+            get(@"menu_tip_20", @"Customize your osu! experience with new skins! Download them from the Skinning forum."),
+            get(@"menu_tip_21", @"Hit F8 at any time to activate the in-game chat window. You can check out the commands available in chat by typing !help or /help"),
+            get(@"menu_tip_22", @"Make sure to take breaks every so often. Your hands have to serve you in life for more than just osu! spinners."),
+            get(@"menu_tip_23", @"Don't ignore unranked maps. If you find some you like and leave constructive comments, there is a much higher chance of them being ranked!"),
+            get(@"menu_tip_24", @"You can play songs together with other players in multiplayer mode!"),
+            get(@"menu_tip_25", @"Ever wondered where someone was from? Hit F9 and hover their user panel!"),
+            get(@"menu_tip_26", @"Hit F5 at the song select screen to refresh and load any new songs from disk."),
+            get(@"menu_tip_27", @"Hit Shift+F12 anywhere in-game to take a screenshot and automatically upload it to the internet."),
+            get(@"menu_tip_28", @"You can customise the keys you use to play osu! under Options > Input."),
+            get(@"menu_tip_29", @"You can search for specific conditions at song select, like ""ar>8 od=9"". Supported keywords are: ar, od, hp, cs, bpm, length and drain (time in seconds)."),
+            get(@"menu_tip_30", @"Quickly retry a beatmap by holding Ctrl+R for a short time! You can also use a custom key (see Quick Retry in Keyboard Bindings)."),
+        };
+
         private static LocalisableString get(string key, string english, params object?[] args) => new TranslatableString($@"{prefix}:{key}", english, args);
     }
 }

@@ -589,4 +589,121 @@
   <data name="no_players_found" xml:space="preserve">
     <value>No se encontraron jugadores.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>¡Tienes un total de {0} mapas!
+Duración de la sesión actual: {1}
+Hora actual: {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>¡Tienes un total de {0} mapas!
+Inicia sesión para desbloquear todas las opciones.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} segundos</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Añade nuevos mapas a osu! arrastrando un archivo .osz a la ventana,
+haciendo doble clic sobre él, o eligiendo "abrir" cuando lo descargues
+en tu navegador.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Puedes desplazar largas listas de mapas en el listado de selección de canciones
+si arrastras la lista manteniendo pulsado el botón izquierdo del ratón,
+o puedes pulsar el botón derecho para realizar un vistazo rápido.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Pulsa F8/F9 en cualquier momento para unirte al chat de osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Haciendo clic derecho en un mapa o haciendo clic en el botón "Opciones"
+en el listado de selección de canciones se desplegará un menú
+que te permite gestionar el mapa.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Si notas ralentizaciones al jugar, puedes modificar el límite de fotogramas por segundo
+en el menú de opciones y activar el modo Pantalla completa/Panorámica con bandas. Podría ayudar.</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>¡En combos rápidos, intenta alternar entre el botón izquierdo y el derecho del ratón, o usa Z/X en tu teclado!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Si no puedes reproducir vídeos, lee el FAQ y la Wiki antes de publicar un mensaje en el foro.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Puedes hacer una captura de pantalla pulsando F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Observa como juegan otros usuarios con el modo espectador.
+¡Pulsa F9 para abrir la interfaz de chat extendida y busca esta opción!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Cuando se actualiza un mapa que ya has descargado puedes actualizarlo haciendo clic en el botón de actualizar mapa.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Las FAQ y la Wiki contienen muchísima información útil. En serio, léelas.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>¿Sabías que puedes cargar nuevos mapas haciendo doble clic en un archivo .osz
+o arrastrándolo a la ventana de osu!?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Puedes exportar una repetición tanto online como local pulsando F2 en la pantalla del ranking.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Si te parece que el ritmo está descompensado en todos los mapas que juegas,
+intenta ajustar la compensación global en las opciones.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Si quieres buscar un mapa, la mejor opción es escribir el título, el autor, o el creador
+en la pantalla de selección de canciones.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Puedes hacer que el chat se oculte automáticamente cuando juegas. Busca esta función en la esquina inferior derecha de la pantalla, cuando el chat esté abierto.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Puedes ajustar el volumen con la rueda del ratón en cualquier momento. Esta opción puede deshabilitarse desde el menú de configuración.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Puedes poner la partida en pausa pulsando el botón central del ratón. Esta opción puede deshabilitarse desde el menú de configuración.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Puedes acceder a la página web de una canción haciendo clic en el icono de diálogo en el listado de mapas, encima de la tabla de puntuaciones.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>¡Personaliza tu experiencia en osu! con nuevas skins! Descárgalas desde el subforo "Skinning".</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Pulsa F8 para abrir la ventana del chat mientras juegas. Puedes ver los comandos del chat si escribes !help.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>¡Asegúrate de descansar de vez en cuando! Tus manos también deberían hacer otras cosas además de jugar a osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>No ignores los mapas no rankeados. Si encuentras alguno que te guste y dejas comentarios constructivos, habrá más posibilidades de que se rankee en el futuro.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>¡Juega partidas con otros usuarios en el modo multijugador!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>¿Quieres saber de dónde es algún usuario? Pulsa F9 y pon tu cursor sobre su perfil.</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Pulsa F5 en el menú de selección de canciones para actualizar la lista de mapas.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Pulsa Shift+F12 para hacer una captura de pantalla y subirla automáticamente a Internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Puedes configurar las teclas que utilizas para jugar en el menú Opciones &gt; Controles.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Puedes utilizar expresiones como "ar&gt;8 od=9" para buscar canciones. 
+Palabras clave existentes: ar, od, hp, cs, bpm, stars, length, drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Reintenta un mapa pulsando Ctrl+R durante unos instantes.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>¡Haz clic para iniciar sesión!</value>
+  </data>
 </root>

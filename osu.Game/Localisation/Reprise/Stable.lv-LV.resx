@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Spēlētāji netika atrasti.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Tev ir pieejamas {0} bītmapes!
+osu! ir ieslēgts {1}.
+Pašlaik ir {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Tev ir pieejamas {0} bītmapes!
+Lūdzu, ielogojies, lai ieslēgtu onlaina iekārtas.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekundes</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Pievieno jaunas bītmapes, ievelkot .osz failu osu! logā, dubultklišķinot to, vai izvēloties "atvērt", lejupielādējot savā pārlūkprogrammā.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Tu vari efektīvi navigēt dziesmu izvelnē lielu sarakstu ar bītkartēm, turot kreiso peles pogu, lai vilktu sarakstu, vai labo peles pogu, lai ātri meklētu.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Nospied F8/F9, lai pievienotos osu! čatam!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Ar labo pogu uzklikšķinot uz bītmapi vai "Bītmapes iespējas" dziesmu izvelnē, atvērsies iespējas, kas tev ļaus menedžēt bītmapi.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Ja šķiet, ka tava spēle vai pele ir vilcinoša, mēģini pamainīt FPS limitu iekš opcijām! Tas varētu palīdzēt!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Priekš ātriem kombo mēģini alternēt starp kreiso un labo klikšķi vai, izmantojot tastatūru, starp z un x / ctrl un space!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Ja tu nevari atskaņot video, lūdzu, pirms ziņo par bagu, izlasi FAQ ierakstu.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Uzņem osu! ekrānšāviņu, nospiežot F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Skaties citus spēlējam, izmantojot skatītāju režīmu. Nospied F9, lai ieslēgtu paplašinātu čata interfeisu un utalizētu to!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Kad bītmape tiek atjaunināta, atrodoties onlaina rankinga režīmā, tev būs pieejama poga, lai atjauninātu to uz jaunāko versiju.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Iekš FAQ ir daudz informācijas. Nopietni, izlasi to.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Vai zināji, ka tu vari ielādēt jaunas bītmapes vienkārši dubultklikšķinot uz osz failu vai ievelkot to osu! logā?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Tu vari eksportēt jebkuru atkārtojumu neatkarīgi no tā, vai tas ir onlainā vai oflainā, nospiežot F2 rezultāta logā.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Ja tev škiet, ka visās bītmapēs 'bīti' skan par agru vai par vēlu, mēģini noregulēt universālo ofsetu iekš opcijām.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Ātrākais veids, kā atrast bītmapi, ir vienkārši ierakstot daļu no tās nosaukuma/izpildītāja/veidotāja tieši dziesmu izvēlnes logā.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Čatu var uzlikt, lai tas automātiski aizvērtos spēles laikā. Kad čats ir atvērts, meklē ieslēgšanas pogu, kas atrodama ekrāna apakšējā labajā stūrī.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Tu vari noregulēt skaņu spēlē, izmantojot peles riteni. Opcijās šo iespēju var atslēgt.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Tu vari ātri nopauzēt/atsākt spēli, nospiežot vidējo peles pogu. Opcijās šo iespēju var atslēgt.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Tu vari ātri piekļūt tīmekļa saitēm, klikšķinot uz čata-burbuļa ikonas dziesmu izvelnē, tieši virs rezultātu saraksta.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Personalizē savu osu! pieredzi ar jauniem skiniem! Lejupielādē tos no Skinning foruma.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Nospied F8 jebkurā brīdī, lai aktivizētu iekšspēles čata logu. Tu vari pārbaudīt pieejamās čata komandas, rakstot !help vai /help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Pārliecinies, ka tu ik pa brīdim paņem pārtraukumu.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Neignorē nerankotās kartes. Ja tu atrod kādu, kas tev patīk, atstāj konstruktīvus komentārus.Tai būs lielāka iespēja kļūt rankotai!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Tu vari spēlēt dziesmas kopā ar citiem spēlētājiem daudzspēlētāju režīmā!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Jebkad esi brīniejies, kur kāds dzīvo? Nospied F9 un novietu kursoru uz viņa lietotāja paneli!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Nospied F5 dziesmu izvelnē, lai atsvaidzinātu un ielādētu visas jaunās dziesmas.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Nospied Shift+F12 jebkur spēlē, lai uzņemtu ekrānšāviņu un automātiski augšupielādētu to internetā.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Tu vari personalizēt taustiņus, kurus tu izmanto, lai spēlētu osu!, zem Opcijas &gt; Ievade.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Tu vari meklēt specifiskas kondīcijas dziesmu izvēlnē, kā "ar&gt;8 od=9". Atbalstītie atslēgvārdi ir: ar, od, hp, cs, bpm, stars, length un drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Ātri restartē bītmapi, torot Ctrl+R uz īsu laiku!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Uzklikšķini, lai ielogotos!</value>
+  </data>
 </root>

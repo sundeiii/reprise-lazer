@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Inga spelare hittades.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Du har {0} beatmaps tillgängliga! 
+osu! har körts i {1}. 
+Klockan är just nu {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Du har {0} beatmaps tillgängliga! 
+Var snäll och logga in för att möjliggöra online service.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekunder</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Lägg till en ny beatmap till osu! genom att dra in .osz filen in till fönstret, dubbelklicka på den i windows explorer, eller öppna den efter nedladdningen i din browser.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Du kan lätt navigera genom alla beatmaps i sångväljarsektionen genom att hålla ner vänster musknapp för att dra listan, eller höger musknapp för att snabbt dra igenom listan.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Tryck F8/F9 någonstans i spelet för att delta i osu! chatten!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Högerklicka på en beatmap eller klicka på "Beatmap Options" i låtlistan för att ta fram en meny där du kan hantera beatmappen.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Om osu! eller muspekaren känns trög eller laggig, försök växla FPS-begränsaren i inställningarna! Det är möjligt att det hjälper!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>För snabba kombos, pröva att växla mellan vänster och höger musknapp, eller använd tangentbordets alternativ z/x!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Om du inte kan starta upp videos i beatmaps, ta en titt på osu!-wikin innan du skickar en felrapport!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Ta en skärmdump någonstans i osu! genom att trycka på F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Titta gärna på andra som spelar genom åskådarläget. Tryck F9 för att växla till det utökade chatt-gränssnittet och använda det!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>När en beatmap har uppdaterats kommer du automatiskt bli tillfrågad att uppdatera till den senaste versionen så länge du är online.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Osu!-wikin har en stor mängd information i sig. Allvarligt, läs den.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Visste du att du kan ladda nya beatmaps genom att helt enkelt dubbelklicka på en .osz fil eller dra in den till osu!-fönstret?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Du kan exportera replays oavsett om du är online eller offline genom att trycka F2 i rankingskärmen.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Om du tycker att "takterna" låter för tidigt eller sent i varje beatmap du spelar, så kan du försöka justera den Universiella Offseten i inställningarna.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Det snabbaste sättet att hitta en beatmap är att helt enkelt skriva en del av titeleln/artisten/skaparen direkt i låtväljarlistan.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chatten kan ställas in så att den automatiskt stängs ner under spelets gång. Se på växlingsknapparna längst ner till höger på skärmen när chatten är öppen.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Justera volymen i spelet med hjälp av mushjulet. Detta kan stängas av i inställningarna om du så vill.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Pausa/fortsätt spelet snabbt genom att trycka på mitten-musknappen. Detta kan stängas av i inställningarna om du så vill.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Du kan få en snabb tillgång till webblänkar genom att klicka på chatt-bubblan i låtväljarlistan, precis ovanför poänglistan.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Förändra din osu! upplevelse med nya skins! Hittas på Skinning forumet.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Tryck F8 när som helst för att aktivera spelets chattfönster. Du kan kolla in de kommandon som finns tillgängliga i chatten genom att skriva !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Se till att ta pauser då och då. Händerna behöver tjäna dig i livet för mer än bara osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ignorera inte orankade beatmaps. Om du hittar några du gillar och lämnar konstruktiva kommentarer, så finns det en mycket större chans att de blir rankade!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Du kan spela låtar tillsammans med andra spelare i multiplayer-läget!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Någonsin undrat var någon kommer ifrån? Tryck F9 och för musen över deras användarpanel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Tryck F5 i låtväljarlistan för att uppdatera och ladda nya låtar från datorn.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Tryck Shift+F12 varsomhelst i spelet för att ta en skärmdump och automatiskt ladda upp den till internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Du kan anpassa knapparna du använder för att spela osu! under Inställningar &gt; Inmatning.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Du kan söka efter beatmaps med specifika villkor i låtväljarlistan, som "ar&gt;8 od=9". De stöttade nyckelorden är: ar, od, hp, cs, bpm, stars, length och drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Du kan snabbt starta om en beatmap genom att hålla ner Ctrl+R för en kort stund!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klicka för att logga in!</value>
+  </data>
 </root>

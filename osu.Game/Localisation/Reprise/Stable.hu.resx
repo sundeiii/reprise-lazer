@@ -589,4 +589,111 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nincs találat a játékosok között.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>{0} beatmap áll rendelkezésre!
+Az osu! ennyi ideje fut: {1}.
+A jelenlegi idő: {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>{0} beatmap áll rendelkezésre!
+Kérlek jelentkezz be, hogy elérd az online funkciókat.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} másodperc</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Adj hozzá osu!-hoz új beatmapeket egyszerűen az .osz fájl ablakba való behúzásával, dupla kattintással a windows böngészőben, vagy a "megnyitás" kiválasztásával a böngésző letöltéseinél.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Zene választásnál hatékonyan irányíthatod a hosszú beatmap listát, ha a bal egérgombot lenyomva tartod, ezáltal megragadod a listát, vagy jobb egérgomb gyors-kereséshez.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Nyomj F8/F9-et akárhol az osu! chatjéhez való csatlakozáshoz!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Jobb-katt egy beatmapen, vagy egy kattintás a "Beállítások" gombon a Zene Választásnál, és egy menü fog megjelenni, ami engedélyezi, hogy kezeld a beatmapet.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Ha úgy tűnik, hogy laggol a játék vagy az egered, próbáld megváltoztatni a Képkocka korlátozót a beállításokban! Ez talán segít!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Gyors combókhoz próbáld meg váltogani a jobb és a bal egérgombot, vagy használd a billentyűzeten a y/x-et vagy a ctrl/space-t!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Ha nem tudsz videókat lejátszani olvasd végig a GYIK-et, mielőtt hibát jelentenél.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Az osu!-n belül képernyőképet az F12 lenyomásával készíthetsz.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Próbálj másokat nézni játék közben a néző mód használatával. Üss F9-et a bővített chat felületének be- és kikapcsolásához, és hasznosítsd!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Ha egy beatmapet frissítettek, akkor globális helyezés módban rendelkezésedre fog állni egy gomb, amivel frissíthetsz a legutóbbi verzióra.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>A GYIK információkban gazdag. Komolyan, olvasd el.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Tudtad, hogy könnyedén tölthetsz be új beatmapeket, ha egy .osz fájlra duplán kattintasz vagy behúzod az épp futó osu! ablakba?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Kimenthetsz bármilyen visszajátszást attól függetlenül, hogy online vagy offline, ha F2-t ütsz a rank (eredmény) képernyőn.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Ha úgy találod, hogy az ütemhangok túl koraiak vagy késeiek minden beatmapen amin játszol, próbáld meg szabályozni az Általános Hang Eltolást a beállításokban.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Ahhoz, hogy a leggyorsabban megtalálj egy beatmapet, egyszerűen csak írj be egy részletet a címből/előadóból/készítőből közvetlenül a zene választás képernyőjénél.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>A chatet be lehet állítani úgy, hogy automatikusan bezáródjon játék alatt. Figyeld a kapcsológombokat a képernyő jobb alsó részében, amikor a chat nyitva van.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Állítsd a hangerőt játék közben az egér görgővel.
+Ezt ki kapcsolhatod a beállításokban, ha kívánod.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Szünetelj/Folytasd a játékot gyorsan a középső egérgomb megnyomásával. Ezt a beállításokban kikapcsolhatod, ha szeretnéd.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Gyors hozzáférést nyerhetsz linkekhez, ha a chat-buborék ikonra kattintasz a zene választásnál, a pontlista felett.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Alakítsd át osu! élményed új témákkal!
+Letöltheted őket a Skinning fórumból.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Nyomj F8-at bármikor, hogy aktiváld a játékon belüli chat ablakot. Az elérhető parancsok listáját a !help beírásával nézheted meg.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Gyakran tarts szünetet. A kezeidnek mást is kell szolgálniuk az életben az osu! spinnerein kívül.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ne hagyd figyelmen kívül a nem rankolt mapeket sem. Ha valamelyik tetszik és konstruktív kommenteket hagysz, sokkal nagyobb az esélye, hogy rankolt legyen!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Játszhatsz más játékosokkal is a többjátékos módban!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Voltál-e már valaha kiváncsi, hogy ki honnan játszik? Nyomj F9-et és menj a felhasználói paneljükre!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Nyomj F5-öt a számválasztó képernyőn, hogy frissítsd és betöltsd az új számokat.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Nyomj Shift+F12-t akárhol játék közben, hogy csinálj egy képernyőképet és automatikusan feltöltsd az internetre.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Megváltoztathatod a gomb beállításaidat, amikkel játszol az Options &gt; Billentyűzet alatt.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Számválasztásnál kereshetsz bizonyos feltételekre is, például "ar&gt;8 od=9". Támogatott kulcsszavak: ar, od, hp, cs, bpm, stars, length és drain (idő másodpercben).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Egy beatmap gyors újrapróbálásához tartsd nyomva a Ctrl+R billentyűket egy rövid ideig!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Kattints a bejelentkezéshez!</value>
+  </data>
 </root>

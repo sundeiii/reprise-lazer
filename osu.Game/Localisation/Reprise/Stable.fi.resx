@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Pelaajia ei löytynyt.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Sinulla on {0} beatmappia pelattavissa!
+osu! on ollut käynnissä {1}
+Kello on {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Sinulla on {0} beatmappia pelattavissa!
+Kirjaudu sisään käyttääksesi online mahdollisuuksia.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekuntia</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Lisää beatmappeja osu!:un vetämällä .osz-tiedoston tähän ikkunaan, tuplaklikkaamalla sitä, tai valitsemalla "avaa" ladattuasi sen selaimellasi.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Voit helposti navigoida suuriakin beatmap-listoja kappaleenvalinnassa painamalla vasemman hiirinapin pohjaan ja vetämällä listaa, tai pika-etsiä painamalla oikeaa hiirinappia.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Paina F8/F9 näppäintä missä vain pelissä liittyäksesi osu!-chattiin!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Paina beatmappia oikealla hiirinapilla tai klikkaa "Beatmapin asetukset" -nappulaa kappaleenvalinnassa saadaksesi hallinta-asetukset näkyviin.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Jos pelisi tai kursorisi liikkuminen tuntuu pätkivän, voit yrittää vaihtaa ruudun päivitystiheys-asetusta asetuksista! Se voisi auttaa!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Jos nappeja tuntuu tulevan liikaa, voit painaa hiirinappeja vuorotellen, tai käyttää nappeja z/x tai ctrl/välilyönti näppäimistössäsi.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Jos videoiden toisto ei onnistu, lue usein kysytyt kysymykset (FAQ) ennen kuin teet virheilmoituksen!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Ota kuvakaappaus missä vain osu!n kohdassa painamalla F12 näppäintä.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Kokeile katsoa muiden pelaamista katsoja-tilassa. Paina F9 avataksesi isomman chattivalikon käyttääksesi tätä!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Jos beatmappia on päivitetty sen jälkeen kun latasit sen, niin kauan kuin olet online-tilassa sen pitäisi tarjota nappi jolla voit päivittää sen ajan tasalle.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ sisältää paljon tärkeää tietoa. Lue se, oikeasti.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Tiesitkö, että voit lisätä uusia mappeja vain vetämällä .ozs-tiedoston osu!-ikkunaan, tai vain tuplaklikata sitä?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Voit luoda ulkoisen tiedoston mistä tahansa replaysta painamalla F2-näppäintä tulosruudussa.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Jos tahdit tuntuvat kuuluvan liian aikaisin tai myöhään joka beatmapissa, voit muuttaa Universal Offsettiä asetuksista.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Nopein tapa löytää mappi on kirjoittaa osa sen nimestä/artistista/tekijästä kappaleen valintaruudun aikana.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chatti voidaan säätää sulkeutumaan automaattisesti kun pelaat. Tarkista vaihtoehdot oikeassa alareunassa kun chatti on auki.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Vaihda äänenvoimakkuutta pelissä käyttämällä hiiren rullaa. Tämän toiminnon voi ottaa pois käytöstä asetuksista.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Pysäytä/jatka peliä nopeasti painamalla hiiren rullaa. Tämän toiminnon voi ottaa pois käytöstä asetuksista.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Saat pikaisen pääsyn webbilinkkeihin klikkaamalla chat-kuplan ikonia kappalevalinnassa, pistetilastojen yläpuolelta.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Muokkaa osu! kokemustasi uusilla skineillä! Lataa niitä Skinning osiosta foorumeilta.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Paina F8:a koska vain aktivoidaksesi pelin chatti-ikkunan. Voit tarkistaa chatissa mahdolliset komennot kirjoittamalla !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Muista pitää tauko aina tasaisin väliajoin. Kätesi ovat tärkeämmät oikeassa elämässä kuin osu!:n spinnereissä.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Älä sivuuta rankkaamattomia mappeja. Jos löydät mieluisen, anna sille rakentavaa palautetta, jolloin sen on suurempi mahdollisuus päätyä rankatuksi!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Voit pelata kappaleita muiden käyttäjien kanssa Moninpelissä!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Oletko koskaan miettinyt mistä joku tyyppi on kotoisin? Paina F9 ja siirrä hiiri kyseisen tyypin user panelin päälle!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Paina F5 kappalevalikossa päivittääksesi ja ladataksesi kaikki uudet kappaleet kovalevyltä.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Paina Shift+F12 missä tahansa pelissä ollessasi ottaaksesi kuvakaappauksen. Se siirtyy automaattisesti internetiin!</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Voit vaihtaa käytettäviä näppäimiä asetusvalikon Syöte-kohdassa.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Voit etsiä tiettyjä ehtoja kappaleen valinnassa, kuten "ar&gt;8 od=9". Hyväksytyt hakusanat ovat: ar, od, hp, cs, bpm, lenght ja drain (aika sekuntteina)</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Aloita mappi alusta painamalla Ctrl+R pohjaan hetkeksi.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klikkaa kirjautuaksesi!</value>
+  </data>
 </root>

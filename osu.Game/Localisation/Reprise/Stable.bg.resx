@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Не са намерени играчи.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Вие имате {0} карти!
+osu! работи от {1}.
+Часът е {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Вие имате {0} карти!
+Моля влезте в акаунта си за да имате достъп до онлайн удобствата.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} секунди</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Добави нови карти към osu! като просто сложиш .osz фаила в прозореца, двойно кликване в/у файла или избирайки да се отваря след теглене от твоят браузър.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Може ефективно да навигирате при големи листове от карти в менюто за избиране като задържите лявото копче на мишката и го приплъзвате или дясно копче за бързо търсене.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Натиснете F8/F9 където и да е за да отворите игровият чат!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Кликване с десният бутон на карта и после "Опции" бутона в менюто за избиране ще отвори меню, което ви позволява да управлявате картата.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Ако чувствате, че играта или мишката ви лагват, опитайте се да смените лимита на кадрите от ограничителя в Опции! Може да помогне!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>За бързи комбота, опитвайте се да сменяте между ляв и десен клик, или използвайте клавиатурните алтернативи като z/x!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Ако имате проблеми с възпроизвеждането на видео, прочетете wiki страницата преди да съобщавате за бъгове!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Снимайте osu! като натиснете F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Гледайте други как играят като ги наблюдавате. Натиснете F9 да включите разширеното меню и давайте!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Когато карта е обновена, докато сте онлайн, ще разполагате с копче, за да обновите до най-новата версия.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ страницата е богатство от полезна информация. Сериозно, прочети я.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Знаете ли, че може да заредите нови карти като просто кликнете два пъти на osz файла или го сложите в osu! прозореца?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Може да изнесете всяко повторение, без значение дали онлайн или офлайн, като натиснете F2 в менюто за резултат.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Ако намирате ритъма на звука да е ранен или късен във всяка карта, която играете, регулирайте до чрез Универсалният Аудио Офсет в Опции.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Най-бързият начин да намерите карта е като просто напишете част от името/изпълнителя/създателя директно в менюто за избор.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Чата може да бъде настроен автоматично да се затваря по време на игра. Вижте бутоните, намиращи се долу вдясно на екрана, когато чата е отворен.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Регулирайте силата на звука в играта използвайки колелцето на мишката.Това може да бъде изключено по желание.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Спрете/продължете играта като просто натиснете средният бутон на мишката. Това може да бъде изключено от опциите по желание.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Имате бърз достъп към уеб линкове като кликнете на чат балон иконата в менюто за избиране на песни, над резултатите.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Променете вашето осу! изживяване с нови скинове! Изтеглете ги от форума за скинове.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Натиснете F8 по всяко време да активирате игровият чат! Може да проверите командите като напишете !help в чата.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Гледайте да си почивате от време на време. Ръцете ви ще са ви нужни за други неща освен osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Не игнорирайте неранкирани карти.Ако намерите такива, които харесвате и оставите конструктивни коментари, има по-голям шанс да бъдат ранкирани!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Може да играете песни заедно с други играчи в мултиплейър!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Някога да сте се чудили от къде е някой? Натиснете F9 и вижте техният панел!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Натиснете F5 в менюто за избиране на песни, за да обновите или заредите нови песни от диска.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Натиснете Shift+F12 където и да е в играта да снимате и автоматично да бъде качена в интернет.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Може да редактирате настройките на клавишите, с които играете osu! като отидете Опции &gt; Контрол.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Можете да търсите за специфични условия на песен изберете, като "stars &lt; 4 AR&gt; 8 OD = 9". Поддържани ключови думи са:  stars, ar, od, hp, cs, bpm, дължина и източване (времето в секунди).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>За да рестартирате една карта, натиснете Ctrl+R за кратко!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Кликни да влезеш онлайн!</value>
+  </data>
 </root>

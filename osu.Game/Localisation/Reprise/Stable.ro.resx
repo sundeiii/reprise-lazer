@@ -589,4 +589,100 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nu s-au găsit jucători.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Ai {0} beatmap-uri disponibile!
+osu! rulează de {1}.
+Curent e {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Ai {0} beatmap-uri disponibile!
+Logaţiva pentru a permite facilităţiile online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} secunde</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Adaugați beatmapuri noi în osu! prin tragerea unui fișier .osz în fereastră, deschiderii ei în Windows Explorer sau alegând "Deschide (Open)" atunci când descarci în browser.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Poți să navighezi eficient pe liste mari de beatmap-uri în meniul de alegere a pieselor, prin menținerea butonului stâng a mouse-ului în timp ce tragi de listă, sau pe butonul drept al mouse-ului pentru a căuta mai repede.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Apăsați tasta F8/F9 oriunde în joc pentru a vă alătura chatului osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Dând click dreapta pe un beatmap sau pe butonul de "Opțiuni de beatmap" care aduce un meniu care îți va permite să administrezi beatmap-ul.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Dacă jocul sau mouse-ul tău merge greu, încearcă să setezi Framerate Limit în Opțiuni! Poate ar putea să te ajute!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Pentru combo-uri rapide, încercați să comutați între butoanele stânga și dreapta ale mouse-ului, sau folosiți alternativ tastele Z/X sau Ctrl/Space.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Dacă nu poți rula filmulețele, te rog să citești tabelul FAQ în totalitate înainte să raportezi un bug!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Faceți o captură de ecran din cadrul osu! apasând tasta F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Încearcă să te uiți la alții cum joacă folosind modul spectator. Apasă pe F9 pentru a porni interfața extinsă a chatului și utilizează asta!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Când un beatmap a fost îmbunătățit, în timp ce ești pe clasamentul online, ți se va da un buton pentru a-l actualiza la ultima versiune.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ are informații importante în el. Serios, citiți-l.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Ai știut ca poți încărca noi beatmap-uri prin simplul dublu-click pe un fișier .osz, sau prin mișcarea lui într-o fereastră deschisă a unui joc osu! ?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Poți să exportezi orice replay (online sau offline) prin apăsarea butonului F2 în meniul clasamentului.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Dacă simți că "beaturile" merg mult prea repede sau mai târziu în fiecare beatmap pe care îl joci, încearcă să reglezi Offsetul Universal în Opțiuni.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Cel mai rapid mod să gasiți un beatmap este tastându-i o parte din titlu/artist/creator direct în fereastra de selectare a pieselor.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chat-ul poate fi setat să se închidă automat în timpul jocului. Uită-te la opțiunile de alegere găsite în partea de dreapta-jos a jocului când chat-ul este pornit.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Ajustează volumul în timpul jocului folosind rotița mouse-ului. Această opțiune poate fi dezactivată dacă doriți.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Întrerupeți/reluați jocul rapid apăsând butonul din mijloc al mouse-ului. Această opțiune poate fi dezactivată dacă doriți.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Puteți avea acces la link-uri web dând click pe iconița chat-bubble, ce se găsește deasupra listei cu scoruri.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Asigurați-vă să luați o pauză cât de des puteți. Mâinile dumneavoastră trebuie să va servească în viață și pentru alte lucruri în afară de spinnerele din osu!.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Nu ignorați mapele unranked. Dacă gasiți unele care vă plac și le adăugați comentarii constructive, există șanse mult mai mari ca ele să ajungă ranked.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Puteți juca piese împreună cu alți jucători în modul multiplayer!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>V-ați întrebat vreodată de unde e o anumită persoană? Apăsați F9 și alegeți panoul utilizatorului.</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Apăsați F5 în fereastra de selecție a pieselor pentru a reactualiza și a încărca piesele noi de pe disc.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Apăsați Shift+F12 oriunde în joc pentru a face o captură de ecran și a fi încărcată automat pe Internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Poți schimba tastele cu care joci osu! în Opțiuni &gt; Intrare.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Poți să cauți condiții specifice între melodii, pentru exemplu "ar&gt;8 od=9". Cuvintele suportate sunt: ar, od, hp, cs, bpm, stars, length și drain</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Click să te conectezi!</value>
+  </data>
 </root>

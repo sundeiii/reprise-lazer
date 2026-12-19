@@ -96,6 +96,14 @@ namespace osu.Game.Skinning.Select
         [Resolved]
         private OsuGame? game { get; set; }
 
+        [Resolved]
+        private Overlays.LoginOverlay? loginOverlay { get; set; }
+
+        private IBindable<APIUser> localUser = null!;
+
+        // The logged-in player's panel with no one logged in: stable's "Guest".
+        private bool guest => Statistics == null && User == null && !api.IsLoggedIn;
+
         // Who's shown: clicking opens their profile, like stable's.
         private APIUser? shownUser;
 
@@ -264,6 +272,10 @@ namespace osu.Game.Skinning.Select
             if (userStatisticsProvider != null)
                 userStatisticsProvider.StatisticsUpdated += onStatisticsUpdated;
 
+            // Logging in or out.
+            localUser = api.LocalUser.GetBoundCopy();
+            localUser.BindValueChanged(_ => Schedule(updateDisplay));
+
             ruleset.BindValueChanged(_ => updateDisplay(), true);
             selectedMods?.BindValueChanged(_ => updateDisplay());
         }
@@ -346,7 +358,17 @@ namespace osu.Game.Skinning.Select
             var shownRuleset = currentRuleset;
             var statistics = Statistics != null ? Statistics.Value : userStatisticsProvider?.GetStatisticsFor(shownRuleset);
 
-            if (statistics == null)
+            if (guest)
+            {
+                // Stable's: "Guest", "Click to sign in!", no rank, no level bar.
+                usernameText.Text = StableStrings.Guest;
+                avatar.User = shownUser = null;
+                infoText.Text = StableStrings.ClickToSignIn;
+                rankText.Text = string.Empty;
+                rulesetIcon.Hide();
+                levelBar.Hide();
+            }
+            else if (statistics == null)
             {
                 // Before they come (a given player still shows).
                 usernameText.Text = User?.Username ?? string.Empty;
@@ -431,6 +453,13 @@ namespace osu.Game.Skinning.Select
 
         protected override bool OnClick(ClickEvent e)
         {
+            // Stable's: signing in from it.
+            if (guest)
+            {
+                loginOverlay?.Show();
+                return loginOverlay != null;
+            }
+
             var user = shownUser ?? api.LocalUser.Value;
 
             if (user.OnlineID <= 1)

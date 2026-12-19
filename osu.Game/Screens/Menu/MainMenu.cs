@@ -62,6 +62,7 @@ namespace osu.Game.Screens.Menu
         private IBindable<Skin> currentSkin;
         private Container stableMenuContainer;
         private Container stableMenuFrontContainer;
+        private Container stableMenuTipContainer;
         private bool stableShown;
 
         public bool StableLayoutShown => stableShown;
@@ -79,6 +80,7 @@ namespace osu.Game.Screens.Menu
         public override bool? AllowGlobalTrackControl => true;
 
         private MenuSideFlashes sideFlashes;
+        private Drawable kiaiFountains;
 
         protected ButtonSystem Buttons;
 
@@ -125,6 +127,7 @@ namespace osu.Game.Screens.Menu
         private Container logoTarget;
         private OnlineMenuBanner onlineMenuBanner;
         private MenuTipDisplay menuTipDisplay;
+        private Container menuTipHolder;
         private FillFlowContainer bottomElementsFlow;
         private SupporterDisplay supporterDisplay;
 
@@ -208,7 +211,7 @@ namespace osu.Game.Screens.Menu
                     Margin = new MarginPadding { Right = 15, Top = 5 }
                 },
                 // For now, this is too much alongside the seasonal lighting.
-                SeasonalUIConfig.ENABLED ? Empty() : new KiaiMenuFountains(),
+                kiaiFountains = SeasonalUIConfig.ENABLED ? Empty() : new KiaiMenuFountains(),
                 bottomElementsFlow = new FillFlowContainer
                 {
                     AutoSizeAxes = Axes.Both,
@@ -218,10 +221,17 @@ namespace osu.Game.Screens.Menu
                     Spacing = new Vector2(5),
                     Children = new Drawable[]
                     {
-                        menuTipDisplay = new MenuTipDisplay
+                        // Held apart so the stable menu (which has its own tip) can take it out of the flow.
+                        menuTipHolder = new Container
                         {
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
+                            AutoSizeAxes = Axes.Both,
+                            Child = menuTipDisplay = new MenuTipDisplay
+                            {
+                                Anchor = Anchor.TopCentre,
+                                Origin = Anchor.TopCentre,
+                            },
                         },
                         onlineMenuBanner = new OnlineMenuBanner
                         {
@@ -230,6 +240,8 @@ namespace osu.Game.Screens.Menu
                         }
                     }
                 },
+                // Stable's tip, over the banners.
+                stableMenuTipContainer = new Container { RelativeSizeAxes = Axes.Both },
                 supporterDisplay = new SupporterDisplay
                 {
                     Margin = new MarginPadding(5),
@@ -248,14 +260,14 @@ namespace osu.Game.Screens.Menu
                     case ButtonSystemState.Initial:
                     case ButtonSystemState.Exit:
                         ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim), 500, Easing.OutSine));
-                        onlineMenuBanner.State.Value = Visibility.Hidden;
                         break;
 
                     default:
                         ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim * 0.8f), 500, Easing.OutSine));
-                        onlineMenuBanner.State.Value = Visibility.Visible;
                         break;
                 }
+
+                updateBannerVisibility();
             };
 
             Buttons.OnSettings = () => settings?.ToggleVisibility();
@@ -282,9 +294,10 @@ namespace osu.Game.Screens.Menu
 
             // Another legacy skin: made again (it takes the skin's things when it's made).
             stableMenuFrontContainer.Clear();
+            stableMenuTipContainer.Clear();
 
             if (stable)
-                stableMenuContainer.Child = new LegacyMainMenu(Buttons) { FrontTarget = stableMenuFrontContainer };
+                stableMenuContainer.Child = new LegacyMainMenu(Buttons) { FrontTarget = stableMenuFrontContainer, TipTarget = stableMenuTipContainer };
             else
                 stableMenuContainer.Clear();
 
@@ -294,8 +307,14 @@ namespace osu.Game.Screens.Menu
             stableShown = stable;
             Buttons.StableLayout = stable;
 
-            // This menu's own corners (stable's are in its menu).
-            songTicker.Colour = bottomElementsFlow.Colour = supporterDisplay.Colour = stable ? Colour4.Transparent : Colour4.White;
+            // This menu's own corners (stable's are in its menu). The banners stay: stable shows the server's image at the bottom too.
+            songTicker.Colour = supporterDisplay.Colour = stable ? Colour4.Transparent : Colour4.White;
+
+            // Stable's menu has its own flashes and kiai stars.
+            sideFlashes.Colour = kiaiFountains.Colour = stable ? Colour4.Transparent : Colour4.White;
+            menuTipHolder.Alpha = stable ? 0 : 1;
+            onlineMenuBanner.StableStyle = stable;
+            updateBannerVisibility();
 
             if (this.IsCurrentScreen() && Buttons.State != ButtonSystemState.Initial)
             {
@@ -304,6 +323,16 @@ namespace osu.Game.Screens.Menu
                 else
                     osuGame?.Toolbar.Show();
             }
+        }
+
+        private void updateBannerVisibility()
+        {
+            // Stable shows its image whenever the menu's up (its logo screen too); this menu only once the buttons are out.
+            bool visible = stableShown
+                ? Buttons.State is not (ButtonSystemState.Exit or ButtonSystemState.EnteringMode)
+                : Buttons.State is not (ButtonSystemState.Initial or ButtonSystemState.Exit);
+
+            onlineMenuBanner.State.Value = visible ? Visibility.Visible : Visibility.Hidden;
         }
 
         public void ReturnToOsuLogo() => Buttons.State = ButtonSystemState.Initial;
@@ -452,6 +481,9 @@ namespace osu.Game.Screens.Menu
 
             // Cycle tip on resuming
             menuTipDisplay.ShowNextTip();
+
+            // Stable's menu is made again each time it's come back to: the next of its tips, the beatmaps counted again.
+            (stableMenuContainer.Children.FirstOrDefault() as LegacyMainMenu)?.Refresh();
 
             bottomElementsFlow
                 .ScaleTo(1, 1000, Easing.OutQuint)

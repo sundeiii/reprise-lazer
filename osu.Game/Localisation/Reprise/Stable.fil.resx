@@ -589,4 +589,110 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Walang nahanap na player.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Meron kang {0} beatmaps na magagamit!
+ang osu! ay nakabukas ng {1}.
+Ngayon ay {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Meron kang {0} beatmaps na magagamit!
+Mag log-in para ma-enable ang mga online facilities.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} segundo</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Magdagdag ng mga bagong beatmap sa osu! sa pamamagitan ng pag-drag ng .osz file sa window, pag-double-click sa windows explorer, o kaya ang pagpindot ng "open" pag nagdadownload sa iyong browser.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Pwede kang mag-navigate ng mas madali sa mga listahan ng beatmap sa song select sa pamamagitan ng pag-hold sa left-mouse para i-drag ang listahan, o kaya ang right-mouse para mag-quick-seek.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Pindutin ang F8/F9 kahit saan para makasali sa osu! chat!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Ang pag-right-click sa isang beatmap o kaya ang pag-click sa "Beatmap Options" sa Song Selection ay maglalabas ng menu na magbibigay-karapatan sa iyo na baguhin ang beatmap.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Kung ang laro o ang mouse mo ay laggy, subukan mong buksan ang Framerate Limit sa Options! Baka makatulong ito!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Para sa mabilis na mga combo, subukan mong pumindot ng left at right mouse button, o kaya gamitin ang keyboard na alternatibong Z/X o ctrl/space!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Kung hindi gumagana ang bideyo, subukang basahin ang buong FAQ bago magsumbong ng bug!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Pindutin ang F12 para makakuha ng screenshot habang nasa osu!</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Subukang panooring ang ibang tao maglaro sa paraang spectator mode. Pindutin ang F9 para buksan ang extended chat at gamitin ito!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Pag ang beatmap ay na-update, mabibigyan ka ng button na para i-update ito, hangga't online ka.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Mayaman sa impormasyon ang FAQ. Seryoso, basahin mo ito.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Alam mo ba na pwede kang mag-oad ng mga bagong beatmap sa pamamagitan ng pag-double-click sa isang osz file o ang pagdrag sa nakabukas na osu! window?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Maaari mong i-export ang kahit anong replay, online man o hindi sa pamamagitan ng pagpindot ng F2 sa ranking screen.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Kung sa tingin mo ang mga 'beats' ay masyadong maaga o huli tumunog sa mga beatmap na iyong linalaro, subukang baguhin ang Unibersal na Offset sa mga opsyon.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Ang pinakamabilis na paraan para mahanap ang isang beatmap ay sa paraang pagtype ng isang parte ng titulo/artist/gumawa sa song select screen.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Ang chat ay pwedeng maagsarado magisa habang naglalaro. Tingnan ang mga toggle-button sa babang-kanan habang nakabukas ang chat.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>I-adjust ang lakas ng aro sa paggamit ng mouse-wheel. Pwede itong tanggalin sa mga opsyon kung gusto mo.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>I-pause/i-unpause ang laro ng mabilis sa pagpindot ng middle mouse button. Pwede itong tanggalin sa mga opsyon kung gusto mo.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Pwede mong i-access ang web links sa pamamagitan ng pagclick ng chat-bubble icon sa song select, sa ibabaw ng score listings.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Mag customize ng iyong osu! experience kasama ang mga bagong skins!
+Pumunta sa Skinning forum para madownload.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Pindutin ang F8 para buksan ang in-game chat window. Pwede mong i-check ang ilang mga commands sa chat sa pamamagitan ng pagtye ng !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Siguraduhing mag-break palagi, may mas mahalagang tungkulin ang iyong mga kamay sa iyong buhay kaysa sa mga spinner sa osu!.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Huwag pabayaan ang mga unranked maps, Pag may nagustuhan ka at nagiwan ng constructive na komento, may mataas na tiyansa na maging ranked sila!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Pwede kang makipaglaro ng kanta kasama ang ibang mga manlalaro sa multiplayer mode!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Naitanong mo na ba kung saan nanggaling ang isang tao? Pindutin ang F9 at tumapat sa kanilang user panel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Pindutin ang F5 sa song select screen para i-refresh at i-load ang mga bagong tugtog sa disk.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Pindutin ang Shift+F12 kahit saan sa laro para makakuha ng screeshot at kaagad na i-upload sa internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Pwede mong baguhin ang mga keys an ginagamit mo sa paglalaro ng osu! sa Opsyon &gt; Input.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Pwede kang maghanap sa song select depende sa condisyon tulad ng "AR&gt;8 OD=9". Ang mga supported keywords ay: AR, OD, HP, CS, BPM, length, at drain (oas sa sekundo).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Magretry kaagad ng beatmap sa paghold sa Ctrl+R ng panandalian!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Pindutin upang mag log-in!</value>
+  </data>
 </root>

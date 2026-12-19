@@ -589,4 +589,112 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Geen spelers gevonden.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Je hebt {0} beatmaps beschikbaar.
+osu! is al {1} draaiend
+Het is op het moment: {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Je hebt {0} beatmaps beschikbaar.
+Log alsjeblieft in om online mogelijkheden te gebruiken.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} seconden</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Voeg nieuwe beatmaps toe door de .osz bestanden simpelweg te openen. Ook is het mogelijk ze te slepen naar het osu! venster.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Je kunt efficiënt grote lijsten met beatmaps navigeren door de lijst te schuiven met de linker muisknop, of gebruik de rechtermuisknop om snel te scrollen.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Druk op F8/F9 om de osu! chat tevoorschijn te halen!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Rechtermuisknop en de "Beatmap Options" knop tonen beide een menu waarmee je een beatmap kunt beheren.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Als het spel of je muis langzaam gaat/achter loopt, kun je proberen de FPS limiet aan te passen in de opties! Misschien helpt het wel!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Probeer zowel linker- en rechtermuisknop of Z en X te gebruiken voor snelle combo's!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Als je geen videos kunt afspelen, lees dan eerst de wiki voordat je een bug gaat rapporteren!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Neem een screenshot van osu! met F12 toets.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Kijk ook eens hoe andere mensen spelen met de Spectator Modus! Druk op F9 voor de uitgebreide chat interface om hier gebruik van te maken!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Als je bent ingelogd zullen beatmaps automatisch vragen om een update als deze door de maker zijn veranderd!</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>De wiki heeft echt een heleboel nuttige informatie. Serieus, lees het eens.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Wist je dat je gemakkelijk een .osz bestand kunt importeren door erop te dubbelklikken of het te slepen naar het osu! venster?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Je kunt je replay opslaan door op F2 te drukken in het resultatenscherm van de beatmap ongeacht of je bent ingelogd of niet.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Als je vindt dat de 'beats' te vroeg of te laat klinken in elke beatmap die je speelt kun je de Algemene Offset aanpassen in de Opties.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>De snelste manier om een specifieke beatmap op te zoeken is door een deel van de naam van de titel/artiest/maker in te typen in de Song Selection.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Je kunt de chat automatisch laten verdwijnen tijdens het spelen. Zie hiervoor de knopjes rechtsonder van het scherm wanneer de chat open staat.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Scroll met je muiswiel om het volume aan te passen.
+In de opties kun je dit uitschakelen.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Pauzeer het spel snel door op je scrollwiel te drukken. In de opties kun je dit uitschakelen.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Je kunt snel naar de webpagina's van beatmaps gaan door het chat-bubbel icoontje aan te klikken net boven de highscores.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Personaliseer je osu! ervaring met nieuwe skins!
+Download de skins vanaf het Skinning forum.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Druk F8 op elk gewenst moment om de in-game chat tevoorschijn te halen. Je kunt de beschikbare opdrachten bekijken door !help of /help te typen.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Neem zeker af en toe een pauze tijdens het spelen! Je hebt je handen nog voor meer dan alleen osu! spinners nodig.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Negeer unranked maps niet! Als je wat leuke maps tegenkomt en wat onderbouwende kritiek plaatst verhoog je de kans dat ze ooit ranked zullen worden!</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Je kunt nummers samen met andere spelen in de multiplayer modus!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Ooit eens afgevraagd waar andere mensen vandaan komen? Druk op F9 en verplaats je cursor over hun gebruikerspaneel!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Druk op F5 in de Song Selection om deze te vernieuwen en nieuwe nummers van je hardeschrijf te laden.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Neem een screenshot van osu! met Shift+F12, deze zal automatisch worden geupload naar het internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Je kunt de spelbesturing van osu! aanpassen onder Opties &gt; Invoer.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Je kunt zoeken met bepaalde voorwaarden in de Song Selection zoals 
+"ar&gt;8 od=9". Ondersteunde sleutelwoorden zijn: ar, od, hp, cs, bpm, stars, length en drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Herstart een beatmap snel door Ctrl+R kort in te houden!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klik hier om in te loggen!</value>
+  </data>
 </root>

@@ -589,4 +589,118 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nenašli sa žiadni hráči.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Momentálne máš {0} máp!
+osu! beží už {1}.
+Teraz je {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Momentálne  máš {0} máp! 
+Prihlás sa pre online možnosti.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekúnd</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Nové mapy pridáš tak ,že ich pretiahneš do okna osu! ,dvakrát na nich klikneš alebo si zvolíš "otvoriť" pri sťahovaní.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Mapy pri výbere piesní môžeš prehľadávať ľahko dŕžaním ľavého tlačítka myši a ťahaním alebo pravého tlačítka myši pre rýchle-hľadanie..</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Stlač F8/F9 kdekoľvek v hre pre otvorenie chat-u v osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Mapu môžeš spravovať ak naňu klikneš pravým tlačítkom myši
+ pri výbere piesní alebo si zvolíš možnosť "Možnosti"</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Keď máš pocit ,že ti laguje hra alebo myš, skus zapnúť Framerate limiter v nastaveniach alebo použitím Fullscreen mod/Letterboxing! Može to pomocť</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Pre rýchle komba,skús striedať ľavé a pravé tlačítko myši, alebo použi y/x či ctrl/space!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Ak sa ti neprehrávajú videa, tak predtým než túto chybu nahlásiš si prečítaj FAQ!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Stlač F12 pre zachytenie snímky.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Skús pozerať ostatných ako hrajú v režime pozorovateľa.
+Stlač F9 pre rozšírené rozhranie chat-u a 
+využívaj ho podľa vašej vôľe!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Ak bola mapa aktualizovaná a si v online ranking móde bude ti ponúknutá možnosť aktualizovania.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ obsahuje cenné informácie. Vážne, prečítaj ich.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Vedel si že pre import mapy stačí ak ju pretiahneš do okna osu! alebo na ňu dvakrát klikneš?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Stlač F2 ak chceš exportovať replay ,či už online alebo offline.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Ak sa  v hre noty zdajú príliš skoré či neskoré
+,skús upraviť Univerzálny Offset v Nastaveniach.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Najrýchlejší spôsob nájdenia beatmap-y je napísať časť jej názvu/skladatela/autora priamo pri výbere piesní.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Chat bude automaticky skrytý počas hry.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Otáčaním kolieska na myši môžeš meniť hlasitosť.
+Táto funkcia môže byť vypnutá.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Kolieskom na myši môžeš hru prerušiť/pokračovať.
+Táto funkcia môže byť vypnutá.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Ak sa chceš rýchlo dostať na stránku tejto mapy ,tak klikni na ikonu bubliny nad zoznamom  pri výbere piesní .</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Prispôsobte si svoje osu! novými skinmi! Stiahnite si ich zo Skinning fóra.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Kedykoľvek stlačíš F8 v hre sa vám zobrazí chat okno.Príkazy si prezrieš ak napíšeš !help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Oddychni si vždy keď to ide.Ruky sú v živote 
+určené aj pre dôležitejšie veci ,než len pre spinnery.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Neignoruj neranknuté mapy. Ak nejaké nájdeš ktoré sa ti zapáčia a ich môžete objektívne okomentovať ,tak sa zvýši šanca ,že sa schvália.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Piesne môžeš hrať spolu s ostatnými hráčmi v multiplayer móde!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Chceš vedieť kto zkadiaľ pochádza?Stlač F9
+ pre prezretie si uživateľského panela!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Stlač F5 pri výbere beatmapy pre obnovenie a načítanie nových beatmap.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Kdekoľvek v hre stlač Shift+F12 pre zachytenie 
+snímky a jej automaticky upload na internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Klávesy s ktorými hráš osu! si môžeš ľubovoľne prestavovať v Nastavenia &gt; Input.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Vo výbere skladieb môžete vyhladávať pomocou špecifických podmienok ako "ar&gt;8 od=9". Podporované klúčové slova sú: ar, od, hp, cs, bpm, stars, length a drain (čas v sekundách).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Stlač Ctrl+R pre rýchle opakovanie mapy</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Prihlás sa!</value>
+  </data>
 </root>

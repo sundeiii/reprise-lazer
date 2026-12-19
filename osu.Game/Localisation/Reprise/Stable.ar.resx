@@ -589,4 +589,13 @@
   <data name="no_players_found" xml:space="preserve">
     <value>لم يُعثر على لاعبين.</value>
   </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} ثانية</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>اظغط F9/F9 لدخول شات osu!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>لتصوير الصفحه اظغط F12</value>
+  </data>
 </root>

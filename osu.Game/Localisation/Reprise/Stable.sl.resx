@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Ni najdenih igralcev.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Na voljo imaš {0} beatmap!
+osu! teče že {1}.
+Trenutno je {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Na voljo imaš {0} beatmap!
+Prosim prijavi se, da omogočiš spletne možnosti.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} sekund</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Dodaj nove beatmape v osu! tako da preprosto povlečeš .osz datoteko v okno, jo dvoklikneš ali uporabiš "odpri" ko jo preneseš v brskalniku.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Lahko se učinkovito premikaš čez velik seznam beatmap med izbiro pesmi z držanjem levega klika da premikaš seznam ali desnega klika da mapo hitro najdeš.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Kjerkoli v igri pritisni F8/F9 da se pridružiš osu! kanalu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Desni klik na beamapo ali klik na "možnosti beatmape" v izbiri pesmi bo odprlu menu v katerem boste lahko upravljali z beatmapo.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Če se igra ali miška zdita neodzivni, poskusite spremeniti omejevalec FPS v nastavitvah! Mogoče bo pomagalo!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Za hitre combone poskusite preklapljati med levim in desnim miškinim klikom ali pa uporabite tipke Z/X na tipkovnici!</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Če ne moraš predvajati videov, prosim preberi FAQ v celoti preden objaviš napako!</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Naredite posnetek zaslona na osu! z pritiskom F12!</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Poskusite gledati druge ko igrajo z uporabo opazovalnega načina. Pritisnite F9 da vklopite razširjen pogovorni vmesnik in to izkoristite!</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Ko je beatmapa posodobljena, boste videli gumb za posodobitev, če ste v spletnem načinu.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>FAQ ima skrito bogastvo informacij. Resno, preberite ga.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Ali ste vedeli da lahko nove mape v osu prenesete tako preprosto, da le dvokliknete na osz datoteko ali pa jo povlečete v osu! okno?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Vsak posnetek igre, ne glede na to če je na spletu ali ne, lahko izvozite z pritiskom F2 na razvrstitvenem oknu.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Če ugotovite, da "beati" zvenijo prezgodaj ali prepozno v vsaki beatmapi ki jo igrate, poskusite spremeniti Univerzalen odmik v nastavitvah.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Najhitrejši način da najdete beatmapo je da preprosto napišete del imena/avtorja/izvajalca v okno izbire pesmi.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Pogovorno okno se lahko nastavi, da se samodejno zapre med igranje. Poglejte gumbe na spodnjem desnem kotu zaslona ko je pogovorno okno odprto.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Spremeni glasnost med igro s miškinim kolesom. Če želite lahko to onemogočite v nastavitvah.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Hitro pavzirajte/odpavzirajte igro s klikom na srednji miškin gumb. Če želite lahko to onemogočite v nastavitvah.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Hitro lahko dobite dostop do splethih povezav z klikom na pogovorni oblaček na zaslonu izbire pesmi, takoj nad seznamom rezultatov.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Prilagodi svojo osu! izkušnjo z novimi skini, ki jih lahko preneseš iz "Skinning" foruma.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Pritisni F8 kadarkoli v igri, da aktiviraš pogovorno okno. Lahko preveriš ukaze v pogovoru če napišeš !help ali /help.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Poskrbite da si boste redno spočili roke. Vaše roke vam bodu v življenju služile več kot le za osu! spinnerje.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Ne ignorirajte neuvrščenih beatmap. Če najdete kakšno ki vam je všeč in pustite uporabne povratne informacije obstaja veliko večja verjetnost da bo ta beatmapa posala uvrščena.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Pesmi lahko igraš tudi z drugimi igralci v večigralskem načinu.</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Si se kdaj spraševal iz kod je kdo? Pritisni F9 in premakni kazalec na njegovo uporabniško ploščo!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Pritisni F5 na zaslonu izbire pesmi da posodobiš svoj seznam pesmi in naložiš vse nove pesmi iz diska.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Pritisni Shift+F12 kjerkoli v igri da zajameš zaslon in ga samodejno naložiš na internet.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Lahko spremeniš tipke s katerimi igraš osu! v Nastavitvah &gt; Vhod</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Lahko iščeš za specifičnimi pogoji v izbiri pesmi, na primer "ar&gt;8 od=9". Podprte besede so: ar, od, hp, cs, bpm, stars, length in drain (čas v sekundah).</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Hitro ponovno poskusi beatmapo z držanjem Ctrl+R za kratek čas.</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Klikni da se prijaviš!</value>
+  </data>
 </root>

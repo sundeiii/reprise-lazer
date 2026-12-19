@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Игроки не найдены.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Доступно {0} карт.
+Время работы osu!: {1}
+Текущее время: {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Доступно {0} карт.
+Пожалуйста, залогиньтесь, чтобы включить онлайн-функции.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} секунд</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Чтобы добавить в osu! новую карту, можно перетащить файл .osz в окно игры, открыть его двойным кликом или выбрать «Открыть» после скачивания карты через браузер.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>По списку песен можно перемещаться не только медленно, перетаскивая его левой кнопкой мыши, но и быстро, зажимая правую кнопку мыши.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Нажав F8 или F9, можно открыть игровой чат osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Меню действий с картой можно открыть, нажав на ней правой кнопкой мыши или нажав клавишу F3.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Если игра или мышь тормозит, попробуйте выбрать в опциях другое ограничение FPS, включить полный экран или черную рамку. Это может помочь!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Чтобы проходить быстрые моменты в песнях, можно поочередно нажимать левую и правую кнопки мыши или Z и X на клавиатуре.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Если видео не воспроизводятся, загляните в вики перед тем, как писать об ошибке.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Чтобы сделать скриншот, нажмите F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Можно смотреть, как играют другие. Для этого нужно нажать F9, чтобы открыть расширенный чат, и начать наблюдать за кем-нибудь.</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Если карту обновили, то при ее выборе появится кнопка обновления до последней версии.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>На вики содержится много полезной информации, в том числе и на русском языке.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Можно добавлять в osu! скачанные карты, перетаскивая их в окно игры или дважды кликая по ним.</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Чтобы сохранить свой или чужой реплей, надо нажать F2 на экране результатов.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Если кажется, что ноты на всех картах отстают от музыки (или спешат), можно попробовать настроить универсальный оффсет в опциях.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Чтобы быстро найти какую-то карту или песню, введите часть имени ее автора, названия или исполнителя.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Когда чат открыт, его поведение можно настроить с помощью дополнительных кнопок внизу экрана.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Уровень громкости можно менять с помощью колесика мыши (отключается в опциях), зажимая Alt.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Можно быстро поставить игру на паузу, нажав на колесико мыши (отключается в опциях).</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Можно быстро открыть страницу карты, кликнув по иконке диалога над списком рекордов.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Новые скины можно найти на форуме в разделе "Skinning".</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Чтобы открыть игровой чат, нажмите F8. Чтобы узнать список доступных команд чата, напишите !help или /help</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Время от времени стоит делать перерывы, чтобы дать отдых рукам и глазам.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Не игнорируйте неранкнутые карты. Если вы оставите к ним полезные комментарии, шанс того, что карты ранкнут, повысится.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Поиграть вместе с другими игроками можно в мультиплеере.</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Чтобы узнать, откуда родом другой человек, нажмите F9 и наведите курсор на панель с его именем.</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Чтобы обновить список карт, нажмите F5 во время его просмотра.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Чтобы сделать скриншот и тут же выгрузить его в Интернет, нажмите Shift+F12.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Управление настраивается на одноименной вкладке в меню опций.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Можно искать карты с помощью условных выражений, например, ar&gt;8 od=9. Список ключевых слов: ar, od, hp, cs, bpm, stars, length и drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Чтобы быстро перезапустить карту, зажмите Ctrl+R на долю секунды. Это также можно настроить в опциях (клавиша Quick Retry).</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Нажмите, чтобы залогиниться</value>
+  </data>
 </root>

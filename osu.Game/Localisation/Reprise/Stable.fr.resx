@@ -589,4 +589,109 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Aucun joueur trouvé.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Vous avez {0} beatmaps !
+osu! tourne depuis {1}.
+Il est {2}.</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Vous avez {0} beatmaps !
+Connectez-vous pour accéder aux fonctionnalités online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} secondes</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Ajoutez des beatmaps dans osu! en faisant simplement un glisser-déposer du fichier .osz nouvellement téléchargé dans la fenêtre du jeu ou en choisissant « Ouvrir » dans votre navigateur au moment de télécharger.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Naviguez aisément dans l'écran de sélection des beatmaps en maintenant le clic gauche de la souris pour faire défiler la liste ou le clic droit pour un défilement encore plus rapide.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Appuyez sur F8 ou F9 partout dans le jeu pour déployer la fenêtre de chat !</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Accédez aux options d'une beatmap en faisant un clic droit dessus ou en cliquant sur « Beatmaps Options » dans l'écran de sélection.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Si osu! n'est pas parfaitement fluide, testez les différentes options de la rubrique Graphismes du menu des options pour alléger la charge de la carte graphique.</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Alternez entre les clics gauche et droit de la souris ou les deux touches assignées du clavier pour réaliser des enchaînements de notes rapides !</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Si votre PC n'arrive pas à lire les vidéos, prenez le temps de jeter un œil sur le wiki avant de poster un ticket d'incident dans le forum.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Faites une capture d'écran en appuyant sur F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Regardez les autres jouer en passant en mode spectateur ! Appuyez sur F9, cliquez sur un joueur puis sur « Observer le joueur » et admirez !</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Si une beatmap a été mise à jour, vous pourrez télécharger la dernière version instantanément en cliquant sur le bouton qui apparaîtra.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>Le wiki contient énormément d'informations utiles. Prenez le temps de le lire, vous apprendrez beaucoup de choses sur osu!</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Saviez-vous que vous pouvez importer de nouvelles beatmaps simplement en double-cliquant sur un fichier .osz ? Vous pouvez également le glisser-déposer dans la fenêtre du jeu.</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Exportez un replay dans le dossier Replays d'osu!, qu'il ait été réalisé en ligne ou non, en appuyant sur F2 dans l'écran de résultat.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Si vous trouvez que le son est décalé sur toutes les beatmaps que vous jouez, essayez d'ajuster le décalage audio dans le menu des options.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Le moyen le plus rapide de trouver une beatmap est de taper directement une partie de son titre, du nom de l'artiste ou de son créateur dans l'écran de sélection des beatmaps.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>Le chat peut être configuré de telle sorte qu'il se rétracte automatiquement durant une partie. Repérez le bouton « Auto-Hide » en bas à droite de l'écran quand le chat est ouvert pour activer cette option.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Ajustez le volume directement dans le jeu en utilisant la molette de la souris. Cette fonctionnalité peut être désactivée dans le menu des options si besoin est.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Mettez rapidement une partie en pause en appuyant sur le bouton molette de la souris. Le bouton peut être désactivé dans le menu des options si besoin est.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Accédez rapidement aux pages web principales d'une beatmap en cliquant sur l'icône en forme de bulle dans l'écran de sélection, juste au-dessus du classement.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Personnalisez osu! avec des skins ! Trouvez celui de vos rêves dans la section Skinning du forum.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Appuyez sur F8 pour afficher le chat. Apprenez-en les commandes indispensables en tapant « /help » ou « !help ».</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Faites des pauses régulièrement. osu! est un jeu éprouvant pour les mains et les bras et il serait dommage de se retrouver chez le médecin à cause d'un muscle trop fatigué.</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>N'ignorez pas les beatmaps non classées. Si vous en trouvez une qui vous plaît et que vous laissez des commentaires constructifs pour l'améliorer, elle aura plus de chances d'être classée !</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Amusez-vous à plusieurs dans le menu Multi !</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Vous êtes-vous déjà demandé de quel pays un joueur provenait ? Appuyez sur F9 et survolez son nom dans la liste avec votre souris pour le savoir !</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Appuyez sur F5 dans l'écran de sélection des beatmaps pour rafraîchir la liste et charger les nouvelles musiques.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Appuyez sur Maj+F12 partout dans le jeu pour faire une capture d'écran et la publier automatiquement sur le site web d'osu!</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Personnalisez les touches que vous utilisez pour jouer dans le menu des options.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Faites des recherches conditionnelles dans l'écran de sélection des beatmaps à l'aide des mots-clés suivants : ar, od, hp, cs, bpm, stars, length et drain (durées à indiquer en secondes). Exemple : « ar&gt;8 od=9 ».</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Recommencez rapidement une partie en maintenant Ctrl+R !</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Cliquez pour vous connecter !</value>
+  </data>
 </root>

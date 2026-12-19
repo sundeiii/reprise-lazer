@@ -589,4 +589,111 @@
   <data name="no_players_found" xml:space="preserve">
     <value>Nessun giocatore trovato.</value>
   </data>
+  <data name="menu_information" xml:space="preserve">
+    <value>Hai {0} beatmap disponibili!
+osu! è stato avviato per {1}.
+Attualmente sono le {2}</value>
+  </data>
+  <data name="menu_information_offline" xml:space="preserve">
+    <value>Hai {0} beatmap disponibili!
+Per favore effettua il log-in per attivare le funzioni online.</value>
+  </data>
+  <data name="menu_running_seconds" xml:space="preserve">
+    <value>{0} secondi</value>
+  </data>
+  <data name="menu_tip_1" xml:space="preserve">
+    <value>Aggiungi nuove beatmap trascinando il file .osz nella finestra attiva di osu!, facendo doppio-click sul file da una finestra di windows, o selezionando "Apri" direttamente dal browser.</value>
+  </data>
+  <data name="menu_tip_2" xml:space="preserve">
+    <value>Nella schermata di selezione mappe, puoi navigare semplicemente tenendo premuto il tasto sinistro del mouse per scorrere la lista, oppure il tasto destro per scorrerla più velocemente.</value>
+  </data>
+  <data name="menu_tip_3" xml:space="preserve">
+    <value>Premi F8/F9 in gioco per unirti alla chat di osu!</value>
+  </data>
+  <data name="menu_tip_4" xml:space="preserve">
+    <value>Facendo click destro su una beatmap, o cliccando sul tasto opzioni dentro nella schermata di selezione song, comparirà un menù per la gestione della beatmap.</value>
+  </data>
+  <data name="menu_tip_5" xml:space="preserve">
+    <value>Se il gioco o il mouse sembrano poco reattivi, prova a cambiare il limitatore FPS dalle opzioni (o F7)! Potrebbe essere utile!</value>
+  </data>
+  <data name="menu_tip_6" xml:space="preserve">
+    <value>Per combo veloci, prova ad alternare i tasti del mouse oppure usando z/x della tastiera.</value>
+  </data>
+  <data name="menu_tip_7" xml:space="preserve">
+    <value>Se non puoi riprodurre i video, cerca una soluzione nelle FAQ prima di chiedere aiuto al supporto.</value>
+  </data>
+  <data name="menu_tip_8" xml:space="preserve">
+    <value>Puoi catturare una schermata di osu! premendo F12.</value>
+  </data>
+  <data name="menu_tip_9" xml:space="preserve">
+    <value>Prova ad osservare come giocano gli altri usando la modalità spettatore. Premi F9 per aprire la chat ed il pannello utenti online.</value>
+  </data>
+  <data name="menu_tip_10" xml:space="preserve">
+    <value>Se una beatmap è stata aggiornata, finché avrai accesso alle funzionalità online vedrai lampeggiare il pulsante di aggiornamento al posto della classifica.</value>
+  </data>
+  <data name="menu_tip_11" xml:space="preserve">
+    <value>La sezione FAQ contiene molte informazioni utili. Dacci un occhiata.</value>
+  </data>
+  <data name="menu_tip_12" xml:space="preserve">
+    <value>Lo sapevi che puoi caricare nuove beatmap aprendo un file osz o trascinandolo dentro la finestra attiva di osu!?</value>
+  </data>
+  <data name="menu_tip_13" xml:space="preserve">
+    <value>Puoi esportare qualsiasi replay che sia stato fatto offline oppure online premendo F2 alla schermata punteggi.</value>
+  </data>
+  <data name="menu_tip_14" xml:space="preserve">
+    <value>Se i "beat" ti sembrano fuori tempo in qualsiasi beatmap tu stia giocando, prova a sistemare l'offset universale nelle opzioni.</value>
+  </data>
+  <data name="menu_tip_15" xml:space="preserve">
+    <value>Per cercare velocemente una beatmap basta semplicemente scriverne una parte del titolo, artista o creatore nella schermata della selezione canzoni.</value>
+  </data>
+  <data name="menu_tip_16" xml:space="preserve">
+    <value>La chat può essere impostata in modo che si chiuda da sola durante il gioco. Controlla i tasti posizionati in basso a destra dello schermo quando la chat è aperta.</value>
+  </data>
+  <data name="menu_tip_17" xml:space="preserve">
+    <value>Regola il volume in gioco usando la rotellina del mouse.
+Può essere disabilitato nelle opzioni.</value>
+  </data>
+  <data name="menu_tip_18" xml:space="preserve">
+    <value>Metti in pausa/riprendi il gioco velocemente premendo la rotella del mouse.
+Può essere disabilitato dalle opzioni.</value>
+  </data>
+  <data name="menu_tip_19" xml:space="preserve">
+    <value>Puoi accedere rapidamente alla rete della beatmap cliccando l'icona della bolla nella selezione canzoni, vicino alla lista punteggi.</value>
+  </data>
+  <data name="menu_tip_20" xml:space="preserve">
+    <value>Personalizza la tua esperienza osu! con le nuove skin! Scaricali dal forum Skinning.</value>
+  </data>
+  <data name="menu_tip_21" xml:space="preserve">
+    <value>Premi F8 per attivare la chat in gioco. Puoi controllare i comandi disponibili scrivendo /help e !help in chat.</value>
+  </data>
+  <data name="menu_tip_22" xml:space="preserve">
+    <value>Prendi delle pause ogni tanto. Le mani ti serviranno di più nella vita che per gli spinner di osu!</value>
+  </data>
+  <data name="menu_tip_23" xml:space="preserve">
+    <value>Non ignorare le mappe non ancora classificate! Lasciare commenti costruttivi su beatmap di tuo gradimento aumenta le probabilità che vengano classificate anch'esse.</value>
+  </data>
+  <data name="menu_tip_24" xml:space="preserve">
+    <value>Puoi giocare insieme ad altri giocatori nella modalità multigiocatore!</value>
+  </data>
+  <data name="menu_tip_25" xml:space="preserve">
+    <value>Ti sei mai chiesto da dove provenisse qualcuno? Premi F9 e guarda la sua scheda utente!</value>
+  </data>
+  <data name="menu_tip_26" xml:space="preserve">
+    <value>Premi F5 nella schermata di selezione canzoni per aggiornare o caricare nuove beatmap.</value>
+  </data>
+  <data name="menu_tip_27" xml:space="preserve">
+    <value>Premere Shift+F12 in gioco catturerà la schermata di osu! e ne caricherà una copia su internet automaticamente.</value>
+  </data>
+  <data name="menu_tip_28" xml:space="preserve">
+    <value>Puoi modificare i tasti che usi per giocare a osu! in Opzioni &gt; Controlli.</value>
+  </data>
+  <data name="menu_tip_29" xml:space="preserve">
+    <value>Puoi anche cercare delle mappe con caratteristiche specifiche nella schermata di selezione dei brani, come "ar&gt;8 od=9". Le parole chiavi supportate sono: ar, od, hp, cs, bpm, stars, length e drain.</value>
+  </data>
+  <data name="menu_tip_30" xml:space="preserve">
+    <value>Puoi riprovare una beatmap semplicemente tenendo premuto CTRL + R per un attimo!</value>
+  </data>
+  <data name="click_to_sign_in" xml:space="preserve">
+    <value>Clicca per accedere!</value>
+  </data>
 </root>
