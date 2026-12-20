@@ -67,6 +67,9 @@ namespace osu.Game.Screens.Play
         private Bindable<bool> beatmapHitsounds = null!;
 
         private InputManager inputManager = null!;
+
+        [Resolved]
+        private osu.Game.Overlays.SkinEditor.SkinEditorOverlay? skinEditor { get; set; }
         private Vector2? mouseInitial;
         private bool mouseHasMoved;
         private double lastShow;
@@ -238,6 +241,17 @@ namespace osu.Game.Screens.Play
             float unit = DrawHeight / layout_height;
             layout.Scale = new Vector2(unit);
             layout.Width = DrawWidth / unit;
+
+            // Not while the skin editor's open (over a replay or a play): it isn't part of the skin, and came out over the editor.
+            bool editing = skinEditor?.State.Value == Visibility.Visible;
+            Alpha = editing ? 0 : 1;
+
+            if (editing)
+            {
+                if (Activated)
+                    Hide(force: true);
+                return;
+            }
 
             var mouse = layout.ToLocalSpace(inputManager.CurrentState.Mouse.Position);
 
