@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Mods;
@@ -67,16 +68,17 @@ namespace osu.Game.Rulesets.Osu.Scoring
             if (score.IsLegacyScore || score.Mods.Any(m => m is ModScoreV2))
                 return;
 
-            if (score.LegacyTotalScore == null || (ReferenceEquals(score, keptOn) && score.LegacyTotalScore == kept))
+            // Per score filled in: the HUD's pp counters fill in scores of their own after every judgement too, and remembering only the
+            // last one made the play's own stop following after its first hit (or whenever a counter's attributes came in).
+            if (score.LegacyTotalScore == null || (kept.TryGetValue(score, out var box) && box.Value == score.LegacyTotalScore))
             {
-                score.LegacyTotalScore = kept = score.StableScoreV1 > 0 ? score.StableScoreV1 : null;
-                keptOn = score;
+                score.LegacyTotalScore = score.StableScoreV1 > 0 ? score.StableScoreV1 : null;
+                kept.AddOrUpdate(score, new StrongBox<long?>(score.LegacyTotalScore));
             }
         }
 
-        // The play this last kept its ScoreV1 on, and what it kept (to tell it from a stable score set from elsewhere).
-        private ScoreInfo? keptOn;
-        private long? kept;
+        // Each score this filled in, and the stable score it last kept on it (to tell it from one set from elsewhere).
+        private readonly ConditionalWeakTable<ScoreInfo, StrongBox<long?>> kept = new ConditionalWeakTable<ScoreInfo, StrongBox<long?>>();
 
         public override ScoreRank RankFromScore(double accuracy, IReadOnlyDictionary<HitResult, int> results)
         {

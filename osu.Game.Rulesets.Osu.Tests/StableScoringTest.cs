@@ -78,6 +78,33 @@ namespace osu.Game.Rulesets.Osu.Tests
             Assert.That(score.LegacyTotalScore, Is.EqualTo(processor.GetStableScore(ScoringMode.ScoreV1)));
         }
 
+        // The HUD's pp counters fill in scores of their own after every judgement too: the play's own still follows to its end.
+        [Test]
+        public void ThePlayKeepsItsFinalScoreV1WithCountersFillingTheirOwn()
+        {
+            var ruleset = new OsuRuleset();
+            var working = new TestWorkingBeatmap(new TestBeatmap(ruleset.RulesetInfo));
+            var playable = working.GetPlayableBeatmap(ruleset.RulesetInfo, Array.Empty<Mod>());
+            var processor = new OsuScoreProcessor();
+            processor.ApplyBeatmap(playable);
+
+            var score = new ScoreInfo { Ruleset = ruleset.RulesetInfo };
+            var counters = new ScoreInfo { Ruleset = ruleset.RulesetInfo };
+
+            for (int i = 0; i < playable.HitObjects.Count; i++)
+            {
+                apply(processor, playable.HitObjects[i], null);
+                processor.PopulateScore(score);
+
+                // One starts once its attributes are in, a few hits along.
+                if (i >= 3)
+                    processor.PopulateScore(counters);
+            }
+
+            Assert.That(score.LegacyTotalScore, Is.EqualTo(processor.GetStableScore(ScoringMode.ScoreV1)));
+            Assert.That(counters.LegacyTotalScore, Is.EqualTo(processor.GetStableScore(ScoringMode.ScoreV1)));
+        }
+
         // A stable score from elsewhere (reprise.pw's, a stable play's) is left as it is.
         [Test]
         public void AStableScoreFromElsewhereStays()

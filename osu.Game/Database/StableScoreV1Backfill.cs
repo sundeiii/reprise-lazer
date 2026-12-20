@@ -1,4 +1,4 @@
-// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
@@ -92,6 +92,7 @@ namespace osu.Game.Database
                                               .ToList());
 
             redoRelax();
+            redoStuck();
 
             if (ids.Count == 0)
                 return;
@@ -214,6 +215,70 @@ namespace osu.Game.Database
                 Logger.Log($"Estimated osu!stable ScoreV1 again for {redone} Relax/Autopilot local play(s).");
 
             config.SetValue(OsuSetting.StableScoreV1RelaxRedone, true);
+        }
+
+        /// <summary>
+        /// From v2026.1218.2 until the HUD's pp counters stopped taking it over, a play's own ScoreV1 could stop following the play once a
+        /// counter filled in a score of its own: kept at its first hit's, or at the hit where the counter's attributes came in. Each local play
+        /// since then whose stable score is under half its estimate is estimated again, once (the replay scan in settings makes it exact).
+        /// </summary>
+        private void redoStuck()
+        {
+            if (config.Get<bool>(OsuSetting.StableScoreV1StuckRedone))
+                return;
+
+            var since = new DateTimeOffset(2026, 12, 18, 0, 0, 0, TimeSpan.Zero);
+
+            List<Guid> ids = realm.Run(r => r.All<ScoreInfo>()
+                                              .Where(s => !s.IsLegacyScore && s.LegacyTotalScore != null && !s.DeletePending && s.BeatmapInfo != null && s.Date >= since)
+                                              .AsEnumerable()
+                                              .Where(s => s.Ruleset.OnlineID == 0 && !s.Mods.Any(m => m is ModScoreV2))
+                                              .Select(s => s.ID)
+                                              .ToList());
+
+            int redone = 0;
+
+            foreach (var id in ids)
+            {
+                if (scoringMode.Value != ScoringMode.ScoreV1)
+                    return;
+
+                while (localUserPlayInfo?.PlayingState.Value is LocalUserPlayingState.Playing or LocalUserPlayingState.Break
+                       || highPerformanceSessionManager?.IsSessionActive == true)
+                    Thread.Sleep(5000);
+
+                try
+                {
+                    var score = realm.Run(r => r.Find<ScoreInfo>(id)?.Detach());
+                    if (score?.LegacyTotalScore is not long stuck)
+                        continue;
+
+                    long? estimate = score.Ruleset.CreateInstance().GetStableScoreV1Estimate(score, beatmaps.GetWorkingBeatmap(score.BeatmapInfo));
+                    if (estimate is not > 0 || stuck * 2 >= estimate)
+                        continue;
+
+                    realm.Write(r =>
+                    {
+                        var stored = r.Find<ScoreInfo>(id);
+                        if (stored != null && stored.LegacyTotalScore == stuck)
+                            stored.LegacyTotalScore = estimate;
+                    });
+                    redone++;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Logger.Log($"Couldn't estimate ScoreV1 again for {id}: {e.Message}");
+                }
+            }
+
+            if (redone > 0)
+                Logger.Log($"Estimated osu!stable ScoreV1 again for {redone} local play(s) whose own had stopped partway.");
+
+            config.SetValue(OsuSetting.StableScoreV1StuckRedone, true);
         }
     }
 }
