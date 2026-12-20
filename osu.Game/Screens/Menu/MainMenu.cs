@@ -128,6 +128,7 @@ namespace osu.Game.Screens.Menu
         private OnlineMenuBanner onlineMenuBanner;
         private MenuTipDisplay menuTipDisplay;
         private Container menuTipHolder;
+        private Drawable seasonalLighting;
         private FillFlowContainer bottomElementsFlow;
         private SupporterDisplay supporterDisplay;
 
@@ -161,7 +162,7 @@ namespace osu.Game.Screens.Menu
 
             AddRangeInternal(new[]
             {
-                SeasonalUIConfig.ENABLED ? new MainMenuSeasonalLighting() : Empty(),
+                seasonalLighting = SeasonalUIConfig.ENABLED ? new MainMenuSeasonalLighting() : Empty(),
                 new ScrollAdjustsVolume(),
                 stableMenuContainer = new Container { RelativeSizeAxes = Axes.Both },
                 buttonsContainer = new ParallaxContainer
@@ -312,6 +313,9 @@ namespace osu.Game.Screens.Menu
 
             // Stable's menu has its own flashes and kiai stars.
             sideFlashes.Colour = kiaiFountains.Colour = stable ? Colour4.Transparent : Colour4.White;
+
+            // Nor had it the seasonal lights.
+            seasonalLighting.Alpha = stable ? 0 : 1;
             menuTipHolder.Alpha = stable ? 0 : 1;
             onlineMenuBanner.StableStyle = stable;
             updateBannerVisibility();

@@ -39,8 +39,8 @@ namespace osu.Game.Skinning
         {
             var texture = textures.Get(@"Stable/menu-flash@2x");
 
-            // 310x192 in stable's field, four times as tall; the left one mirrored.
-            var size = new Vector2(310 * 1.6f, 192 * 1.6f * 4);
+            // Its own size (310x192, as stable draws its textures: their pixels at 1024x768), four times as tall; the left one mirrored.
+            var size = new Vector2(310, 192 * 4);
 
             Children = new Drawable[]
             {
@@ -164,7 +164,8 @@ namespace osu.Game.Skinning
             {
                 var (sprite, velocity, start) = moving[i];
 
-                if (sprite.Parent == null || !sprite.IsAlive)
+                // Gone once it's faded (not by IsAlive, which isn't set until it's first updated: a new star was dropped at once).
+                if (sprite.Parent == null || Time.Current > sprite.LifetimeEnd)
                 {
                     moving.RemoveAt(i);
                     continue;
@@ -208,8 +209,8 @@ namespace osu.Game.Skinning
                     {
                         Origin = Anchor.Centre,
                         Position = new Vector2(fromLeft ? 100 : fieldWidth - 100, 490) * 1.6f,
-                        // "star2" (33x34 in stable's field).
-                        Size = new Vector2(33, 34) * 1.6f,
+                        // "star2" at its own size (33x34 at 1024x768, as stable draws its textures).
+                        Size = new Vector2(33, 34),
                         Texture = star,
                         Blending = BlendingParameters.Additive,
                         Alpha = 0,
