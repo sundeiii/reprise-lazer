@@ -76,7 +76,19 @@ namespace osu.Game.Screens.Play.HUD.Counters
         [Resolved]
         private IBindable<WorkingBeatmap>? working { get; set; }
 
-        private readonly CancellationTokenSource loadCancellation = new CancellationTokenSource();
+        /// <summary>
+        /// The play's timed difficulty, worked out once for all its counters (each worked it out again, one after another).
+        /// </summary>
+        private sealed class SharedAttributes
+        {
+            public readonly CancellationTokenSource Cancellation = new CancellationTokenSource();
+            public Task<List<TimedDifficultyAttributes>> Task = null!;
+            public int Users;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameplayState, SharedAttributes> shared_attributes = new();
+
+        private SharedAttributes? sharedAttributes;
         private List<TimedDifficultyAttributes>? timedAttributes;
         private PerformanceCalculator? performanceCalculator;
         private ScoreInfo? scoreInfo;
@@ -99,8 +111,19 @@ namespace osu.Game.Screens.Play.HUD.Counters
             IWorkingBeatmap forPerformance = GameplayOverrides.ApproachRateEnabled && working?.Value != null
                 ? working.Value
                 : new GameplayWorkingBeatmap(gameplayState.Beatmap);
-            difficultyCache.GetTimedDifficultyAttributesAsync(forPerformance, gameplayState.Ruleset, mods, loadCancellation.Token)
-                           .ContinueWith(task => Schedule(() =>
+            lock (shared_attributes)
+            {
+                if (!shared_attributes.TryGetValue(gameplayState, out sharedAttributes) || sharedAttributes.Cancellation.IsCancellationRequested)
+                {
+                    sharedAttributes = new SharedAttributes();
+                    sharedAttributes.Task = difficultyCache.GetTimedDifficultyAttributesAsync(forPerformance, gameplayState.Ruleset, mods, sharedAttributes.Cancellation.Token);
+                    shared_attributes.AddOrUpdate(gameplayState, sharedAttributes);
+                }
+
+                sharedAttributes.Users++;
+            }
+
+            sharedAttributes.Task.ContinueWith(task => Schedule(() =>
                            {
                                timedAttributes = task.GetResultSafely();
                                updateMaxPerformancePoints();
@@ -250,7 +273,15 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 scoreProcessor.JudgementReverted -= onJudgementChanged;
             }
 
-            loadCancellation.Cancel();
+            // The last of the play's counters gone (the play left): no more working it out.
+            if (sharedAttributes != null)
+            {
+                lock (shared_attributes)
+                {
+                    if (--sharedAttributes.Users == 0)
+                        sharedAttributes.Cancellation.Cancel();
+                }
+            }
         }
 
         private class GameplayWorkingBeatmap : WorkingBeatmap

@@ -197,10 +197,12 @@ namespace osu.Game.Beatmaps
 
         public Task<List<TimedDifficultyAttributes>> GetTimedDifficultyAttributesAsync(IWorkingBeatmap beatmap, Ruleset ruleset, Mod[] mods, CancellationToken cancellationToken = default)
         {
+            // Reprise: on a thread of its own, not song select's one: a play's pp counter waited behind every star rating it had queued
+            // (all of them again after a mod change).
             return Task.Factory.StartNew(() => ruleset.CreateDifficultyCalculator(beatmap).CalculateTimed(mods, cancellationToken),
                 cancellationToken,
-                TaskCreationOptions.HideScheduler | TaskCreationOptions.RunContinuationsAsynchronously,
-                updateScheduler);
+                TaskCreationOptions.HideScheduler | TaskCreationOptions.RunContinuationsAsynchronously | TaskCreationOptions.LongRunning,
+                TaskScheduler.Default);
         }
 
         /// <summary>
