@@ -125,6 +125,10 @@ namespace osu.Game.Graphics.Backgrounds
             if (newBeatmap != Beatmap)
                 return;
 
+            // The background can be ready before the music is: `MusicController` says when the track is there.
+            if (!newBeatmap.TrackLoaded)
+                return;
+
             // `MusicController` will sometimes reload the track, even when the working beatmap technically hasn't changed.
             // ensure that the storyboard's clock is always using the latest track instance.
             storyboardClock.ChangeSource(newBeatmap.Track);

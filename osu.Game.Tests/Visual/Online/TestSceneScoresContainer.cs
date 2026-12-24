@@ -60,6 +60,19 @@ namespace osu.Game.Tests.Visual.Online
         });
 
         [Test]
+        public void TestScoresArrivingWithoutBeatmap()
+        {
+            AddStep("scores after the beatmap went", () =>
+            {
+                scoresContainer.Beatmap.Value = null;
+                scoresContainer.Scores = createScores();
+            });
+
+            AddWaitStep("wait a bit", 3);
+            AddAssert("no scores displayed", () => !scoresContainer.ChildrenOfType<DrawableTopScore>().Any());
+        }
+
+        [Test]
         public void TestNoUserBest()
         {
             AddStep("Scores with no user best", () =>

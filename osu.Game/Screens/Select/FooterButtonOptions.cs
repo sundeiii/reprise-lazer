@@ -59,9 +59,13 @@ namespace osu.Game.Screens.Select
         private void beatmapChanged()
         {
             this.HidePopover();
-            Enabled.Value = !workingBeatmap.IsDefault;
-            if (!workingBeatmap.IsDefault)
-                beatmap = realm.Run(r => r.Find<BeatmapInfo>(workingBeatmap.Value.BeatmapInfo.ID)!.ToLive(realm));
+
+            // The map can be gone from the database already (deleted, or replaced by an update) while it's still the selected one.
+            var found = workingBeatmap.IsDefault ? null : realm.Run(r => r.Find<BeatmapInfo>(workingBeatmap.Value.BeatmapInfo.ID)?.ToLive(realm));
+
+            Enabled.Value = found != null;
+            if (found != null)
+                beatmap = found;
         }
 
         public Framework.Graphics.UserInterface.Popover GetPopover() => new Popover(this, beatmap.Value.Detach())

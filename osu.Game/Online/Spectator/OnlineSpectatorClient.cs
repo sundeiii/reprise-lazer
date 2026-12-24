@@ -85,42 +85,38 @@ namespace osu.Game.Online.Spectator
 
         protected override Task SendFramesInternal(long? scoreToken, FrameDataBundle bundle)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.SendAsync(nameof(ISpectatorServer.SendFrameDataV2), scoreToken, bundle);
+            return hub.SendAsync(nameof(ISpectatorServer.SendFrameDataV2), scoreToken, bundle);
         }
 
         protected override Task EndPlayingInternal(long? scoreToken, SpectatedUserState finalState)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(ISpectatorServer.EndPlaySessionV2), scoreToken, finalState);
+            return hub.InvokeAsync(nameof(ISpectatorServer.EndPlaySessionV2), scoreToken, finalState);
         }
 
         protected override Task WatchUserInternal(int userId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(ISpectatorServer.StartWatchingUser), userId);
+            return hub.InvokeAsync(nameof(ISpectatorServer.StartWatchingUser), userId);
         }
 
         protected override Task StopWatchingUserInternal(int userId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(ISpectatorServer.EndWatchingUser), userId);
+            return hub.InvokeAsync(nameof(ISpectatorServer.EndWatchingUser), userId);
         }
 
         public override async Task Reconnect()

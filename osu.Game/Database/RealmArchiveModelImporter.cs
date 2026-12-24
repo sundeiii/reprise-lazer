@@ -220,6 +220,17 @@ namespace osu.Game.Database
 
             Directory.CreateDirectory(mountedPath);
 
+            // Folders the files are in. A file can have the name of one (an archive's folder imported as an empty file), which a disk doesn't allow.
+            var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var realmFile in model.Files)
+            {
+                string[] pieces = realmFile.Filename.Split('/').Select(f => f.GetValidFilename()).ToArray();
+
+                for (int i = 1; i < pieces.Length; i++)
+                    folders.Add(string.Join('/', pieces.Take(i)));
+            }
+
             foreach (var realmFile in model.Files)
             {
                 string sourcePath = Files.Storage.GetFullPath(realmFile.File.GetStoragePath());
@@ -235,6 +246,20 @@ namespace osu.Game.Database
                 string destinationPath = mountedPath;
                 foreach (string piece in realmFile.Filename.Split('/').Select(f => f.GetValidFilename()))
                     destinationPath = Path.Combine(destinationPath, piece);
+
+                if (folders.Contains(string.Join('/', realmFile.Filename.Split('/').Select(f => f.GetValidFilename()))))
+                {
+                    using (var stream = Files.Storage.GetStream(sourcePath))
+                    {
+                        if (stream == null || stream.Length == 0)
+                        {
+                            Logger.Log($@"Skipping empty file {realmFile.Filename}, which has the name of a folder.", LoggingTarget.Database);
+                            continue;
+                        }
+                    }
+
+                    destinationPath += @" (file)";
+                }
 
                 string destinationDirectory = Path.GetDirectoryName(destinationPath)!;
 

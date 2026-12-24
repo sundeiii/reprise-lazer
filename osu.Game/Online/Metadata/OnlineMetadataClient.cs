@@ -178,48 +178,48 @@ namespace osu.Game.Online.Metadata
 
         public override Task<BeatmapUpdates> GetChangesSince(int queueId)
         {
-            if (connector?.IsConnected.Value != true)
-                return Task.FromCanceled<BeatmapUpdates>(CancellationToken.None);
+            var hub = connection;
+            if (connector?.IsConnected.Value != true || hub == null)
+                return Task.FromCanceled<BeatmapUpdates>(new CancellationToken(true));
 
             Logger.Log($"Requesting any changes since last known queue id {queueId}");
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync<BeatmapUpdates>(nameof(IMetadataServer.GetChangesSince), queueId);
+            return hub.InvokeAsync<BeatmapUpdates>(nameof(IMetadataServer.GetChangesSince), queueId);
         }
 
         public override Task UpdateActivity(UserActivity? activity)
         {
-            if (connector?.IsConnected.Value != true)
+            var hub = connection;
+            if (connector?.IsConnected.Value != true || hub == null)
                 return Task.FromCanceled(new CancellationToken(true));
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMetadataServer.UpdateActivity), activity);
+            return hub.InvokeAsync(nameof(IMetadataServer.UpdateActivity), activity);
         }
 
         public override Task UpdateStatus(UserStatus? status)
         {
-            if (connector?.IsConnected.Value != true)
+            var hub = connection;
+            if (connector?.IsConnected.Value != true || hub == null)
                 return Task.FromCanceled(new CancellationToken(true));
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMetadataServer.UpdateStatus), status);
+            return hub.InvokeAsync(nameof(IMetadataServer.UpdateStatus), status);
         }
 
         protected override Task BeginWatchingUserPresenceInternal()
         {
-            if (connector?.IsConnected.Value != true)
+            var hub = connection;
+            if (connector?.IsConnected.Value != true || hub == null)
                 return Task.CompletedTask;
 
             Logger.Log($@"{nameof(OnlineMetadataClient)} began watching user presence", LoggingTarget.Network);
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMetadataServer.BeginWatchingUserPresence));
+            return hub.InvokeAsync(nameof(IMetadataServer.BeginWatchingUserPresence));
         }
 
         protected override Task EndWatchingUserPresenceInternal()
         {
-            if (connector?.IsConnected.Value != true)
+            var hub = connection;
+            if (connector?.IsConnected.Value != true || hub == null)
                 return Task.CompletedTask;
 
             Logger.Log($@"{nameof(OnlineMetadataClient)} stopped watching user presence", LoggingTarget.Network);
@@ -227,8 +227,7 @@ namespace osu.Game.Online.Metadata
             // must be scheduled before any remote calls to avoid mis-ordering.
             Schedule(() => userPresences.Clear());
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMetadataServer.EndWatchingUserPresence));
+            return hub.InvokeAsync(nameof(IMetadataServer.EndWatchingUserPresence));
         }
 
         public override Task UserPresenceUpdated(int userId, UserPresence? presence)

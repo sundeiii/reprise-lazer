@@ -188,190 +188,173 @@ namespace osu.Game.Online.Multiplayer
 
         public override Task TransferHost(int userId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.TransferHost), userId);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.TransferHost), userId);
         }
 
         public override Task KickUser(int userId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.KickUser), userId);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.KickUser), userId);
         }
 
         public override Task ChangeSettings(MultiplayerRoomSettings settings)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.ChangeSettings), settings);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.ChangeSettings), settings);
         }
 
         public override Task ChangeState(MultiplayerUserState newState)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.ChangeState), newState);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.ChangeState), newState);
         }
 
         public override Task ChangeBeatmapAvailability(BeatmapAvailability newBeatmapAvailability)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.ChangeBeatmapAvailability), newBeatmapAvailability);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.ChangeBeatmapAvailability), newBeatmapAvailability);
         }
 
         public override Task ChangeUserStyle(int? beatmapId, int? rulesetId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.ChangeUserStyle), beatmapId, rulesetId);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.ChangeUserStyle), beatmapId, rulesetId);
         }
 
         public override Task ChangeUserMods(IEnumerable<APIMod> newMods)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.ChangeUserMods), newMods);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.ChangeUserMods), newMods);
         }
 
         public override Task SendMatchRequest(MatchUserRequest request)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.SendMatchRequest), request);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.SendMatchRequest), request);
         }
 
         public override Task StartMatch()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.StartMatch));
+            return hub.InvokeAsync(nameof(IMultiplayerServer.StartMatch));
         }
 
         public override Task AbortGameplay()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.AbortGameplay));
+            return hub.InvokeAsync(nameof(IMultiplayerServer.AbortGameplay));
         }
 
         public override Task AbortMatch()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.AbortMatch));
+            return hub.InvokeAsync(nameof(IMultiplayerServer.AbortMatch));
         }
 
         public override Task AddPlaylistItem(MultiplayerPlaylistItem item)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.AddPlaylistItem), item);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.AddPlaylistItem), item);
         }
 
         public override Task EditPlaylistItem(MultiplayerPlaylistItem item)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.EditPlaylistItem), item);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.EditPlaylistItem), item);
         }
 
         public override Task RemovePlaylistItem(long playlistItemId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.RemovePlaylistItem), playlistItemId);
+            return hub.InvokeAsync(nameof(IMultiplayerServer.RemovePlaylistItem), playlistItemId);
         }
 
         public override Task VoteToSkipIntro()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IMultiplayerServer.VoteToSkipIntro));
+            return hub.InvokeAsync(nameof(IMultiplayerServer.VoteToSkipIntro));
         }
 
         public override Task DiscardCards(RankedPlayCardItem[] cards)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IRankedPlayServer.DiscardCards), cards);
+            return hub.InvokeAsync(nameof(IRankedPlayServer.DiscardCards), cards);
         }
 
         public override Task PlayCard(RankedPlayCardItem card)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-
-            return connection.InvokeAsync(nameof(IRankedPlayServer.PlayCard), card);
+            return hub.InvokeAsync(nameof(IRankedPlayServer.PlayCard), card);
         }
 
         public override Task<MatchmakingPool[]> GetMatchmakingPoolsOfType(MatchmakingPoolType type)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.FromResult(Array.Empty<MatchmakingPool>());
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync<MatchmakingPool[]>(nameof(IMatchmakingServer.GetMatchmakingPoolsOfType), type);
+            return hub.InvokeAsync<MatchmakingPool[]>(nameof(IMatchmakingServer.GetMatchmakingPoolsOfType), type);
         }
 
         public override Task<MatchmakingJoinLobbyResponse> MatchmakingJoinLobbyWithParams(MatchmakingJoinLobbyRequest request)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.FromResult(new MatchmakingJoinLobbyResponse());
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync<MatchmakingJoinLobbyResponse>(nameof(IMatchmakingServer.MatchmakingJoinLobbyWithParams), request);
+            return hub.InvokeAsync<MatchmakingJoinLobbyResponse>(nameof(IMatchmakingServer.MatchmakingJoinLobbyWithParams), request);
         }
 
         public override async Task<(long RoomId, string Password)?> GetRejoinableRankedPlayMatch()
@@ -391,83 +374,83 @@ namespace osu.Game.Online.Multiplayer
 
         public override Task MatchmakingLeaveLobby()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingLeaveLobby));
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingLeaveLobby));
         }
 
         public override Task MatchmakingJoinQueue(int poolId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingJoinQueue), poolId);
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingJoinQueue), poolId);
         }
 
         public override Task MatchmakingLeaveQueue()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingLeaveQueue));
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingLeaveQueue));
         }
 
         public override Task MatchmakingAcceptInvitation()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingAcceptInvitation));
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingAcceptInvitation));
         }
 
         public override Task<MatchmakingIssueDuelResponse> MatchmakingIssueDuel(MatchmakingIssueDuelRequest request)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.FromResult(new MatchmakingIssueDuelResponse());
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync<MatchmakingIssueDuelResponse>(nameof(IMatchmakingServer.MatchmakingIssueDuel), request);
+            return hub.InvokeAsync<MatchmakingIssueDuelResponse>(nameof(IMatchmakingServer.MatchmakingIssueDuel), request);
         }
 
         public override Task<MatchmakingAcceptDuelResponse> MatchmakingAcceptDuel(MatchmakingAcceptDuelRequest request)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.FromResult(new MatchmakingAcceptDuelResponse());
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync<MatchmakingAcceptDuelResponse>(nameof(IMatchmakingServer.MatchmakingAcceptDuel), request);
+            return hub.InvokeAsync<MatchmakingAcceptDuelResponse>(nameof(IMatchmakingServer.MatchmakingAcceptDuel), request);
         }
 
         public override Task MatchmakingDeclineInvitation()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingDeclineInvitation));
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingDeclineInvitation));
         }
 
         public override Task MatchmakingToggleSelection(long playlistItemId)
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingToggleSelection), playlistItemId);
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingToggleSelection), playlistItemId);
         }
 
         public override Task MatchmakingSkipToNextStage()
         {
-            if (!IsConnected.Value)
+            var hub = connection;
+            if (!IsConnected.Value || hub == null)
                 return Task.CompletedTask;
 
-            Debug.Assert(connection != null);
-            return connection.InvokeAsync(nameof(IMatchmakingServer.MatchmakingSkipToNextStage));
+            return hub.InvokeAsync(nameof(IMatchmakingServer.MatchmakingSkipToNextStage));
         }
 
         protected override void Dispose(bool isDisposing)

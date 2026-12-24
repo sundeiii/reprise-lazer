@@ -488,6 +488,38 @@ namespace osu.Game.Tests.Skins.IO
             return zipStream;
         }
 
+        [Test]
+        public Task TestExternallyMountingWithFilesNamedAsFolders() => runSkinTest(async osu =>
+        {
+            var skinManager = osu.Dependencies.Get<SkinManager>();
+
+            var zipStream = new MemoryStream();
+            using (var zip = ZipArchive.CreateArchive())
+            {
+                zip.AddEntry("skin.ini", generateSkinIni("folders", "skinner"), true);
+                zip.AddEntry("hitcircle.png", new MemoryStream(new byte[] { 0, 1, 2, 3 }), true);
+                zip.SaveTo(zipStream, new ZipWriterOptions(CompressionType.Deflate));
+            }
+
+            var import = await loadSkinIntoOsu(osu, new ImportTask(zipStream, "folders.osk"));
+
+            import.PerformWrite(s =>
+            {
+                skinManager.AddFile(s, new MemoryStream(), "overlays");
+                skinManager.AddFile(s, new MemoryStream(new byte[] { 1 }), "overlays/a.png");
+                skinManager.AddFile(s, new MemoryStream(new byte[] { 2, 3 }), "Fonts");
+                skinManager.AddFile(s, new MemoryStream(new byte[] { 4 }), "fonts/b.png");
+            });
+
+            var edit = await skinManager.BeginExternalEditing(import.PerformRead(s => s.Detach()));
+
+            Assert.That(File.Exists(Path.Combine(edit.MountedPath, "overlays", "a.png")));
+            Assert.That(File.Exists(Path.Combine(edit.MountedPath, "fonts", "b.png")));
+            Assert.That(File.ReadAllBytes(Path.Combine(edit.MountedPath, "Fonts (file)")), Is.EqualTo(new byte[] { 2, 3 }));
+
+            Directory.Delete(edit.MountedPath, true);
+        });
+
         private MemoryStream createOskWithNonIniFile()
         {
             var zipStream = new MemoryStream();

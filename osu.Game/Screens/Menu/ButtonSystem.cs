@@ -9,6 +9,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Audio;
 using osu.Framework.Audio.Sample;
 using osu.Framework.Bindables;
+using osu.Framework.Development;
 using osu.Framework.Extensions.IEnumerableExtensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
@@ -157,8 +158,14 @@ namespace osu.Game.Screens.Menu
 
                 stableIdle = value;
 
-                if (stableLayout)
+                if (!stableLayout)
+                    return;
+
+                // The stable menu also turns this off when it's disposed, which isn't always on the update thread.
+                if (ThreadSafety.IsUpdateThread)
                     updateLogoState(state);
+                else
+                    Schedule(() => updateLogoState(state));
             }
         }
 

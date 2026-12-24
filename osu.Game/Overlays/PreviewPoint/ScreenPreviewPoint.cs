@@ -276,9 +276,9 @@ namespace osu.Game.Overlays.PreviewPoint
         }
 
         // 1:23.456, 83.456 (seconds) or 83456 (milliseconds, a whole number over 1000).
-        private static double? parse(string text)
+        private static double? parse(string? text)
         {
-            text = text.Trim();
+            text = (text ?? string.Empty).Trim();
             string[] parts = text.Split(':');
 
             if (parts.Length == 2 && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int minutes)

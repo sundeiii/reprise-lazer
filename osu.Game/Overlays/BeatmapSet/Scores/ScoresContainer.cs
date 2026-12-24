@@ -87,12 +87,11 @@ namespace osu.Game.Overlays.BeatmapSet.Scores
                 loading.Hide();
                 loading.FinishTransforms();
 
-                if (value?.Scores.Any() != true)
-                    return;
-
                 var apiBeatmap = Beatmap.Value;
 
-                Debug.Assert(apiBeatmap != null);
+                // The overlay can be on to another set (its beatmap not there yet) by the time the scores arrive.
+                if (value?.Scores.Any() != true || apiBeatmap == null)
+                    return;
 
                 // TODO: temporary. should be removed once `OrderByTotalScore` can accept `IScoreInfo`.
                 var beatmapInfo = new BeatmapInfo
@@ -306,10 +305,11 @@ namespace osu.Game.Overlays.BeatmapSet.Scores
             loading.Show();
 
             var ruleset = requestRuleset;
-            getScoresRequest = new GetScoresRequest(Beatmap.Value, ruleset, scope.Value, modSelector.SelectedMods);
+            var beatmap = Beatmap.Value;
+            getScoresRequest = new GetScoresRequest(beatmap, ruleset, scope.Value, modSelector.SelectedMods);
             getScoresRequest.Success += scores =>
             {
-                variant = ruleset.ShortName != Beatmap.Value.Ruleset.ShortName;
+                variant = ruleset.ShortName != beatmap.Ruleset.ShortName;
                 Scores = scores;
 
                 if (!scores.Scores.Any())
