@@ -630,13 +630,22 @@ namespace osu.Game.Screens.Play.HUD.Counters
                     hp.Text = adjusted.DrainRate.ToString(@"0.##", CultureInfo.InvariantCulture);
                 }
 
-                // The star rating with the play's mods.
-                difficultyCache?.GetDifficultyAsync(beatmapInfo, gameplayState?.Ruleset.RulesetInfo, playMods, cancellation.Token)
-                               .ContinueWith(t => Schedule(() =>
-                               {
-                                   if (t.GetResultSafely() is StarDifficulty difficulty)
-                                       showStars(difficulty.Stars, true);
-                               }), TaskContinuationOptions.OnlyOnRanToCompletion);
+                // The star rating with the play's mods: the play's own, or outside of one (the skin editor) the map's.
+                stats.StarRating.BindValueChanged(v =>
+                {
+                    if (v.NewValue > 0)
+                        showStars(v.NewValue, true);
+                }, true);
+
+                if (gameplayState == null)
+                {
+                    difficultyCache?.GetDifficultyAsync(beatmapInfo, null, playMods, cancellation.Token)
+                                   .ContinueWith(t => Schedule(() =>
+                                   {
+                                       if (t.GetResultSafely() is StarDifficulty difficulty)
+                                           showStars(difficulty.Stars, true);
+                                   }), TaskContinuationOptions.OnlyOnRanToCompletion);
+                }
             }
 
             var texture = working?.Value?.GetBackground();

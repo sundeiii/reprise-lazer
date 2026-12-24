@@ -1049,9 +1049,16 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 fill();
             }, true);
 
-            if (beatmapInfo != null)
+            // The play's own, or outside of one (the skin editor) the map's.
+            stats.StarRating.BindValueChanged(v =>
             {
-                difficultyCache?.GetDifficultyAsync(beatmapInfo, gameplayState?.Ruleset.RulesetInfo, mods, cancellation.Token)
+                if (v.NewValue > 0)
+                    showStars(v.NewValue);
+            }, true);
+
+            if (beatmapInfo != null && gameplayState == null)
+            {
+                difficultyCache?.GetDifficultyAsync(beatmapInfo, null, mods, cancellation.Token)
                                .ContinueWith(t => Schedule(() =>
                                {
                                    if (t.GetResultSafely() is StarDifficulty difficultyStars)

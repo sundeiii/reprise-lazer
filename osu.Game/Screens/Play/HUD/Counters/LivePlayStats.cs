@@ -36,6 +36,9 @@ namespace osu.Game.Screens.Play.HUD.Counters
         /// <summary>The map's pp for a perfect play (every note a 300, a full combo) with the play's mods: what the play can reach at most.</summary>
         public readonly BindableInt MaxPerformancePoints = new BindableInt();
 
+        /// <summary>The map's star rating with the play's mods, 0 until it's worked out (from what the pp is, not waiting for song select's star ratings).</summary>
+        public readonly BindableDouble StarRating = new BindableDouble();
+
         public readonly BindableInt Oks = new BindableInt();
         public readonly BindableInt Mehs = new BindableInt();
         public readonly BindableInt Misses = new BindableInt();
@@ -97,6 +100,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
             difficulty.WholeMap.ContinueWith(task => Schedule(() =>
             {
                 wholeMap = task.GetResultSafely();
+                StarRating.Value = double.IsFinite(wholeMap.StarRating) ? wholeMap.StarRating : 0;
                 updateMaxPerformancePoints();
                 updatePerformancePoints();
             }), TaskContinuationOptions.OnlyOnRanToCompletion);

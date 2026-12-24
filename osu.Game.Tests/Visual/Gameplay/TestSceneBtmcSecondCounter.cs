@@ -35,6 +35,9 @@ namespace osu.Game.Tests.Visual.Gameplay
             }));
 
             AddUntilStep("max pp known", () => stats().MaxPerformancePoints.Value > 0);
+            AddAssert("star rating is the map's", () => stats().StarRating.Value,
+                () => Is.EqualTo(Player.GameplayState.Ruleset.CreateDifficultyCalculator(Beatmap.Value).Calculate(Player.GameplayState.Mods).StarRating).Within(0.0001));
+            AddAssert("star rating shown", () => texts().Contains(stats().StarRating.Value.ToString(@"0.00", System.Globalization.CultureInfo.InvariantCulture)));
             AddUntilStep("into the map", () => Player.GameplayClockContainer.CurrentTime > Beatmap.Value.Beatmap.HitObjects[40].StartTime);
             AddUntilStep("pp going up", () => stats().PerformancePoints.Value > 0);
             AddAssert("no more than the most", () => stats().PerformancePoints.Value <= stats().MaxPerformancePoints.Value);
