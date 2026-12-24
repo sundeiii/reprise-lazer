@@ -696,6 +696,9 @@ namespace osu.Game
 
             Fonts.AddStore(new OsuIcon.OsuIconStore(Textures));
 
+            var numericStore = new FontStore(Host.Renderer, new TimedExpiryGlyphStore(Resources, @"Fonts/Torus/Torus-Light-Numeric"), scaleAdjust: 600);
+            Fonts.AddStore(numericStore);
+
             // Last: fonts load one after another, and its load waits for its bake.
             addInstalledArial();
         }

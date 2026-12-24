@@ -39,6 +39,7 @@ using osu.Game.Rulesets;
 using osu.Game.Screens.Backgrounds;
 using osu.Game.Screens.Edit;
 using osu.Game.Screens.OnlinePlay.DailyChallenge;
+using osu.Game.Screens.OnlinePlay.Matchmaking.Intro;
 using osu.Game.Screens.OnlinePlay.Multiplayer;
 using osu.Game.Screens.OnlinePlay.Playlists;
 using osu.Game.Screens.Select;
@@ -116,6 +117,7 @@ namespace osu.Game.Screens.Menu
         private Bindable<double> holdDelay;
         private Bindable<bool> loginDisplayed;
         private Bindable<bool> showMobileDisclaimer;
+        private Bindable<bool> festiveTheming;
 
         private HoldToExitGameOverlay holdToExitGameOverlay;
 
@@ -146,6 +148,7 @@ namespace osu.Game.Screens.Menu
             holdDelay = config.GetBindable<double>(OsuSetting.UIHoldActivationDelay);
             loginDisplayed = statics.GetBindable<bool>(Static.LoginOverlayDisplayed);
             showMobileDisclaimer = config.GetBindable<bool>(OsuSetting.ShowMobileDisclaimer);
+            festiveTheming = config.GetBindable<bool>(OsuSetting.FestiveTheming);
 
             if (host.CanExit)
             {
@@ -161,7 +164,6 @@ namespace osu.Game.Screens.Menu
 
             AddRangeInternal(new[]
             {
-                SeasonalUIConfig.ENABLED ? new MainMenuSeasonalLighting() : Empty(),
                 new ScrollAdjustsVolume(),
                 stableMenuContainer = new Container { RelativeSizeAxes = Axes.Both },
                 buttonsContainer = new ParallaxContainer
@@ -203,21 +205,20 @@ namespace osu.Game.Screens.Menu
                 logoTarget = new Container { RelativeSizeAxes = Axes.Both, },
                 // The stable menu's corners and tip go over the logo (its banners behind).
                 stableMenuFrontContainer = new Container { RelativeSizeAxes = Axes.Both },
-                sideFlashes = SeasonalUIConfig.ENABLED ? new SeasonalMenuSideFlashes() : new MenuSideFlashes(),
                 songTicker = new SongTicker
                 {
                     Anchor = Anchor.TopRight,
                     Origin = Anchor.TopRight,
-                    Margin = new MarginPadding { Right = 15, Top = 5 }
+                    Margin = new MarginPadding { Right = 15, Top = 5 },
+                    Depth = -1,
                 },
-                // For now, this is too much alongside the seasonal lighting.
-                kiaiFountains = SeasonalUIConfig.ENABLED ? Empty() : new KiaiMenuFountains(),
                 bottomElementsFlow = new FillFlowContainer
                 {
                     AutoSizeAxes = Axes.Both,
                     Direction = FillDirection.Vertical,
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
+                    Depth = -1,
                     Spacing = new Vector2(5),
                     Children = new Drawable[]
                     {
@@ -241,34 +242,16 @@ namespace osu.Game.Screens.Menu
                     }
                 },
                 // Stable's tip, over the banners.
-                stableMenuTipContainer = new Container { RelativeSizeAxes = Axes.Both },
+                stableMenuTipContainer = new Container { RelativeSizeAxes = Axes.Both, Depth = -1 },
                 supporterDisplay = new SupporterDisplay
                 {
                     Margin = new MarginPadding(5),
+                    Depth = -1,
                     Anchor = Anchor.TopLeft,
                     Origin = Anchor.TopLeft,
                 },
                 holdToExitGameOverlay?.CreateProxy() ?? Empty()
             });
-
-            float baseDim = SeasonalUIConfig.ENABLED ? 0.84f : 1;
-
-            Buttons.StateChanged += state =>
-            {
-                switch (state)
-                {
-                    case ButtonSystemState.Initial:
-                    case ButtonSystemState.Exit:
-                        ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim), 500, Easing.OutSine));
-                        break;
-
-                    default:
-                        ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim * 0.8f), 500, Easing.OutSine));
-                        break;
-                }
-
-                updateBannerVisibility();
-            };
 
             Buttons.OnSettings = () => settings?.ToggleVisibility();
             Buttons.OnBeatmapListing = () => beatmapListing?.ToggleVisibility();
@@ -282,7 +265,60 @@ namespace osu.Game.Screens.Menu
         protected override void LoadComplete()
         {
             base.LoadComplete();
-            GetContainingInputManager();
+
+            Buttons.StateChanged += _ => updateState();
+
+            festiveTheming.BindValueChanged(theming => Scheduler.AddOnce(() =>
+            {
+                updateState();
+
+                // Necessary elements will be reinitialised, so begin by clearing the slate.
+                foreach (var d in InternalChildren)
+                {
+                    switch (d)
+                    {
+                        // For now, this is too much alongside the seasonal lighting.
+                        case KiaiMenuFountains:
+                        case MainMenuSeasonalLighting:
+                        case MenuSideFlashes:
+                            d.FadeOut(500).Expire();
+                            break;
+                    }
+                }
+
+                if (SeasonalUIConfig.Enabled && theming.NewValue)
+                {
+                    kiaiFountains = null;
+                    AddInternal(new MainMenuSeasonalLighting { Depth = float.MaxValue });
+                    AddInternal(sideFlashes = new SeasonalMenuSideFlashes());
+                }
+                else
+                {
+                    AddInternal(kiaiFountains = new KiaiMenuFountains());
+                    AddInternal(sideFlashes = new MenuSideFlashes());
+                }
+
+                updateMenuEffects();
+            }), true);
+
+            void updateState()
+            {
+                float baseDim = festiveTheming.Value && SeasonalUIConfig.Enabled ? 0.84f : 1;
+
+                switch (Buttons.State)
+                {
+                    case ButtonSystemState.Initial:
+                    case ButtonSystemState.Exit:
+                        ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim), 500, Easing.OutSine));
+                        break;
+
+                    default:
+                        ApplyToBackground(b => b.FadeColour(OsuColour.Gray(baseDim * 0.8f), 500, Easing.OutSine));
+                        break;
+                }
+
+                updateBannerVisibility();
+            }
 
             stableLayouts.BindValueChanged(_ => updateStableMenu());
             currentSkin.BindValueChanged(_ => updateStableMenu(), true);
@@ -311,7 +347,7 @@ namespace osu.Game.Screens.Menu
             songTicker.Colour = supporterDisplay.Colour = stable ? Colour4.Transparent : Colour4.White;
 
             // Stable's menu has its own flashes and kiai stars.
-            sideFlashes.Colour = kiaiFountains.Colour = stable ? Colour4.Transparent : Colour4.White;
+            updateMenuEffects();
             menuTipHolder.Alpha = stable ? 0 : 1;
             onlineMenuBanner.StableStyle = stable;
             updateBannerVisibility();
@@ -323,6 +359,16 @@ namespace osu.Game.Screens.Menu
                 else
                     osuGame?.Toolbar.Show();
             }
+        }
+
+        private void updateMenuEffects()
+        {
+            // Made (again) when the festive theming is first known or changes, which can be after the menu's style is.
+            if (sideFlashes != null)
+                sideFlashes.Colour = stableShown ? Colour4.Transparent : Colour4.White;
+
+            if (kiaiFountains != null)
+                kiaiFountains.Colour = stableShown ? Colour4.Transparent : Colour4.White;
         }
 
         private void updateBannerVisibility()
@@ -580,9 +626,9 @@ namespace osu.Game.Screens.Menu
 
         private void loadSongSelect() => this.Push(songSelectV1.Value ? new SelectV1.PlaySongSelect() : new SoloSongSelect());
 
-        private void loadQuickPlay() => this.Push(new OnlinePlay.Matchmaking.Intro.ScreenIntro(MatchmakingPoolType.QuickPlay));
+        private void loadQuickPlay() => this.Push(new ScreenIntro(MatchmakingPoolType.QuickPlay));
 
-        private void loadRankedPlay() => this.Push(new OnlinePlay.Matchmaking.Intro.ScreenIntro(MatchmakingPoolType.RankedPlay));
+        private void loadRankedPlay() => this.Push(new ScreenIntro(MatchmakingPoolType.RankedPlay));
 
         private partial class MobileDisclaimerDialog : PopupDialog
         {

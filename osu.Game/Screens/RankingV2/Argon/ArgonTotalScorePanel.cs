@@ -4,10 +4,12 @@
 using System;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -39,6 +41,9 @@ namespace osu.Game.Screens.RankingV2.Argon
 {
     public partial class ArgonTotalScorePanel : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.TextAnimation), nameof(SkinnableComponentStrings.TextAnimationDescription))]
+        public BindableBool AnimateOnHighScore { get; } = new BindableBool(true);
+
         public static readonly ColourInfo TEXT_GRADIENT = ColourInfo.GradientVertical(Colour4.White, Colour4.FromHex(@"B2E5FE"));
 
         public static readonly ColourInfo PERFECT_GRADIENT = new ColourInfo
@@ -67,6 +72,9 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         private Bindable<ScoringMode> scoringMode { get; } = new Bindable<ScoringMode>();
 
+        private DrawableSample? popInSample;
+        private DrawableSample? perfectSample;
+
         /// <summary>
         /// Reprise: whether the score is the player's best on the beatmap, when the screen showing it knows (the server's, which can come
         /// in after the reveal has started; null while it doesn't know yet). Without it, the best of the scores stored locally.
@@ -89,6 +97,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         // When the reveal brings in the personal best indicator (Reprise: it's shown then, or once it's known if that's later).
         private double? personalBestRevealTime;
+
         public ArgonTotalScorePanel()
         {
             // default size specifications must reside in constructor specifically so that users can customise them
@@ -98,7 +107,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         }
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider, TextureStore textures, OsuConfigManager configManager)
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager, AudioManager audio)
         {
             InternalChildren =
             [
@@ -205,6 +214,16 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                     ],
                 },
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Frequency = { Value = 1.5f },
+                    Volume = { Value = 1.25f },
+                },
+                perfectSample = new DrawableSample(audio.Samples.Get(@"UI/bss-complete"))
+                {
+                    Frequency = { Value = 3f },
+                },
             ];
 
             configManager.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
@@ -216,6 +235,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             score.BindValueChanged(_ => updateState());
             scoringMode.BindValueChanged(_ => updateState(), true);
+
+            AnimateOnHighScore.BindValueChanged(animate => totalScoreText.PlayAnimation = animate.NewValue, true);
 
             // (Copies: the screen's outlive this panel, which the skin editor can remove or remake.)
             boundPersonalBest = personalBest?.GetBoundCopy();
@@ -315,7 +336,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         #region IAnimatableSkinnable
 
-        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ScreenAnimationGroup), nameof(SkinnableComponentStrings.ScreenAnimationGroupDescription))]
         public BindableInt GroupNumber { get; } = new BindableInt(2)
         {
             MinValue = 0,
@@ -343,6 +364,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 totalScoreText.Current.Value = score.Value.GetDisplayScore(scoringMode.Value);
                 latestTransformEndTime = totalScoreText.LatestTransformEndTime;
+
+                Schedule(() => popInSample?.Play());
             }
 
             if (score.Value.MaxCombo == score.Value.GetMaximumAchievableCombo())
@@ -358,6 +381,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                     latestTransformEndTime = perfectIndicator.LatestTransformEndTime;
 
                     perfectIndicator.FlashColour(Colour4.White, 1000, Easing.OutSine);
+
+                    Schedule(() => perfectSample?.Play());
                 }
             }
             else
@@ -455,6 +480,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         public partial class TotalScoreCounter : RollingCounter<long>
         {
+            public bool PlayAnimation { get; set; } = true;
+
             public const double ROLLING_DURATION = 3000;
             public const Easing ROLLING_EASING = Easing.OutPow10;
 
@@ -463,6 +490,19 @@ namespace osu.Game.Screens.RankingV2.Argon
             protected override Easing RollingEasing => ROLLING_EASING;
 
             private JumpingSpriteText jumpingText = null!;
+
+            private double sampleLastPlaybackTime;
+            private DrawableSample? tickSample;
+
+            [BackgroundDependencyLoader]
+            private void load(AudioManager audio)
+            {
+                AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Results/V2/score-tick"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Volume = { Value = 0.4f },
+                });
+            }
 
             protected override IHasText CreateText()
             {
@@ -481,11 +521,27 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
                 // It's nice to have different flair be specific to the stat it's attached to.
-                jumpingText.Jumping = Current.Value == DisplayedCount && Current.Value > 800_000;
+                jumpingText.Jumping = PlayAnimation && Current.Value == DisplayedCount && Current.Value > 800_000;
+            }
+
+            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
+
+            protected override void UpdateDisplay()
+            {
+                base.UpdateDisplay();
+
+                if (Time.Current - sampleLastPlaybackTime <= 30)
+                    return;
+
+                tickSample?.Play();
+
+                sampleLastPlaybackTime = Time.Current;
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
             {
+                public bool Jumping { get; set; }
+
                 private readonly Container<OsuSpriteText> flow;
 
                 private LocalisableString text;
@@ -493,8 +549,13 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 private readonly BeatSyncedContainer beatSync;
 
+                private double lastJump;
+
                 [Resolved]
                 private LocalisationManager localisationManager { get; set; } = null!;
+
+                private const double jump_spacing = 1400;
+                private const double early_activation = 50;
 
                 public LocalisableString Text
                 {
@@ -505,8 +566,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                         Scheduler.AddOnce(updateText);
                     }
                 }
-
-                public bool Jumping { get; set; }
 
                 public JumpingSpriteText()
                 {
@@ -521,9 +580,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                         beatSync = new BeatSyncedContainer
                         {
-                            AllowMistimedEventFiring = false,
-                            EarlyActivationMilliseconds = 50,
-                            MinimumBeatLength = 650,
+                            EarlyActivationMilliseconds = early_activation,
+                            MinimumBeatLength = jump_spacing,
                         }
                     };
                 }
@@ -533,6 +591,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                     base.LoadComplete();
 
                     beatSync.NewBeat += onNewBeat;
+
+                    // Don't start jumping immediately after displaying.
+                    lastJump = Time.Current;
                 }
 
                 private void updateText()
@@ -559,7 +620,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                                 {
                                     Text = s.ToString(),
                                     X = xPos,
-                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
+                                    Font = new FontUsage(@"Torus-Light-Numeric", size: 120, fixedWidth: true),
                                 });
 
                                 // ballpark visually
@@ -571,8 +632,14 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 private void onNewBeat()
                 {
-                    if (Jumping)
+                    double now = Time.Current;
+
+                    // Apply debounce here because `BeatSyncedContainer` may fire too often on beatmaps with many manual timing points.
+                    if (Jumping && now - lastJump > jump_spacing - early_activation)
+                    {
+                        lastJump = now;
                         jump();
+                    }
                 }
 
                 private void jump()
@@ -587,8 +654,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                     }
                 }
             }
-
-            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
         }
     }
 }

@@ -79,6 +79,7 @@ namespace osu.Game.Overlays
         private AudioFilter audioDuckFilter = null!;
 
         private readonly Bindable<RandomSelectAlgorithm> randomSelectAlgorithm = new Bindable<RandomSelectAlgorithm>();
+        private readonly Bindable<bool> festiveTheming = new Bindable<bool>();
 
         private readonly LinkedList<Live<BeatmapSetInfo>> randomHistory = new LinkedList<Live<BeatmapSetInfo>>();
         private LinkedListNode<Live<BeatmapSetInfo>>? currentRandomHistoryPosition;
@@ -102,6 +103,8 @@ namespace osu.Game.Overlays
             overrideTimewarpRate.BindTo(GameplayOverrides.TimewarpRate);
             overrideTimewarpEnabled.BindValueChanged(_ => ResetTrackAdjustments());
             overrideTimewarpRate.BindValueChanged(_ => ResetTrackAdjustments());
+
+            configManager.BindWith(OsuSetting.FestiveTheming, festiveTheming);
         }
 
         protected override void LoadComplete()
@@ -475,7 +478,7 @@ namespace osu.Game.Overlays
                  .AsEnumerable()
                  .Select(s => new RealmLive<BeatmapSetInfo>(s, realm))
                  .Where(i => (allowProtectedTracks || !i.Value.Protected)
-                             && (SeasonalUIConfig.ENABLED || i.Value.Hash != IntroChristmas.CHRISTMAS_BEATMAP_SET_HASH));
+                             && ((festiveTheming.Value && SeasonalUIConfig.Enabled) || i.Value.Hash != IntroChristmas.CHRISTMAS_BEATMAP_SET_HASH));
 
         private void changeBeatmap(WorkingBeatmap newWorking)
         {

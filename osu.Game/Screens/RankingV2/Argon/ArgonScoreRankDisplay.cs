@@ -9,6 +9,7 @@ using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Effects;
@@ -69,6 +70,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         private PoolableSkinnableSample badgeMaxSound = null!;
         private PoolableSkinnableSample swooshUpSound = null!;
 
+        private SkinnableApplauseSample applauseSample = null!;
         private ScheduledDelegate? scheduledApplause;
 
         /// <summary>
@@ -76,11 +78,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         /// results screen's (the skin's, as stable's) itself: both together were clapping on top of the applause.
         /// </summary>
         public bool PlaysApplause { get; set; } = true;
-        private PausableSkinnableSound applauseDSound = null!;
-        private PausableSkinnableSound applauseCSound = null!;
-        private PausableSkinnableSound applauseBSound = null!;
-        private PausableSkinnableSound applauseASound = null!;
-        private PausableSkinnableSound applauseSSound = null!;
+
+        private DrawableSample? popInSample;
 
         private Container content = null!;
 
@@ -91,7 +90,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         private SkinManager skinManager { get; set; } = null!;
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private void load(OverlayColourProvider colourProvider, AudioManager audio)
         {
             // this size spec can remain here, because this component is only permitted to scale by both axes
             // which changes `Scale` not `Size`
@@ -178,17 +177,28 @@ namespace osu.Game.Screens.RankingV2.Argon
                         rankImpactFailSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-fail")),
                         rankImpactPassSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass")),
                         rankImpactPassSSSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass-ss")),
-                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick")),
-                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink")),
-                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max")),
+                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
                         swooshUpSound = new PoolableSkinnableSample(new SampleInfo(@"Results/swoosh-up")),
                     ],
                 },
-                applauseDSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-d")),
-                applauseCSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-c")),
-                applauseBSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-b")),
-                applauseASound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-a")),
-                applauseSSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-s")),
+
+                applauseSample = new SkinnableApplauseSample(),
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH },
+                    Volume = { Value = 0.8f },
+                },
             ];
         }
 
@@ -247,7 +257,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         #region IAnimatableSkinnable
 
-        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ScreenAnimationGroup), nameof(SkinnableComponentStrings.ScreenAnimationGroupDescription))]
         public BindableInt GroupNumber { get; } = new BindableInt(2)
         {
             MinValue = 0,
@@ -304,6 +314,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                     swooshUpSound.VolumeTo(swoosh_volume);
                     swooshUpSound.Play();
                 });
+
+                Schedule(() => popInSample?.Play());
             }
 
             using (BeginAbsoluteSequence(startTime + ACCURACY_TRANSFORM_DELAY))
@@ -400,18 +412,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 }
 
                 // Sound effects
-                var (rankImpactSound, applauseSound) = score.Value.Rank switch
-                {
-                    ScoreRank.D => (rankImpactFailSound, applauseDSound),
-                    ScoreRank.C => (rankImpactFailSound, applauseCSound),
-                    ScoreRank.B => (rankImpactPassSound, applauseBSound),
-                    ScoreRank.A => (rankImpactPassSound, applauseASound),
-                    ScoreRank.S => (rankImpactPassSound, applauseSSound),
-                    ScoreRank.SH => (rankImpactPassSound, applauseSSound),
-                    ScoreRank.X => (rankImpactPassSSSound, applauseSSound),
-                    ScoreRank.XH => (rankImpactPassSSSound, applauseSSound),
-                    _ => (null, null),
-                };
+                PoolableSkinnableSample? rankImpactSound = null;
 
                 Schedule(() =>
                 {
@@ -443,7 +444,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 if (PlaysApplause)
                 {
                     using (BeginDelayedSequence(applause_pre_delay))
-                        scheduledApplause = Schedule(() => applauseSound?.Play());
+                        scheduledApplause = Schedule(() => applauseSample.Play(score.Value.Rank));
                 }
 
                 void playAccuracyAdjustAnimation()

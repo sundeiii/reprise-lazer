@@ -223,7 +223,6 @@ namespace osu.Game.Screens.Select
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     RelativeSizeAxes = Axes.Both,
-                    Padding = new MarginPadding { Bottom = ScreenFooter.HEIGHT },
                     Child = new OsuContextMenuContainer
                     {
                         RelativeSizeAxes = Axes.Both,
@@ -315,6 +314,7 @@ namespace osu.Game.Screens.Select
                                                         {
                                                             carousel = new BeatmapCarousel
                                                             {
+                                                                // TODO: Not sure this is actually required. At very least, it doesn't seem to be correct since the new footer was added.
                                                                 BleedTop = FilterControl.HEIGHT_FROM_SCREEN_TOP + 5,
                                                                 BleedBottom = ScreenFooter.HEIGHT + 5,
                                                                 RelativeSizeAxes = Axes.Both,
@@ -508,7 +508,8 @@ namespace osu.Game.Screens.Select
             // osu!stable's list is laid out in its 768-high units, like the rest of its layout.
             carousel.StableLayoutScale = DrawHeight / 768f;
 
-            float widescreenBonusWidth = Math.Max(0, DrawWidth / DrawHeight - 2f);
+            // constant adjustment here is manually fine tuned based on requirements.
+            float widescreenBonusWidth = Math.Max(0, DrawWidth / DrawHeight - 2.14f);
 
             mainGridContainer.ColumnDimensions = new[]
             {
