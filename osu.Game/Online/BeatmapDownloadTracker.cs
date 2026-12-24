@@ -113,7 +113,15 @@ namespace osu.Game.Online
 
         private void onRequestSuccess(string _) => Schedule(() => UpdateState(DownloadState.Importing));
 
-        private void onRequestProgress(float progress) => Schedule(() => UpdateProgress(progress));
+        // Reprise: once per frame at most, with the latest progress. This is called for every chunk received (thousands for one download), and a
+        // tracker which isn't being updated (its card scrolled away, its overlay closed) kept every one of them until it was shown again.
+        private void onRequestProgress(float progress) => Scheduler.AddOnce(updateProgress);
+
+        private void updateProgress()
+        {
+            if (attachedRequest != null)
+                UpdateProgress(attachedRequest.Progress);
+        }
 
         private void onRequestFailure(Exception e) => Schedule(() => attachDownload(null));
 

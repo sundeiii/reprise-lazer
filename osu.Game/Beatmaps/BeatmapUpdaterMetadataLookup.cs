@@ -39,8 +39,11 @@ namespace osu.Game.Beatmaps
         /// </remarks>
         /// <param name="beatmapSet">The beatmap set to update. Updates will be applied directly (so a transaction should be started if this instance is managed).</param>
         /// <param name="preferOnlineFetch">Whether metadata from an online source should be preferred. If <c>true</c>, the local cache will be skipped to ensure the freshest data state possible.</param>
-        public void Update(BeatmapSetInfo beatmapSet, bool preferOnlineFetch)
+        /// <param name="lookups">What <see cref="Lookup"/> found for the set ahead of time, if it was used. Anything it doesn't cover is looked up now.</param>
+        public void Update(BeatmapSetInfo beatmapSet, bool preferOnlineFetch, LookupResults? lookups = null)
         {
+            lookups ??= Lookup(beatmapSet.Beatmaps.ToArray(), preferOnlineFetch);
+
             var lookupResults = new List<OnlineBeatmapMetadata?>();
 
             foreach (var beatmapInfo in beatmapSet.Beatmaps)
@@ -54,7 +57,10 @@ namespace osu.Game.Beatmaps
                 //
                 // additionally note that the online ID stored to the map is EXPLICITLY NOT USED because some users in a silly attempt to "fix" things for themselves on stable
                 // would reuse online IDs of already submitted beatmaps, which means that information is pretty much expected to be bogus in a nonzero number of beatmapsets.
-                if (!tryLookup(beatmapInfo, preferOnlineFetch, out var res))
+                if (!lookups.TryGet(beatmapInfo, out bool found, out var res))
+                    found = tryLookup(beatmapInfo, preferOnlineFetch, out res);
+
+                if (!found)
                 {
                     Logger.Log(
                         $"g0v0 metadata lookup failed for {beatmapInfo.Metadata.Artist} - {beatmapInfo.Metadata.Title}; preserving existing online info.",
@@ -124,6 +130,68 @@ namespace osu.Game.Beatmaps
                     foreach (var beatmap in beatmapSet.Beatmaps)
                         beatmap.UserSettings.Offset = 0;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Reprise: look up the beatmaps of a set without changing them, for <see cref="Update"/> to apply (so that a transaction isn't held during web requests).
+        /// One request covers the whole set where the online source can do that and has the same files.
+        /// </summary>
+        public LookupResults Lookup(IReadOnlyList<BeatmapInfo> beatmaps, bool preferOnlineFetch)
+        {
+            var results = new LookupResults();
+
+            IReadOnlyDictionary<string, OnlineBeatmapMetadata>? batch = null;
+
+            if (apiMetadataSource.Available && apiMetadataSource is IBatchOnlineBeatmapMetadataSource batchSource)
+                batch = batchSource.LookupExactMatches(beatmaps);
+
+            foreach (var beatmapInfo in beatmaps)
+            {
+                if (batch != null && batch.TryGetValue(beatmapInfo.MD5Hash, out var res))
+                {
+                    results.Add(beatmapInfo, true, res);
+                    continue;
+                }
+
+                bool found = tryLookup(beatmapInfo, preferOnlineFetch, out res);
+                results.Add(beatmapInfo, found, res);
+
+                // Update() stops here too.
+                if (!found)
+                    break;
+            }
+
+            return results;
+        }
+
+        /// <summary>
+        /// The outcome of <see cref="Lookup"/>.
+        /// </summary>
+        public class LookupResults
+        {
+            private readonly Dictionary<Guid, (int onlineID, string md5Hash, bool found, OnlineBeatmapMetadata? metadata)> results
+                = new Dictionary<Guid, (int, string, bool, OnlineBeatmapMetadata?)>();
+
+            internal void Add(BeatmapInfo beatmapInfo, bool found, OnlineBeatmapMetadata? metadata)
+                => results[beatmapInfo.ID] = (beatmapInfo.OnlineID, beatmapInfo.MD5Hash, found, metadata);
+
+            /// <returns>Whether the beatmap was looked up, as it is now (the import may have reset its online ID, or it may have been edited, since).</returns>
+            internal bool TryGet(BeatmapInfo beatmapInfo, out bool found, out OnlineBeatmapMetadata? metadata)
+            {
+                found = false;
+                metadata = null;
+
+                if (!results.TryGetValue(beatmapInfo.ID, out var result) || result.md5Hash != beatmapInfo.MD5Hash)
+                    return false;
+
+                // A match by checksum doesn't depend on the online ID.
+                if (result.onlineID != beatmapInfo.OnlineID && (result.metadata == null || result.metadata.MD5Hash != beatmapInfo.MD5Hash))
+                    return false;
+
+                found = result.found;
+                metadata = result.metadata;
+                return true;
             }
         }
 

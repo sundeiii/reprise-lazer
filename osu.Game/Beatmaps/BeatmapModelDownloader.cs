@@ -18,7 +18,7 @@ namespace osu.Game.Beatmaps
         public readonly Bindable<bool> PreferNoVideo = new Bindable<bool>();
 
         public override ArchiveDownloadRequest<IBeatmapSetInfo>? GetExistingDownload(IBeatmapSetInfo model)
-            => CurrentDownloads.Find(r => r.Model.OnlineID == model.OnlineID);
+            => FindDownload(r => r.Model.OnlineID == model.OnlineID);
 
         public BeatmapModelDownloader(BeatmapManager beatmapImporter, IAPIProvider api)
             : base(beatmapImporter, api)

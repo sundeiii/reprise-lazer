@@ -36,6 +36,11 @@ namespace osu.Game.Beatmaps
 
         public ProcessBeatmapDelegate? ProcessBeatmap { private get; set; }
 
+        /// <summary>
+        /// Reprise: does the slow parts of <see cref="ProcessBeatmap"/> before the import's transaction. See <see cref="IBeatmapUpdater.Prepare"/>.
+        /// </summary>
+        public PrepareBeatmapDelegate? PrepareBeatmap { private get; set; }
+
         public BeatmapImporter(Storage storage, RealmAccess realm)
             : base(storage, realm)
         {
@@ -63,10 +68,11 @@ namespace osu.Game.Beatmaps
                 {
                     // Transfer local values which should be persisted across a beatmap update.
                     s.DateAdded = originalDateAdded;
-
-                    // Re-run processing even in this case. We might have outdated metadata.
-                    ProcessBeatmap?.Invoke(s, MetadataLookupScope.OnlineFirst);
                 });
+
+                // Re-run processing even in this case. We might have outdated metadata.
+                // Not in the transaction above: processing opens its own once the slow parts are done.
+                first.PerformRead(s => ProcessBeatmap?.Invoke(s, MetadataLookupScope.OnlineFirst));
                 return first;
             }
 
@@ -164,11 +170,33 @@ namespace osu.Game.Beatmaps
 
         protected override bool ShouldDeleteArchive(string path) => HandledExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
+        private static MetadataLookupScope getLookupScope(ImportParameters parameters) => parameters.Batch ? MetadataLookupScope.LocalCacheFirst : MetadataLookupScope.OnlineFirst;
+
+        protected override void PrepareImport(BeatmapSetInfo beatmapSet, ArchiveReader? archive, Realm realm, ImportParameters parameters, CancellationToken cancellationToken)
+        {
+            base.PrepareImport(beatmapSet, archive, realm, parameters, cancellationToken);
+
+            if (archive == null)
+                return;
+
+            var decodedBeatmaps = new Dictionary<string, IBeatmap>();
+
+            beatmapSet.Beatmaps.AddRange(createBeatmapDifficulties(beatmapSet, realm, decodedBeatmaps));
+
+            foreach (BeatmapInfo b in beatmapSet.Beatmaps)
+                b.BeatmapSet = beatmapSet;
+
+            // Nothing to prepare for a set which is already here, as it'll be used as it is. The import checks this again (and decides) in its transaction.
+            var existing = CheckForExisting(beatmapSet, realm);
+
+            if (existing != null && CanReuseExisting(existing, beatmapSet))
+                return;
+
+            PrepareBeatmap?.Invoke(beatmapSet, decodedBeatmaps, getLookupScope(parameters));
+        }
+
         protected override void Populate(BeatmapSetInfo beatmapSet, ArchiveReader? archive, Realm realm, CancellationToken cancellationToken = default)
         {
-            if (archive != null)
-                beatmapSet.Beatmaps.AddRange(createBeatmapDifficulties(beatmapSet, realm));
-
             beatmapSet.DateAdded = getDateAdded(archive);
 
             foreach (BeatmapInfo b in beatmapSet.Beatmaps)
@@ -234,7 +262,7 @@ namespace osu.Game.Beatmaps
                 beatmap.UpdateLocalScores(realm);
             }
 
-            ProcessBeatmap?.Invoke(model, parameters.Batch ? MetadataLookupScope.LocalCacheFirst : MetadataLookupScope.OnlineFirst);
+            ProcessBeatmap?.Invoke(model, getLookupScope(parameters));
         }
 
         private void validateOnlineIds(BeatmapSetInfo beatmapSet, Realm realm)
@@ -363,7 +391,10 @@ namespace osu.Game.Beatmaps
         /// <summary>
         /// Create all required <see cref="BeatmapInfo"/>s for the provided archive.
         /// </summary>
-        private List<BeatmapInfo> createBeatmapDifficulties(BeatmapSetInfo beatmapSet, Realm realm)
+        /// <param name="beatmapSet">The set, with its files.</param>
+        /// <param name="realm">The current realm context.</param>
+        /// <param name="decodedBeatmaps">Filled with the decoded beatmaps, by <see cref="BeatmapInfo.Hash"/>.</param>
+        private List<BeatmapInfo> createBeatmapDifficulties(BeatmapSetInfo beatmapSet, Realm realm, Dictionary<string, IBeatmap> decodedBeatmaps)
         {
             var beatmaps = new List<BeatmapInfo>();
 
@@ -447,6 +478,7 @@ namespace osu.Game.Beatmaps
                     };
 
                     beatmaps.Add(beatmap);
+                    decodedBeatmaps[hash] = decoded;
                 }
             }
 

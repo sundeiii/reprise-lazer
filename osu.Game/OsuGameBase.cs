@@ -437,6 +437,7 @@ namespace osu.Game
             base.Content.Add(new BeatmapOnlineChangeIngest(beatmapUpdater, realm, metadataClient));
 
             BeatmapManager.ProcessBeatmap = (beatmapSet, scope) => beatmapUpdater.Process(beatmapSet, scope);
+            BeatmapManager.PrepareBeatmap = (beatmapSet, decodedBeatmaps, scope) => beatmapUpdater.Prepare(beatmapSet, decodedBeatmaps, scope);
 
             dependencies.Cache(userCache = new UserLookupCache());
             base.Content.Add(userCache);

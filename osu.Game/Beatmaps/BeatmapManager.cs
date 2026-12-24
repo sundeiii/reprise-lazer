@@ -50,6 +50,9 @@ namespace osu.Game.Beatmaps
 
         public ProcessBeatmapDelegate? ProcessBeatmap { private get; set; }
 
+        /// <inheritdoc cref="BeatmapImporter.PrepareBeatmap"/>
+        public PrepareBeatmapDelegate? PrepareBeatmap { private get; set; }
+
         public override bool PauseImports
         {
             get => base.PauseImports;
@@ -79,6 +82,7 @@ namespace osu.Game.Beatmaps
 
             beatmapImporter = CreateBeatmapImporter(storage, realm);
             beatmapImporter.ProcessBeatmap = (beatmapSet, scope) => ProcessBeatmap?.Invoke(beatmapSet, scope);
+            beatmapImporter.PrepareBeatmap = (beatmapSet, decodedBeatmaps, scope) => PrepareBeatmap?.Invoke(beatmapSet, decodedBeatmaps, scope);
             beatmapImporter.PostNotification = obj => PostNotification?.Invoke(obj);
 
             workingBeatmapCache = CreateWorkingBeatmapCache(audioManager, gameResources, userResources, defaultBeatmap, host);
@@ -714,4 +718,7 @@ namespace osu.Game.Beatmaps
     /// <param name="beatmapSet">The beatmap set to be processed.</param>
     /// <param name="lookupScope">The scope to use when looking up metadata.</param>
     public delegate void ProcessBeatmapDelegate(BeatmapSetInfo beatmapSet, MetadataLookupScope lookupScope);
+
+    /// <inheritdoc cref="IBeatmapUpdater.Prepare"/>
+    public delegate void PrepareBeatmapDelegate(BeatmapSetInfo beatmapSet, IReadOnlyDictionary<string, IBeatmap> decodedBeatmaps, MetadataLookupScope lookupScope);
 }

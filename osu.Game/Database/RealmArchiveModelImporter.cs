@@ -189,11 +189,7 @@ namespace osu.Game.Database
                     if (imported.Count > 0 && PresentImport != null)
                     {
                         notification.CompletionText += " Click to view.";
-                        notification.CompletionClickAction = () =>
-                        {
-                            PresentImport?.Invoke(imported);
-                            return true;
-                        };
+                        notification.CompletionClickAction = createPresentAction(imported);
                     }
 
                     notification.State = ProgressNotificationState.Completed;
@@ -202,6 +198,16 @@ namespace osu.Game.Database
 
             return imported;
         }
+
+        /// <summary>
+        /// Reprise: a method of its own, as the completion notification keeps this until it's dismissed. A lambda in <see cref="Import(ProgressNotification,ImportTask[],ImportParameters)"/>
+        /// would keep everything that method captures with it: the finished progress notification, and through that the download request and its buffer.
+        /// </summary>
+        private Func<bool> createPresentAction(IEnumerable<Live<TModel>> imported) => () =>
+        {
+            PresentImport?.Invoke(imported);
+            return true;
+        };
 
         public virtual Task<Live<TModel>?> ImportAsUpdate(ProgressNotification notification, ImportTask task, TModel original) => throw new NotImplementedException();
 
@@ -402,6 +408,8 @@ namespace osu.Game.Database
                 item.Files.AddRange(files);
                 item.Hash = ComputeHash(item);
 
+                PrepareImport(item, archive, realm, parameters, cancellationToken);
+
                 // TODO: do we want to make the transaction this local? not 100% sure, will need further investigation.
                 using (var transaction = realm.BeginWrite())
                 {
@@ -552,6 +560,19 @@ namespace osu.Game.Database
         /// <param name="parameters">Parameters to further configure the import process.</param>
         /// <returns>A model populated with minimal information. Returning a null will abort importing silently.</returns>
         protected abstract TModel? CreateModel(ArchiveReader archive, ImportParameters parameters);
+
+        /// <summary>
+        /// Reprise: do anything slow the import needs before its transaction begins, as every other write to the database waits for that.
+        /// The model's files are in the store at this point.
+        /// </summary>
+        /// <param name="model">The model which is about to be populated and imported.</param>
+        /// <param name="archive">The archive to use as a reference for population. May be null.</param>
+        /// <param name="realm">The current realm context (not in a transaction).</param>
+        /// <param name="parameters">Parameters to further configure the import process.</param>
+        /// <param name="cancellationToken">An optional cancellation token.</param>
+        protected virtual void PrepareImport(TModel model, ArchiveReader? archive, Realm realm, ImportParameters parameters, CancellationToken cancellationToken)
+        {
+        }
 
         /// <summary>
         /// Populate the provided model completely from the given archive.

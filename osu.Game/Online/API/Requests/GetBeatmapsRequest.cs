@@ -10,12 +10,12 @@ namespace osu.Game.Online.API.Requests
     {
         public readonly IReadOnlyList<int> BeatmapIds;
 
-        private const int max_ids_per_request = 50;
+        public const int MAX_IDS_PER_REQUEST = 50;
 
         public GetBeatmapsRequest(int[] beatmapIds)
         {
-            if (beatmapIds.Length > max_ids_per_request)
-                throw new ArgumentException($"{nameof(GetBeatmapsRequest)} calls only support up to {max_ids_per_request} IDs at once");
+            if (beatmapIds.Length > MAX_IDS_PER_REQUEST)
+                throw new ArgumentException($"{nameof(GetBeatmapsRequest)} calls only support up to {MAX_IDS_PER_REQUEST} IDs at once");
 
             BeatmapIds = beatmapIds;
         }

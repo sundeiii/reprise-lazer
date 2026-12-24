@@ -47,7 +47,7 @@ namespace osu.Game.Scoring
         }
 
         public override ArchiveDownloadRequest<IScoreInfo>? GetExistingDownload(IScoreInfo model)
-            => CurrentDownloads.Find(r => r.Model.MatchesOnlineID(model));
+            => FindDownload(r => r.Model.MatchesOnlineID(model));
 
         public bool Download(IScoreInfo model) => Download(new DownloadReplayRequest(model), null);
     }

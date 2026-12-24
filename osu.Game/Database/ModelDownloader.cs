@@ -31,7 +31,14 @@ namespace osu.Game.Database
         private readonly IModelImporter<TModel> importer;
         private readonly IAPIProvider? api;
 
-        protected readonly List<ArchiveDownloadRequest<T>> CurrentDownloads = new List<ArchiveDownloadRequest<T>>();
+        // Reprise: locked, as downloads are added on the update thread and removed on the import's own.
+        private readonly List<ArchiveDownloadRequest<T>> currentDownloads = new List<ArchiveDownloadRequest<T>>();
+
+        protected ArchiveDownloadRequest<T>? FindDownload(Predicate<ArchiveDownloadRequest<T>> match)
+        {
+            lock (currentDownloads)
+                return currentDownloads.Find(match);
+        }
 
         protected ModelDownloader(IModelImporter<TModel> importer, IAPIProvider? api)
         {
@@ -107,7 +114,7 @@ namespace osu.Game.Database
                         if (!importSuccessful)
                             DownloadFailed?.Invoke(request);
 
-                        CurrentDownloads.Remove(request);
+                        downloadFinished();
                     }
                 }, TaskCreationOptions.LongRunning);
             };
@@ -120,7 +127,9 @@ namespace osu.Game.Database
                 return true;
             };
 
-            CurrentDownloads.Add(request);
+            lock (currentDownloads)
+                currentDownloads.Add(request);
+
             PostNotification?.Invoke(notification);
 
             api?.PerformAsync(request);
@@ -128,9 +137,18 @@ namespace osu.Game.Database
             DownloadBegan?.Invoke(request);
             return true;
 
+            void downloadFinished()
+            {
+                lock (currentDownloads)
+                    currentDownloads.Remove(request);
+
+                // Nothing left to cancel. A failed download's notification stays until it's dismissed, and would keep the request (with its buffer) with it.
+                notification.CancelRequested = null;
+            }
+
             void triggerFailure(Exception error)
             {
-                CurrentDownloads.Remove(request);
+                downloadFinished();
 
                 DownloadFailed?.Invoke(request);
 
