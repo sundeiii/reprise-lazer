@@ -84,9 +84,7 @@ namespace osu.Game.Online.Chat
 
             try
             {
-                MatchCollection matches = regex.Matches(result.Text, startIndex);
-
-                foreach (Match m in matches)
+                foreach (Match m in getMatches(regex, result.Text, startIndex))
                 {
                     int index = m.Index - captureOffset;
 
@@ -129,9 +127,31 @@ namespace osu.Game.Online.Chat
             }
         }
 
+        /// <summary>
+        /// Every match, or none if finding them takes too long. The time limit is short enough for a brief stall of the whole game to run into it
+        /// on an ordinary message (whose links then didn't work), so it's tried twice.
+        /// </summary>
+        private static Match[] getMatches(Regex regex, string text, int startIndex)
+        {
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    // (Matches are only looked for as they're enumerated.)
+                    return regex.Matches(text, startIndex).ToArray();
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                }
+            }
+
+            Logger.Log($"Took too long to look for links in a chat message: \"{text}\"");
+            return Array.Empty<Match>();
+        }
+
         private static void handleAdvanced(Regex regex, MessageFormatterResult result, int startIndex = 0)
         {
-            foreach (Match m in regex.Matches(result.Text, startIndex))
+            foreach (Match m in getMatches(regex, result.Text, startIndex))
             {
                 int index = m.Index;
                 string linkText = m.Groups["link"].Value;

@@ -57,6 +57,10 @@ namespace osu.Game.Screens.Ranking
             if (Score.BeatmapInfo!.OnlineID <= 0)
                 return null;
 
+            // Reprise: the server refuses country boards to non-supporters, and the other scores wait for this answer.
+            if (!api.LocalUser.Value.IsSupporter)
+                return null;
+
             // Reprise: the whole country board, whatever song select's mods filter is.
             var request = new GetScoresRequest(
                 Score.BeatmapInfo!,
