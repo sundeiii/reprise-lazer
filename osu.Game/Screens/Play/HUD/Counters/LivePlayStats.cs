@@ -3,28 +3,21 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using osu.Framework.Allocation;
-using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
 using osu.Framework.Graphics;
-using osu.Framework.Graphics.Textures;
 using osu.Framework.Timing;
 using osu.Game.Beatmaps;
-using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Judgements;
-using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
-using osu.Game.Skinning;
 
 namespace osu.Game.Screens.Play.HUD.Counters
 {
@@ -76,20 +69,13 @@ namespace osu.Game.Screens.Play.HUD.Counters
         [Resolved]
         private IBindable<WorkingBeatmap>? working { get; set; }
 
-        /// <summary>
-        /// The play's timed difficulty, worked out once for all its counters (each worked it out again, one after another).
-        /// </summary>
-        private sealed class SharedAttributes
-        {
-            public readonly CancellationTokenSource Cancellation = new CancellationTokenSource();
-            public Task<List<TimedDifficultyAttributes>> Task = null!;
-            public int Users;
-        }
+        private LiveDifficulty? difficulty;
+        private DifficultyAttributes? wholeMap;
 
-        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameplayState, SharedAttributes> shared_attributes = new();
+        // Whether the last judgement is to be looked at again, its difficulty not being worked out yet.
+        private bool awaitingDifficulty;
+        private DifficultyAttributes? shownAttributes;
 
-        private SharedAttributes? sharedAttributes;
-        private List<TimedDifficultyAttributes>? timedAttributes;
         private PerformanceCalculator? performanceCalculator;
         private ScoreInfo? scoreInfo;
         private JudgementResult? lastJudgement;
@@ -97,7 +83,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
         private double lastHitTime;
 
         [BackgroundDependencyLoader]
-        private void load(BeatmapDifficultyCache difficultyCache)
+        private void load()
         {
             if (gameplayState == null)
                 return;
@@ -107,29 +93,13 @@ namespace osu.Game.Screens.Play.HUD.Counters
             scoreInfo = new ScoreInfo(gameplayState.Score.ScoreInfo.BeatmapInfo, gameplayState.Score.ScoreInfo.Ruleset) { Mods = mods };
             (firstHitTime, lastHitTime) = BeatmapExtensions.CalculatePlayableBounds(gameplayState.Beatmap.HitObjects);
 
-            // Reprise: with the approach rate override on, the map being played isn't the one the pp is worked out from.
-            IWorkingBeatmap forPerformance = GameplayOverrides.ApproachRateEnabled && working?.Value != null
-                ? working.Value
-                : new GameplayWorkingBeatmap(gameplayState.Beatmap);
-            lock (shared_attributes)
+            difficulty = LiveDifficulty.For(gameplayState, working?.Value);
+            difficulty.WholeMap.ContinueWith(task => Schedule(() =>
             {
-                if (!shared_attributes.TryGetValue(gameplayState, out sharedAttributes) || sharedAttributes.Cancellation.IsCancellationRequested)
-                {
-                    sharedAttributes = new SharedAttributes();
-                    sharedAttributes.Task = difficultyCache.GetTimedDifficultyAttributesAsync(forPerformance, gameplayState.Ruleset, mods, sharedAttributes.Cancellation.Token);
-                    shared_attributes.AddOrUpdate(gameplayState, sharedAttributes);
-                }
-
-                sharedAttributes.Users++;
-            }
-
-            sharedAttributes.Task.ContinueWith(task => Schedule(() =>
-                           {
-                               timedAttributes = task.GetResultSafely();
-                               updateMaxPerformancePoints();
-                               if (lastJudgement != null)
-                                   onJudgementChanged(lastJudgement);
-                           }), TaskContinuationOptions.OnlyOnRanToCompletion);
+                wholeMap = task.GetResultSafely();
+                updateMaxPerformancePoints();
+                updatePerformancePoints();
+            }), TaskContinuationOptions.OnlyOnRanToCompletion);
         }
 
         protected override void LoadComplete()
@@ -150,6 +120,14 @@ namespace osu.Game.Screens.Play.HUD.Counters
         protected override void Update()
         {
             base.Update();
+
+            if (awaitingDifficulty && lastJudgement != null && difficulty != null)
+            {
+                // Only when there's something newer to show.
+                var attributes = difficulty.At(lastJudgement.HitObject.GetEndTime(), out bool exact);
+                if (exact || attributes != shownAttributes)
+                    updatePerformancePoints();
+            }
 
             IClock? clock = (IClock?)frameStableClock ?? gameplayClock;
             if (clock == null || lastHitTime <= 0)
@@ -176,23 +154,37 @@ namespace osu.Game.Screens.Play.HUD.Counters
             Misses.Value = statistics.GetValueOrDefault(HitResult.Miss);
             SliderBreaks.Value = statistics.Where(s => s.Key != HitResult.Miss && s.Key.BreaksCombo()).Sum(s => s.Value);
 
-            if (timedAttributes == null || timedAttributes.Count == 0 || performanceCalculator == null || scoreInfo == null)
+            updatePerformancePoints();
+        }
+
+        private void updatePerformancePoints()
+        {
+            if (lastJudgement == null || difficulty == null || performanceCalculator == null || scoreInfo == null || scoreProcessor == null)
                 return;
 
+            var attributes = difficulty.At(lastJudgement.HitObject.GetEndTime(), out bool exact);
+            awaitingDifficulty = !exact;
+            shownAttributes = attributes;
+
             scoreProcessor.PopulateScore(scoreInfo);
-            updateMaxPerformancePoints();
-            PerformancePoints.Value = round(performanceCalculator.Calculate(scoreInfo, attributesAt(judgement.HitObject.GetEndTime())).Total);
-            FullComboPerformancePoints.Value = round(performanceCalculator.Calculate(fullCombo(scoreInfo, timedAttributes[^1].Attributes), timedAttributes[^1].Attributes).Total);
+            // The pp isn't worked out from these, and the full combo's copy of the score would copy all of the play's every time.
+            scoreInfo.HitEvents = new List<HitEvent>();
+
+            if (attributes != null)
+                PerformancePoints.Value = round(performanceCalculator.Calculate(scoreInfo, attributes).Total);
+
+            if (wholeMap != null)
+                FullComboPerformancePoints.Value = round(performanceCalculator.Calculate(fullCombo(scoreInfo, wholeMap), wholeMap).Total);
         }
 
         // The map played perfectly (known from the start: the maximum statistics are, before any note's hit).
         private void updateMaxPerformancePoints()
         {
-            if (MaxPerformancePoints.Value > 0 || timedAttributes == null || timedAttributes.Count == 0 || performanceCalculator == null || scoreInfo == null
+            if (MaxPerformancePoints.Value > 0 || wholeMap == null || performanceCalculator == null || scoreInfo == null
                 || scoreProcessor == null)
                 return;
 
-            var attributes = timedAttributes[^1].Attributes;
+            var attributes = wholeMap;
             var perfect = scoreInfo.DeepClone();
             scoreProcessor.PopulateScore(perfect);
 
@@ -252,15 +244,6 @@ namespace osu.Game.Screens.Play.HUD.Counters
             return fc;
         }
 
-        private DifficultyAttributes attributesAt(double time)
-        {
-            int index = timedAttributes!.BinarySearch(new TimedDifficultyAttributes(time, null!));
-            if (index < 0)
-                index = ~index - 1;
-
-            return timedAttributes[Math.Clamp(index, 0, timedAttributes.Count - 1)].Attributes;
-        }
-
         private static int round(double pp) => (int)Math.Round(pp, MidpointRounding.AwayFromZero);
 
         protected override void Dispose(bool isDisposing)
@@ -273,38 +256,7 @@ namespace osu.Game.Screens.Play.HUD.Counters
                 scoreProcessor.JudgementReverted -= onJudgementChanged;
             }
 
-            // The last of the play's counters gone (the play left): no more working it out.
-            if (sharedAttributes != null)
-            {
-                lock (shared_attributes)
-                {
-                    if (--sharedAttributes.Users == 0)
-                        sharedAttributes.Cancellation.Cancel();
-                }
-            }
-        }
-
-        private class GameplayWorkingBeatmap : WorkingBeatmap
-        {
-            private readonly IBeatmap gameplayBeatmap;
-
-            public GameplayWorkingBeatmap(IBeatmap gameplayBeatmap)
-                : base(gameplayBeatmap.BeatmapInfo, null)
-            {
-                this.gameplayBeatmap = gameplayBeatmap;
-            }
-
-            public override IBeatmap GetPlayableBeatmap(osu.Game.Rulesets.IRulesetInfo ruleset, IReadOnlyList<Mod> mods, CancellationToken cancellationToken) => gameplayBeatmap;
-
-            protected override IBeatmap GetBeatmap() => gameplayBeatmap;
-
-            public override Texture GetBackground() => throw new NotImplementedException();
-
-            protected override Track GetBeatmapTrack() => throw new NotImplementedException();
-
-            protected internal override ISkin GetSkin() => throw new NotImplementedException();
-
-            public override Stream GetStream(string storagePath) => throw new NotImplementedException();
+            difficulty?.Release();
         }
     }
 }

@@ -170,6 +170,21 @@ namespace osu.Game.Rulesets.Difficulty
         /// <returns>The set of <see cref="TimedDifficultyAttributes"/>.</returns>
         public List<TimedDifficultyAttributes> CalculateTimed([NotNull] IEnumerable<Mod> mods, CancellationToken cancellationToken = default)
         {
+            var attribs = new List<TimedDifficultyAttributes>();
+            CalculateTimed(mods, attribs.Add, null, cancellationToken);
+            return attribs;
+        }
+
+        /// <summary>
+        /// Reprise: calculates the difficulty of the beatmap at every relevant time value in the beatmap, handing each out as soon as it's calculated.
+        /// </summary>
+        /// <param name="mods">The mods that should be applied to the beatmap.</param>
+        /// <param name="calculated">Given each of the <see cref="TimedDifficultyAttributes"/>, in the order of the beatmap's objects.</param>
+        /// <param name="skip">Whether the attributes at a time aren't needed: they are what takes the time, and those after come out the same without them.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        public void CalculateTimed([NotNull] IEnumerable<Mod> mods, [NotNull] Action<TimedDifficultyAttributes> calculated, [CanBeNull] Func<double, bool> skip,
+                                   CancellationToken cancellationToken = default)
+        {
             using var timedCancellationSource = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 
             if (!cancellationToken.CanBeCanceled)
@@ -179,10 +194,8 @@ namespace osu.Game.Rulesets.Difficulty
             // ReSharper disable once PossiblyMistakenUseOfCancellationToken
             preProcess(mods, cancellationToken);
 
-            var attribs = new List<TimedDifficultyAttributes>();
-
             if (!Beatmap.HitObjects.Any())
-                return attribs;
+                return;
 
             var skills = CreateSkills(Beatmap, playableMods);
             var progressiveBeatmap = new ProgressiveCalculationBeatmap(Beatmap);
@@ -205,10 +218,11 @@ namespace osu.Game.Rulesets.Difficulty
                     currentIndex++;
                 }
 
-                attribs.Add(new TimedDifficultyAttributes(obj.GetEndTime(), CreateDifficultyAttributes(progressiveBeatmap, playableMods, skills)));
-            }
+                cancellationToken.ThrowIfCancellationRequested();
 
-            return attribs;
+                if (skip?.Invoke(obj.GetEndTime()) != true)
+                    calculated(new TimedDifficultyAttributes(obj.GetEndTime(), CreateDifficultyAttributes(progressiveBeatmap, playableMods, skills)));
+            }
         }
 
         /// <summary>

@@ -2,27 +2,17 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using osu.Framework.Allocation;
-using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions;
-using osu.Framework.Graphics.Textures;
 using osu.Game.Beatmaps;
-using osu.Game.Configuration;
 using osu.Game.Graphics.UserInterface;
-using osu.Game.Rulesets;
 using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
-using osu.Game.Skinning;
 
 namespace osu.Game.Screens.Play.HUD
 {
@@ -39,9 +29,11 @@ namespace osu.Game.Screens.Play.HUD
         [Resolved]
         private IBindable<WorkingBeatmap>? workingBeatmap { get; set; }
 
-        private List<TimedDifficultyAttributes>? timedAttributes;
+        private LiveDifficulty? difficulty;
 
-        private readonly CancellationTokenSource loadCancellationSource = new CancellationTokenSource();
+        // Reprise: whether the last judgement is to be looked at again, its difficulty not being worked out yet.
+        private bool awaitingDifficulty = true;
+        private DifficultyAttributes? shownAttributes;
 
         private JudgementResult? lastJudgement;
         private PerformanceCalculator? performanceCalculator;
@@ -50,7 +42,7 @@ namespace osu.Game.Screens.Play.HUD
         private Mod[]? clonedMods;
 
         [BackgroundDependencyLoader]
-        private void load(BeatmapDifficultyCache difficultyCache)
+        private void load()
         {
             if (gameplayState != null)
             {
@@ -59,20 +51,7 @@ namespace osu.Game.Screens.Play.HUD
 
                 scoreInfo = new ScoreInfo(gameplayState.Score.ScoreInfo.BeatmapInfo, gameplayState.Score.ScoreInfo.Ruleset) { Mods = clonedMods };
 
-                // Reprise: with the approach rate override on, the map being played isn't the one the pp is worked out from.
-                IWorkingBeatmap gameplayWorkingBeatmap = GameplayOverrides.ApproachRateEnabled && workingBeatmap?.Value != null
-                    ? workingBeatmap.Value
-                    : new GameplayWorkingBeatmap(gameplayState.Beatmap);
-                difficultyCache.GetTimedDifficultyAttributesAsync(gameplayWorkingBeatmap, gameplayState.Ruleset, clonedMods, loadCancellationSource.Token)
-                               .ContinueWith(task => Schedule(() =>
-                               {
-                                   timedAttributes = task.GetResultSafely();
-
-                                   IsValid = true;
-
-                                   if (lastJudgement != null)
-                                       onJudgementChanged(lastJudgement);
-                               }), TaskContinuationOptions.OnlyOnRanToCompletion);
+                difficulty = LiveDifficulty.For(gameplayState, workingBeatmap?.Value);
             }
         }
 
@@ -90,13 +69,41 @@ namespace osu.Game.Screens.Play.HUD
                 onJudgementChanged(gameplayState.LastJudgementResult.Value);
         }
 
+        protected override void Update()
+        {
+            base.Update();
+
+            if (!awaitingDifficulty || difficulty?.Started != true)
+                return;
+
+            if (lastJudgement != null)
+            {
+                // Only when there's something newer to show.
+                var attributes = difficulty.At(lastJudgement.HitObject.GetEndTime(), out bool exact);
+                if (exact || attributes != shownAttributes)
+                    onJudgementChanged(lastJudgement);
+            }
+            else
+            {
+                awaitingDifficulty = false;
+                IsValid = true;
+            }
+        }
+
         public virtual bool IsValid { get; set; }
 
         private void onJudgementChanged(JudgementResult judgement)
         {
             lastJudgement = judgement;
 
-            var attrib = getAttributeAtTime(judgement);
+            // Reprise: worked out note by note as the map's played, shared with the play's other counters.
+            bool exact = true;
+            var attrib = difficulty?.At(judgement.HitObject.GetEndTime(), out exact);
+            awaitingDifficulty = !exact;
+            shownAttributes = attrib;
+
+            if (attrib == null && awaitingDifficulty && IsValid)
+                return;
 
             if (gameplayState == null || attrib == null || scoreProcessor == null)
             {
@@ -109,18 +116,6 @@ namespace osu.Game.Screens.Play.HUD
             IsValid = true;
         }
 
-        private DifficultyAttributes? getAttributeAtTime(JudgementResult judgement)
-        {
-            if (timedAttributes == null || timedAttributes.Count == 0)
-                return null;
-
-            int attribIndex = timedAttributes.BinarySearch(new TimedDifficultyAttributes(judgement.HitObject.GetEndTime(), null));
-            if (attribIndex < 0)
-                attribIndex = ~attribIndex - 1;
-
-            return timedAttributes[Math.Clamp(attribIndex, 0, timedAttributes.Count - 1)].Attributes;
-        }
-
         protected override void Dispose(bool isDisposing)
         {
             base.Dispose(isDisposing);
@@ -131,32 +126,7 @@ namespace osu.Game.Screens.Play.HUD
                 scoreProcessor.JudgementReverted -= onJudgementChanged;
             }
 
-            loadCancellationSource.Cancel();
-        }
-
-        // TODO: This class shouldn't exist, but requires breaking changes to allow DifficultyCalculator to receive an IBeatmap.
-        private class GameplayWorkingBeatmap : WorkingBeatmap
-        {
-            private readonly IBeatmap gameplayBeatmap;
-
-            public GameplayWorkingBeatmap(IBeatmap gameplayBeatmap)
-                : base(gameplayBeatmap.BeatmapInfo, null)
-            {
-                this.gameplayBeatmap = gameplayBeatmap;
-            }
-
-            public override IBeatmap GetPlayableBeatmap(IRulesetInfo ruleset, IReadOnlyList<Mod> mods, CancellationToken cancellationToken)
-                => gameplayBeatmap;
-
-            protected override IBeatmap GetBeatmap() => gameplayBeatmap;
-
-            public override Texture GetBackground() => throw new NotImplementedException();
-
-            protected override Track GetBeatmapTrack() => throw new NotImplementedException();
-
-            protected internal override ISkin GetSkin() => throw new NotImplementedException();
-
-            public override Stream GetStream(string storagePath) => throw new NotImplementedException();
+            difficulty?.Release();
         }
     }
 }
