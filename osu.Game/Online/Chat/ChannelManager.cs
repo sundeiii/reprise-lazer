@@ -194,6 +194,7 @@ namespace osu.Game.Online.Chat
             joinedChannels.Clear();
             availableChannels.Clear();
             closedChannels.Clear();
+            fetchingMessages.Clear();
 
             lastSilenceMessageId = null;
             lastSilenceId = null;
@@ -605,18 +606,51 @@ namespace osu.Game.Online.Chat
         /// right now it caps out at 50 messages and therefore only returns one channel's worth of content.
         /// </summary>
         /// <param name="channel">The channel </param>
-        private void fetchInitialMessages(Channel channel)
+        private void fetchInitialMessages(Channel channel, bool ahead = false)
         {
             if (channel.Id <= 0 || channel.MessagesLoaded) return;
+
+            // Reprise: asked for already (ahead of being opened, or opened twice before the answer).
+            if (!fetchingMessages.Add(channel)) return;
 
             var fetchInitialMsgReq = new GetMessagesRequest(channel);
             fetchInitialMsgReq.Success += messages =>
             {
-                addMessages(messages);
+                fetchingMessages.Remove(channel);
+                channel.AddingHistory = ahead;
+
+                try
+                {
+                    addMessages(messages);
+                }
+                finally
+                {
+                    channel.AddingHistory = false;
+                }
+
                 channel.MessagesLoaded = true; // this will mark the channel as having received messages even if there were none.
+            };
+            fetchInitialMsgReq.Failure += _ =>
+            {
+                fetchingMessages.Remove(channel);
+
+                // Opened meanwhile: asked for again, as opening it would have.
+                if (ahead && CurrentChannel.Value == channel)
+                    fetchInitialMessages(channel);
             };
 
             api.Queue(fetchInitialMsgReq);
+        }
+
+        private readonly HashSet<Channel> fetchingMessages = new HashSet<Channel>();
+
+        /// <summary>
+        /// Reprise: load a joined channel's messages before it's opened, so they're there at once when it is.
+        /// </summary>
+        public void LoadMessagesAhead(Channel channel)
+        {
+            if (channel.Joined.Value && joinedChannels.Contains(channel))
+                fetchInitialMessages(channel, true);
         }
 
         /// <summary>

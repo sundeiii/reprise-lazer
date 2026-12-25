@@ -111,6 +111,7 @@ namespace osu.Game.Overlays.Chat.Legacy
         private Bindable<bool> showTicker = null!;
         private Bindable<bool> autoHide = null!;
         private Bindable<string> tabOrder = null!;
+        private Bindable<bool> stableChat = null!;
 
         private readonly IBindableList<Channel> joinedChannels = new BindableList<Channel>();
         private readonly Bindable<Channel?> currentChannel = new Bindable<Channel?>();
@@ -180,6 +181,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             showTicker = config.GetBindable<bool>(OsuSetting.StableChatTicker);
             autoHide = config.GetBindable<bool>(OsuSetting.StableChatAutoHide);
             tabOrder = config.GetBindable<string>(OsuSetting.StableChatTabOrder);
+            stableChat = config.GetBindable<bool>(OsuSetting.StableChat);
 
             layout.AddRange(new Drawable[]
             {
@@ -404,7 +406,9 @@ namespace osu.Game.Overlays.Chat.Legacy
                 updateJoinLines();
                 updateTabs();
                 ensureChannelOpen();
+                loadAheadSoon();
             }, true);
+            stableChat.BindValueChanged(_ => loadAheadSoon());
 
             currentChannel.BindTo(channelManager.CurrentChannel);
             currentChannel.BindValueChanged(c => showChannel(c.NewValue), true);
@@ -443,6 +447,24 @@ namespace osu.Game.Overlays.Chat.Legacy
                 channelManager.CurrentChannel.Value = open;
         }
 
+        private osu.Framework.Threading.ScheduledDelegate? loadAhead;
+
+        // The tabs' messages before they're opened: asked for only then, a tab was empty until the server answered (a second at times).
+        // A moment after the channels are joined, together (joined one by one at login).
+        private void loadAheadSoon()
+        {
+            loadAhead?.Cancel();
+
+            if (!stableChat.Value)
+                return;
+
+            loadAhead = Scheduler.AddDelayed(() =>
+            {
+                foreach (var channel in tabChannels.ToArray())
+                    channelManager.LoadMessagesAhead(channel);
+            }, 1000);
+        }
+
         private (int Tabs, int Panels) lastFits = (-1, -1);
 
         protected override void Update()
@@ -452,6 +474,8 @@ namespace osu.Game.Overlays.Chat.Legacy
             float unit = DrawHeight / layout_height;
             layout.Scale = new Vector2(unit);
             layout.Width = DrawWidth / unit;
+
+            addOlderLines();
 
             // Stable's messages sit at the bottom, just above the line being typed: a few start there, not under the tabs.
             messages.Margin = new MarginPadding { Top = Math.Max(0, messageScroll.DrawHeight - messages.DrawHeight) };
@@ -626,7 +650,7 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        private void onNewMessages(IEnumerable<Message> newMessages) => Schedule(() =>
+        private void onNewMessages(IEnumerable<Message> newMessages)
         {
             var list = newMessages.ToList();
             if (list.Count == 0)
@@ -637,24 +661,46 @@ namespace osu.Game.Overlays.Chat.Legacy
             if (channel == null)
                 return;
 
+            // Known only now, not once it's drawn.
+            bool history = channel.AddingHistory;
+            Schedule(() => showNewMessages(channel, list, history));
+        }
+
+        private void showNewMessages(Channel channel, List<Message> list, bool history)
+        {
             if (channel == shownChannel)
             {
-                foreach (var m in list)
-                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel) { NameClicked = ShowUserMenu });
+                // Drawn already if the channel was opened between their arrival and now.
+                var undrawn = list.Where(m => !drawn.Contains(m)).ToList();
 
-                while (messages.Count > message_limit)
-                    messages.Remove(messages[0], true);
+                // The history arriving after a newer message (one that came before the channel was opened): in its place, not under it.
+                if (newestDrawn != null && undrawn.Any(m => m.CompareTo(newestDrawn) < 0))
+                    showChannel(channel);
+                else
+                {
+                    foreach (var m in undrawn)
+                    {
+                        messages.Add(lineFor(m, channel));
+                        drawn.Add(m);
+                        newestDrawn = m;
+                    }
+                }
+
+                while (messages.Count > message_limit && messages.FlowingChildren.FirstOrDefault() is ChatLine oldest)
+                    messages.Remove(oldest, true);
 
                 // What's said here goes to the end, wherever the chat was scrolled.
                 if (list.Any(m => m.SenderId == api.LocalUser.Value.Id))
                     scrollToEnd();
             }
-            else if (alerting.Add(channel))
+            else if (!history && alerting.Add(channel))
                 updateTabs();
 
-            if (!ChatShown && showTicker.Value && tabChannels.Contains(channel))
+            if (!history && !ChatShown && showTicker.Value && tabChannels.Contains(channel))
                 showInTicker(list[^1], channel);
-        });
+        }
+
+        private ChatLine lineFor(Message message, Channel channel) => new ChatLine(message, api.LocalUser.Value, channel) { NameClicked = ShowUserMenu };
 
         // The ticker: the newest message for five seconds.
         private void showInTicker(Message message, Channel channel)
@@ -703,10 +749,29 @@ namespace osu.Game.Overlays.Chat.Legacy
             }
         }
 
-        private void addJoinLines((DateTimeOffset At, (LocalisableString Text, Color4 Colour)[] Lines) join)
+        /// <summary>The lines in view as a channel opens (eleven fit, fewer when they wrap): drawn at once, the older ones over the next frames.</summary>
+        private const int lines_at_once = 15;
+
+        /// <summary>How long a frame may spend on the older lines, in milliseconds (one is always drawn).</summary>
+        private const double older_lines_budget = 1;
+
+        private readonly HashSet<Message> drawn = new HashSet<Message>();
+        private Message? newestDrawn;
+
+        // The older lines still to be drawn, the newest of them on top; each goes above the ones there.
+        private readonly Stack<Func<ChatLine>> olderLines = new Stack<Func<ChatLine>>();
+        private int olderPosition;
+
+        private void addOlderLines()
         {
-            foreach (var (text, colour) in join.Lines)
-                messages.Add(new ChatLine(text, colour));
+            if (olderLines.Count == 0)
+                return;
+
+            var time = System.Diagnostics.Stopwatch.StartNew();
+
+            do
+                messages.Insert(--olderPosition, olderLines.Pop()());
+            while (olderLines.Count > 0 && time.Elapsed.TotalMilliseconds < older_lines_budget);
         }
 
         [Resolved(CanBeNull = true)]
@@ -788,9 +853,15 @@ namespace osu.Game.Overlays.Chat.Legacy
         {
             shownChannel = channel;
             messages.Clear();
+            drawn.Clear();
+            newestDrawn = null;
+            olderLines.Clear();
+            olderPosition = 0;
 
             if (channel != null)
             {
+                var lines = new List<Func<ChatLine>>();
+
                 alerting.Remove(channel);
 
                 bool joinShown = !joinLines.TryGetValue(channel, out var join);
@@ -800,15 +871,31 @@ namespace osu.Game.Overlays.Chat.Legacy
                     // Its join lines where it was joined: after the backlog from before, before what's come since.
                     if (!joinShown && m.Timestamp > join.At)
                     {
-                        addJoinLines(join);
+                        addJoinLines();
                         joinShown = true;
                     }
 
-                    messages.Add(new ChatLine(m, api.LocalUser.Value, channel) { NameClicked = ShowUserMenu });
+                    lines.Add(() => lineFor(m, channel));
+                    drawn.Add(m);
+                    newestDrawn = m;
                 }
 
                 if (!joinShown)
-                    addJoinLines(join);
+                    addJoinLines();
+
+                // Hundreds of lines at once held the game up as the channel opened.
+                int older = Math.Max(0, lines.Count - lines_at_once);
+
+                foreach (var line in lines.Take(older))
+                    olderLines.Push(line);
+                foreach (var line in lines.Skip(older))
+                    messages.Add(line());
+
+                void addJoinLines()
+                {
+                    foreach (var (text, colour) in join.Lines)
+                        lines.Add(() => new ChatLine(text, colour));
+                }
             }
 
             updateTabs();

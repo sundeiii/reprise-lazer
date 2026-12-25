@@ -102,7 +102,8 @@ namespace osu.Game.Online.Chat
             var channel = channelManager.JoinedChannels
                                         .FirstOrDefault(c => c.Id > 0 && c.Id == firstMessage.ChannelId);
 
-            if (channel == null)
+            // Reprise: a channel's history, loaded before it's opened, isn't news.
+            if (channel == null || channel.AddingHistory)
                 return;
 
             // Only send notifications if ChatOverlay or the target channel aren't visible, or if the window is unfocused

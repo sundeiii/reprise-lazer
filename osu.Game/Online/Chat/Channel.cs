@@ -147,6 +147,11 @@ namespace osu.Game.Online.Chat
         public bool MessagesLoaded;
 
         /// <summary>
+        /// Reprise: set while messages loaded ahead of the channel being opened are added: they're history, nothing to notify about.
+        /// </summary>
+        public bool AddingHistory { get; internal set; }
+
+        /// <summary>
         /// Adds new messages to the channel and purges old messages. Triggers the <see cref="NewMessagesArrived"/> event.
         /// </summary>
         /// <param name="messages"></param>

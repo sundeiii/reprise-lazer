@@ -43,15 +43,24 @@ namespace osu.Game.Tests.Visual.Online
 
         private readonly APIUser sender = new APIUser { Username = "peppy", Id = 2 };
 
-        private readonly Channel osuChannel = new Channel { Id = 1, Name = "#osu", Type = ChannelType.Public };
-        private readonly Channel lobbyChannel = new Channel { Id = 2, Name = "#lobby", Type = ChannelType.Public };
-        private readonly Channel englishChannel = new Channel { Id = 5, Name = "#english", Type = ChannelType.Public, Topic = "English-speaking chat.", ActiveUserCount = 7 };
+        private Channel osuChannel = null!;
+        private Channel lobbyChannel = null!;
+        private Channel englishChannel = null!;
+        private Channel[] serverChannels = Array.Empty<Channel>();
 
         private LegacyChat legacy => chatOverlay.ChildrenOfType<LegacyChat>().Single();
 
         [SetUpSteps]
         public void SetUpSteps()
         {
+            AddStep("channels", () =>
+            {
+                serverChannels = Array.Empty<Channel>();
+                osuChannel = new Channel { Id = 1, Name = "#osu", Type = ChannelType.Public };
+                lobbyChannel = new Channel { Id = 2, Name = "#lobby", Type = ChannelType.Public };
+                englishChannel = new Channel { Id = 5, Name = "#english", Type = ChannelType.Public, Topic = "English-speaking chat.", ActiveUserCount = 7 };
+            });
+
             AddStep("requests", () => ((DummyAPIAccess)API).HandleRequest = req =>
             {
                 switch (req)
@@ -93,6 +102,18 @@ namespace osu.Game.Tests.Visual.Online
                             search.Query.StartsWith("off", StringComparison.Ordinal)
                                 ? @"{""total"":1,""user"":{""data"":[{""id"":77,""username"":""offline friend"",""is_online"":false}]}}"
                                 : @"{""total"":0,""user"":{""data"":[]}}")!);
+                        return true;
+
+                    // The channels the player's in, told by the server at login (joined with no messages asked for).
+                    case GetUpdatesRequest updates:
+                        updates.TriggerSuccess(new GetUpdatesResponse { Presence = serverChannels.ToList(), Messages = new List<Message>() });
+                        return true;
+
+                    case GetMessagesRequest getMessages when getMessages.Channel.Id == englishChannel.Id:
+                        getMessages.TriggerSuccess(new List<Message>
+                        {
+                            new Message(TestResources.GetNextTestID()) { ChannelId = englishChannel.Id, Content = "from before", Sender = sender, Timestamp = DateTimeOffset.Now.AddHours(-1) },
+                        });
                         return true;
 
                     case GetMessagesRequest getMessages:
@@ -169,6 +190,73 @@ namespace osu.Game.Tests.Visual.Online
             // It stays on the screen (for its ticker), its own parts gone.
             AddUntilStep("chat hidden", () => !legacy.ChatShown);
         }
+
+        // A tab's messages are there before it's opened, without its tab or a notification saying they're new.
+        [Test]
+        public void TestMessagesLoadedAhead()
+        {
+            AddStep("the server has the player in #english", () => serverChannels = new[] { englishChannel });
+            AddUntilStep("joined", () => channelManager.JoinedChannels.Any(c => c.Name == "#english"));
+            // The chat never opened.
+            AddUntilStep("its messages loaded", () => english().MessagesLoaded && english().Messages.Any(m => m.Content == "from before"));
+            AddAssert("not opened", () => !legacy.ChatShown && channelManager.CurrentChannel.Value != english());
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("its tab", () => text("#english"));
+            AddAssert("not marked as new", () => !alerting());
+            AddStep("a new message", () => english().AddNewMessages(new Message(2000000000) { ChannelId = englishChannel.Id, Content = "new", Sender = sender, Timestamp = DateTimeOffset.Now }));
+            AddUntilStep("marked as new", alerting);
+
+            Channel english() => channelManager.JoinedChannels.Single(c => c.Name == "#english");
+            bool alerting() => (bool)tab("#english").GetType().GetProperty("Alerting")!.GetValue(tab("#english"))!;
+        }
+
+        // A message that came before the channel was opened, then the history (it was drawn under the newer one).
+        [Test]
+        public void TestHistoryAfterNewerMessage()
+        {
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("#osu loaded", () => osuChannel.MessagesLoaded);
+            AddStep("a new message", () => osuChannel.AddNewMessages(message(2000000000, "newest", 0)));
+            AddUntilStep("shown", () => text("newest"));
+            AddStep("its history", () => osuChannel.AddNewMessages(Enumerable.Range(0, 60).Select(i => message(1900000000 + i, $"old{i}", i - 100)).ToArray()));
+            AddUntilStep("all shown", () => Enumerable.Range(0, 60).All(i => y($"old{i}") != null));
+            AddAssert("in order", () => Enumerable.Range(0, 59).All(i => y($"old{i}") < y($"old{i + 1}")) && y("old59") < y("newest"));
+            AddAssert("once each", () => legacy.ChildrenOfType<OsuSpriteText>().Count(t => t.Shown().Trim() == "newest") == 1);
+            AddStep("another", () => osuChannel.AddNewMessages(message(2000000001, "after", 1)));
+            AddUntilStep("at the end", () => y("after") > y("newest"));
+
+            float? y(string content) => legacy.ChildrenOfType<OsuSpriteText>().FirstOrDefault(t => t.Shown().Trim() == content)?.ScreenSpaceDrawQuad.TopLeft.Y;
+        }
+
+        // How long the game's held up as a full channel opens.
+        [Test]
+        public void TestOpenFullChannel()
+        {
+            double took = 0;
+
+            AddStep("show", () => chatOverlay.Show());
+            AddUntilStep("#lobby loaded", () => lobbyChannel.MessagesLoaded);
+            AddStep("300 messages in #lobby", () => lobbyChannel.AddNewMessages(Enumerable.Range(0, Channel.MAX_HISTORY).Select(i =>
+            {
+                var m = message(2000000000 + i, $"player achieved rank #1 on Artist - Some Song Title [Difficulty {i}] (osu!) https://osu.reprise.pw/b/{i}", i - 400);
+                m.ChannelId = lobbyChannel.Id;
+                return m;
+            }).ToArray()));
+            AddStep("open it", () =>
+            {
+                var time = System.Diagnostics.Stopwatch.StartNew();
+                channelManager.CurrentChannel.Value = lobbyChannel;
+                took = time.Elapsed.TotalMilliseconds;
+                Console.WriteLine($"Opened in {took:N1} ms");
+            });
+            AddUntilStep("the newest shown", () => text("299]"));
+            AddUntilStep("the oldest too", () => text("0]"));
+        }
+
+        private Message message(long id, string content, int seconds) => new Message(id)
+        {
+            ChannelId = osuChannel.Id, Content = content, Sender = sender, Timestamp = DateTimeOffset.Now.AddSeconds(seconds),
+        };
 
         // A private chat from the server knows its player by id only: its tab is named as the channel is. Stable's chat always has a
         // channel open (the game's may have none, or its channel list).
