@@ -52,6 +52,9 @@ namespace osu.Game.Overlays.Settings.Sections.Maintenance
                     // Quick test for whether there's already an osu! install at the target path.
                     if (fileInfos.Any(f => f.Name == OsuGameBase.CLIENT_DATABASE_FILENAME))
                     {
+                        // Reprise: not one the game can only read (it couldn't start from there).
+                        OsuStorage.EnsureWritable(new NativeStorage(target.FullName));
+
                         dialogOverlay.Push(new ConfirmDialog(MaintenanceSettingsStrings.TargetDirectoryAlreadyInstalledOsu, () =>
                             {
                                 (storage as OsuStorage)?.ChangeDataPath(target.FullName);

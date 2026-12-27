@@ -1,11 +1,14 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using osu.Framework.Logging;
 using osu.Framework.Platform;
 using osu.Game.Configuration;
+using osu.Game.Utils;
 
 namespace osu.Game.IO
 {
@@ -113,6 +116,9 @@ namespace osu.Game.IO
                 if (!userStorage.ExistsDirectory(".") || !userStorage.GetFiles(".").Any())
                     error = OsuStorageError.AccessibleButEmpty;
 
+                if (userStorage.ExistsDirectory("."))
+                    EnsureWritable(userStorage);
+
                 ChangeTargetStorage(userStorage);
                 Logger.Log($"Storage successfully changed to {CustomStoragePath}.");
             }
@@ -126,6 +132,40 @@ namespace osu.Game.IO
                 Logger.Log($"Custom storage location could not be used ({error}).");
 
             return error == OsuStorageError.None;
+        }
+
+        /// <summary>
+        /// Reprise: throws if the game can't write to a storage. One it can only read closed the game at every start, as its database couldn't be opened,
+        /// before it could say anything about it.
+        /// </summary>
+        public static void EnsureWritable(Storage target)
+        {
+            string probe = target.GetFullPath($@".write-test-{Guid.NewGuid()}");
+
+            // Tried a few times: a virus scanner can be holding things up for a moment.
+            FileUtils.AttemptOperation(() =>
+            {
+                using (new FileStream(probe, FileMode.Create, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose))
+                {
+                }
+            }, 3);
+
+            // The folder can be writable with a database that isn't (copied there with other permissions, or read-only).
+            string database = target.GetFullPath(OsuGameBase.CLIENT_DATABASE_FILENAME);
+
+            if (!File.Exists(database))
+                return;
+
+            try
+            {
+                using (new FileStream(database, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+                {
+                }
+            }
+            catch (IOException)
+            {
+                // In use (a previous game still closing): RealmAccess waits for it.
+            }
         }
 
         protected override void ChangeTargetStorage(Storage newStorage)

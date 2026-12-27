@@ -4,6 +4,7 @@
 #nullable disable
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -63,6 +64,62 @@ namespace osu.Game.Tests.NonVisual
                 {
                     host.Exit();
                 }
+            }
+        }
+
+        // A folder the game can't write to closed it at every start: it starts from its usual one, and says so (StorageErrorDialog).
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TestUnwritableCustomDirectory(bool wholeDirectory)
+        {
+            if (wholeDirectory && !OperatingSystem.IsWindows())
+                Assert.Ignore("Uses Windows' permissions.");
+
+            using (prepareCustomPath(out string customPath))
+            using (var host = new CustomTestHeadlessGameHost())
+            {
+                string defaultStorageLocation = getDefaultLocationFor(host);
+                string database = Path.Combine(customPath, OsuGameBase.CLIENT_DATABASE_FILENAME);
+
+                Directory.CreateDirectory(customPath);
+                File.WriteAllText(database, "not writable");
+
+                // The folder with a database that's fine by itself (no new files in it), or only the database.
+                if (wholeDirectory)
+                    permissions(customPath, "/deny *S-1-1-0:(WD,AD)");
+                else
+                    File.SetAttributes(database, FileAttributes.ReadOnly);
+
+                using (var storageConfig = new StorageConfigManager(host.InitialStorage))
+                    storageConfig.SetValue(StorageConfig.FullPath, customPath);
+
+                try
+                {
+                    var osu = LoadOsuIntoHost(host);
+                    var storage = (OsuStorage)osu.Dependencies.Get<Storage>();
+
+                    Assert.That(storage.Error, Is.EqualTo(OsuStorageError.NotAccessible));
+                    Assert.That(storage.GetFullPath("."), Is.EqualTo(defaultStorageLocation));
+                    // Kept, for when it can be used again; nothing left behind in it.
+                    Assert.That(storage.CustomStoragePath, Is.EqualTo(customPath));
+                    Assert.That(File.ReadAllText(database), Is.EqualTo("not writable"));
+                    Assert.That(Directory.GetFiles(customPath), Has.Length.EqualTo(1));
+                }
+                finally
+                {
+                    if (wholeDirectory)
+                        permissions(customPath, "/remove:d *S-1-1-0");
+                    else
+                        File.SetAttributes(database, FileAttributes.Normal);
+                    host.Exit();
+                }
+            }
+
+            static void permissions(string path, string change)
+            {
+                using var process = Process.Start(new ProcessStartInfo("icacls", $"\"{path}\" {change}") { UseShellExecute = false, CreateNoWindow = true })!;
+                process.WaitForExit();
+                Assert.That(process.ExitCode, Is.Zero);
             }
         }
 

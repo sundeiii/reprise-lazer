@@ -1879,8 +1879,11 @@ namespace osu.Game
                 LocalisableString message;
 
                 // Reprise: "reported" only when it was (GameErrorReporter; Sentry only on osu!'s own servers).
-                if (entry.Exception != null && (gameErrorReporter?.Enabled == true || sentryLogger?.Enabled == true))
+                if (entry.Exception != null && SentryLogger.ShouldSubmitException(entry.Exception) && (gameErrorReporter?.Enabled == true || sentryLogger?.Enabled == true))
                     message = LocalisableString.Interpolate($"{entry.Message.Truncate(256)}\n\n{NotificationsStrings.ErrorAutomaticallyReported}");
+                // Reprise: a file that can't be written (no permission, a full drive) isn't reported, it's the player's to fix: they're told what it was.
+                else if (entry.Exception is UnauthorizedAccessException or IOException && !entry.Message.Contains(entry.Exception.Message))
+                    message = $"{entry.Message.Truncate(256)}\n\n{entry.Exception.Message.Truncate(256)}";
                 else
                     message = entry.Message.Truncate(256);
 
