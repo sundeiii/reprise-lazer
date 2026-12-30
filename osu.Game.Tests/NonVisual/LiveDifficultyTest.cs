@@ -88,6 +88,37 @@ namespace osu.Game.Tests.NonVisual
         }
 
         [Test]
+        public void TestWorkedOutOnlySoFarAheadOfThePlay()
+        {
+            // A note a second, for 1000 seconds.
+            var beatmap = new Beatmap { HitObjects = Enumerable.Range(1, 1000).Select(i => new HitCircle { StartTime = i * 1000 }).ToList<HitObject>() };
+            var longDifficulty = LiveDifficulty.For(new GameplayState(beatmap, new SteppedRuleset { WholeMapOnly = true }), null);
+
+            try
+            {
+                // 200 notes ahead at least.
+                waitFor(() => workedOut(200000));
+                Thread.Sleep(300);
+                Assert.That(workedOut(210000), Is.False);
+
+                // On with the play, never past what's worked out.
+                longDifficulty.At(150000, out _);
+                waitFor(() => workedOut(350000));
+                longDifficulty.At(300000, out _);
+                waitFor(() => longDifficulty.At(300000, out bool e) != null && e);
+                waitFor(() => workedOut(500000));
+                Thread.Sleep(300);
+                Assert.That(workedOut(510000), Is.False);
+            }
+            finally
+            {
+                longDifficulty.Release();
+            }
+
+            bool workedOut(double time) => longDifficulty.WorkedOutUntil >= time;
+        }
+
+        [Test]
         public void TestSharedUntilTheLastIsDone()
         {
             var other = LiveDifficulty.For(state, null);

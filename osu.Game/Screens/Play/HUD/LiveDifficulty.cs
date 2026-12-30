@@ -30,6 +30,14 @@ namespace osu.Game.Screens.Play.HUD
         /// </summary>
         private const double max_age = 1000;
 
+        /// <summary>
+        /// How far ahead of the play to work it out, and how many notes at least (over a break). All of an hours-long map at once took minutes of
+        /// the processor and stopped the game for moments all through them, to free what it left behind.
+        /// </summary>
+        private const double max_time_ahead = 60000;
+
+        private const int min_notes_ahead = 200;
+
         private static readonly ConditionalWeakTable<GameplayState, LiveDifficulty> current = new ConditionalWeakTable<GameplayState, LiveDifficulty>();
 
         private readonly CancellationTokenSource cancellation = new CancellationTokenSource();
@@ -39,6 +47,7 @@ namespace osu.Game.Screens.Play.HUD
         private List<TimedDifficultyAttributes> attributes = new List<TimedDifficultyAttributes>();
         private bool complete;
         private double playedUntil = double.NegativeInfinity;
+        private double startedFrom = double.NaN;
         private int users;
 
         private LiveDifficulty(Func<DifficultyCalculator> createCalculator, Mod[] mods)
@@ -53,6 +62,10 @@ namespace osu.Game.Screens.Play.HUD
                 {
                     lock (attributesLock)
                         attributes.Add(attribute);
+
+                    // Notes skipped are filled in only after the last, for which there's no waiting.
+                    while (!skipped && farAhead(attribute.Time))
+                        cancellation.Token.WaitHandle.WaitOne(50);
                 }, time =>
                 {
                     // Behind the play (a map joined midway, or too many notes a second): straight on to where it is.
@@ -135,6 +148,36 @@ namespace osu.Game.Screens.Play.HUD
 
                 var found = attributes[Math.Clamp(index, 0, attributes.Count - 1)];
                 return exact || found.Time >= time - max_age ? found.Attributes : null;
+            }
+        }
+
+        /// <summary>
+        /// The time of the last note it's worked out for.
+        /// </summary>
+        internal double WorkedOutUntil
+        {
+            get
+            {
+                lock (attributesLock)
+                    return attributes.Count == 0 ? double.NegativeInfinity : attributes[^1].Time;
+            }
+        }
+
+        private bool farAhead(double time)
+        {
+            if (cancellation.IsCancellationRequested)
+                return false;
+
+            lock (attributesLock)
+            {
+                if (attributes.Count <= min_notes_ahead)
+                    return false;
+
+                if (double.IsNaN(startedFrom))
+                    startedFrom = attributes[0].Time;
+
+                double played = Math.Max(startedFrom, Volatile.Read(ref playedUntil));
+                return time > played + max_time_ahead && attributes[^(min_notes_ahead + 1)].Time > played;
             }
         }
 

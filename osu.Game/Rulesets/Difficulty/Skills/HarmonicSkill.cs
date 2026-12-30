@@ -29,6 +29,10 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         protected virtual double DecayExponent => 0.9;
 
+        // Reprise: used again for every value: a play's pp asks for one at each note, and on a long map a new list of all its notes for each
+        // was hundreds of megabytes a minute, which isn't freed during a play (see HighPerformanceSessionManager).
+        private readonly List<double> contributing = new List<double>();
+
         protected HarmonicSkill(Mod[] mods)
             : base(mods)
         {
@@ -46,7 +50,10 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// Transforms the object difficulties specifically for final difficulty summation.
         /// This can be used to decrease weight of certain objects based on a skill-specific criteria.
         /// </summary>
-        protected virtual List<double> GetTransformedDifficulties(List<double> difficulties) => difficulties;
+        /// <param name="difficulties">The object difficulties above 0, in the order of the objects. To be changed in place.</param>
+        protected virtual void TransformDifficulties(List<double> difficulties)
+        {
+        }
 
         public override double DifficultyValue()
         {
@@ -55,15 +62,26 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             if (ObjectDifficulties.Count == 0)
                 return 0;
 
-            List<double> difficulties = GetTransformedDifficulties(ObjectDifficulties);
+            // Objects with 0 difficulty are excluded to avoid worst-case time complexity of the following sort (e.g. /b/2351871).
+            // These objects will not contribute to the difficulty.
+            contributing.Clear();
+
+            foreach (double obj in ObjectDifficulties)
+            {
+                if (obj > 0)
+                    contributing.Add(obj);
+            }
+
+            TransformDifficulties(contributing);
+            contributing.Sort();
 
             double difficulty = 0;
             int index = 0;
 
-            // Objects with 0 difficulty are excluded to avoid worst-case time complexity of the following sort (e.g. /b/2351871).
-            // These objects will not contribute to the difficulty.
-            foreach (double obj in difficulties.OrderDescending().Where(v => v > 0))
+            for (int i = contributing.Count - 1; i >= 0 && contributing[i] > 0; i--)
             {
+                double obj = contributing[i];
+
                 // Use a harmonic sum that considers each object of the map according to a predefined weight.
                 double weight = (1 + (HarmonicScale / (1 + index))) / (DiffUtils.Pow(index, DecayExponent) + 1 + (HarmonicScale / (1 + index)));
 

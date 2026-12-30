@@ -17,6 +17,8 @@ namespace osu.Game.Performance
 
         private GCLatencyMode originalGCMode;
 
+        private SessionMemoryGuard? memoryGuard;
+
         public IDisposable BeginSession()
         {
             enterSession();
@@ -38,6 +40,8 @@ namespace osu.Game.Performance
 
             // Without doing this, the new GC mode won't kick in until the next GC, which could be at a more noticeable point in time.
             GC.Collect(0);
+
+            memoryGuard = new SessionMemoryGuard();
         }
 
         private void exitSession()
@@ -49,6 +53,9 @@ namespace osu.Game.Performance
             }
 
             Logger.Log("Ending high performance session");
+
+            memoryGuard?.Dispose();
+            memoryGuard = null;
 
             if (GCSettings.LatencyMode == GCLatencyMode.LowLatency)
                 GCSettings.LatencyMode = originalGCMode;
