@@ -163,8 +163,7 @@ namespace osu.Game.Screens.Select
             if (panel.Hovered)
                 offset -= 45;
 
-            Vector2 posInScroll = Scroll.ToLocalSpace(panel.ScreenSpaceDrawQuad.Centre);
-            float fraction = (posInScroll.Y + BleedTop) / Math.Max(1, (BleedTop + Scroll.DrawHeight + BleedBottom));
+            float fraction = (GetPanelCentreY(panel) + BleedTop) / Math.Max(1, (BleedTop + Scroll.DrawHeight + BleedBottom));
             offset += Math.Min(200, Math.Abs(fraction - 0.5f) * 75);
 
             float target = DrawWidth - 340 * scale + offset * scale;
@@ -1059,10 +1058,23 @@ namespace osu.Game.Screens.Select
                     p.LayoutScale = StableLayoutScale;
 
                     // A set's panel shows its one difficulty when it has only one (stable shows sets of more by name until opened).
-                    p.OnlyDifficulty = item.Model is GroupedBeatmapSet set && grouping.SetItems.TryGetValue(set, out var setItems)
-                                       && setItems.Count(i => i.Model is GroupedBeatmap) == 1
-                        ? ((GroupedBeatmap)setItems.First(i => i.Model is GroupedBeatmap).Model).Beatmap
-                        : null;
+                    p.OnlyDifficulty = null;
+                    if (item.Model is GroupedBeatmapSet set && grouping.SetItems.TryGetValue(set, out var setItems))
+                    {
+                        foreach (var setItem in setItems)
+                        {
+                            if (setItem.Model is not GroupedBeatmap beatmap)
+                                continue;
+
+                            if (p.OnlyDifficulty != null)
+                            {
+                                p.OnlyDifficulty = null;
+                                break;
+                            }
+
+                            p.OnlyDifficulty = beatmap.Beatmap;
+                        }
+                    }
                 });
             }
 

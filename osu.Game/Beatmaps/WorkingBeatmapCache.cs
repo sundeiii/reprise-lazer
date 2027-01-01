@@ -1,5 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
+// Portions adapted from lazer-but-fast, Copyright (c) 2026 shavitush. See LICENCE.lazer-but-fast.
 
 #nullable disable
 
@@ -80,7 +81,7 @@ namespace osu.Game.Beatmaps
         {
             lock (workingCache)
             {
-                var working = workingCache.FirstOrDefault(w => info.Equals(w.BeatmapInfo));
+                var working = findCachedWorkingBeatmap(info);
 
                 if (working != null)
                 {
@@ -100,7 +101,7 @@ namespace osu.Game.Beatmaps
 
             lock (workingCache)
             {
-                var working = workingCache.FirstOrDefault(w => beatmapInfo.Equals(w.BeatmapInfo));
+                var working = findCachedWorkingBeatmap(beatmapInfo);
 
                 if (working != null)
                     return working;
@@ -114,10 +115,26 @@ namespace osu.Game.Beatmaps
                 workingCache.Add(working = new BeatmapManagerWorkingBeatmap(beatmapInfo, this));
 
                 // best effort; may be higher than expected.
-                GlobalStatistics.Get<int>("Beatmaps", $"Cached {nameof(WorkingBeatmap)}s").Value = workingCache.Count();
+                int count = 0;
+
+                foreach (var _ in workingCache)
+                    count++;
+
+                GlobalStatistics.Get<int>("Beatmaps", $"Cached {nameof(WorkingBeatmap)}s").Value = count;
 
                 return working;
             }
+        }
+
+        private BeatmapManagerWorkingBeatmap findCachedWorkingBeatmap(BeatmapInfo beatmapInfo)
+        {
+            foreach (var working in workingCache)
+            {
+                if (beatmapInfo.Equals(working.BeatmapInfo))
+                    return working;
+            }
+
+            return null;
         }
 
         private bool confirmFileHashIsUpToDate(BeatmapInfo beatmapInfo)

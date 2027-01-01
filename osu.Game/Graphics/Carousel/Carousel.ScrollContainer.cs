@@ -1,5 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
+// Portions adapted from lazer-but-fast, Copyright (c) 2026 shavitush. See LICENCE.lazer-but-fast.
 
 using System;
 using System.Diagnostics;
@@ -39,6 +40,8 @@ namespace osu.Game.Graphics.Carousel
             public Action? OnListStart { get; init; }
             public Action? OnListEnd { get; init; }
 
+            private readonly Carousel<T> carousel;
+
             public readonly Container Panels;
 
             public void SetLayoutHeight(float height) => Panels.Height = height;
@@ -50,8 +53,10 @@ namespace osu.Game.Graphics.Carousel
             /// </summary>
             public override bool ReceivePositionalInputAt(Vector2 screenSpacePos) => true;
 
-            public ScrollContainer()
+            public ScrollContainer(Carousel<T> carousel)
             {
+                this.carousel = carousel;
+
                 // Managing our own custom layout within ScrollContent causes feedback with public ScrollContainer calculations,
                 // so we must maintain one level of separation from ScrollContent.
                 base.Add(Panels = new Container
@@ -96,9 +101,18 @@ namespace osu.Game.Graphics.Carousel
                 Debug.Assert(ScrollDirection == Direction.Vertical);
 
                 double scrollableExtent = -Current + ScrollableExtent * ScrollContent.RelativeAnchorPosition.Y;
+                int count = Panels.Count;
 
-                foreach (var d in Panels)
-                    d.Y = (float)(((ICarouselPanel)d).DrawYPosition + scrollableExtent);
+                if (count == 0)
+                    return;
+
+                float panelsOriginY = ToLocalSpace(Panels.ScreenSpaceDrawQuad.TopLeft).Y;
+                for (int i = 0; i < count; i++)
+                {
+                    Drawable panel = Panels[i];
+                    float y = (float)(((ICarouselPanel)panel).DrawYPosition + scrollableExtent);
+                    carousel.applyPanelPosition(panel, y, panelsOriginY);
+                }
             }
 
             #region Scrollbar padding

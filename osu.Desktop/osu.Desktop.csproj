@@ -52,6 +52,7 @@
 
   <ItemGroup Label="Resources">
     <EmbeddedResource Include="lazer.ico"/>
+    <Content Include="..\LICENCE.lazer-but-fast" Link="LICENCE.lazer-but-fast" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
   </ItemGroup>
 
   <ItemGroup Label="Windows Icons">

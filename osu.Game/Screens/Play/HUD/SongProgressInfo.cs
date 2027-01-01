@@ -1,5 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
+// Portions adapted from lazer-but-fast, Copyright (c) 2026 shavitush. See LICENCE.lazer-but-fast.
 
 #nullable disable
 
@@ -10,6 +11,7 @@ using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using System;
+using System.Globalization;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics.Sprites;
 
@@ -25,6 +27,7 @@ namespace osu.Game.Screens.Play.HUD
         private double endTime;
 
         private int? previousSecond;
+        private string previousPercent;
 
         private double songLength => endTime - startTime;
 
@@ -148,7 +151,17 @@ namespace osu.Game.Screens.Play.HUD
             double currentPercent = songLength == 0 ? 0 : Math.Clamp(songCurrentTime / songLength, 0, 1);
             int currentSecond = (int)Math.Floor(songCurrentTime / 1000.0);
 
-            progress.Text = currentPercent.ToLocalisableString(@"P0");
+            if (ShowProgress)
+            {
+                // Use the original formatter's rounding (multiplying then rounding a double can differ at half-percent boundaries).
+                Span<char> percentBuffer = stackalloc char[16];
+                bool formatted = currentPercent.TryFormat(percentBuffer, out int charsWritten, "P0", CultureInfo.InvariantCulture);
+                if (!formatted || !percentBuffer[..charsWritten].SequenceEqual(previousPercent.AsSpan()))
+                {
+                    previousPercent = formatted ? new string(percentBuffer[..charsWritten]) : null;
+                    progress.Text = currentPercent.ToLocalisableString(@"P0");
+                }
+            }
 
             if (currentSecond != previousSecond && songCurrentTime < songLength)
             {

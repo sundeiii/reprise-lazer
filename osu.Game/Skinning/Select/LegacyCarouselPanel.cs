@@ -300,7 +300,13 @@ namespace osu.Game.Skinning.Select
             CurrentX = null;
             Hovered = false;
             updateState(false);
-            this.FadeInFromZero(300);
+            if (carousel?.IsAbsoluteScrolling == true)
+            {
+                ClearTransforms(false, nameof(Alpha));
+                Alpha = 1;
+            }
+            else
+                this.FadeInFromZero(300);
         }
 
         protected override void FreeAfterUse()

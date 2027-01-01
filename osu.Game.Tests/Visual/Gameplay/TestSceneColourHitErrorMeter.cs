@@ -3,10 +3,12 @@
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Judgements;
@@ -74,6 +76,31 @@ namespace osu.Game.Tests.Visual.Gameplay
         });
 
         protected override Ruleset CreateRuleset() => new OsuRuleset();
+
+        [Test]
+        public void TestNewestJudgementsStayFirstAndOldestAreRemoved()
+        {
+            ColourHitErrorMeter.HitErrorShape oldest = null!;
+            ColourHitErrorMeter.HitErrorShape newest = null!;
+            FillFlowContainer<ColourHitErrorMeter.HitErrorShape> flow = null!;
+            float oldestLayoutPosition = 0;
+            AddStep("keep three judgements", () => colourHitErrorMeter.JudgementCount.Value = 3);
+            AddStep("first judgement", applyOneJudgement);
+            AddStep("remember oldest", () =>
+            {
+                flow = colourHitErrorMeter.ChildrenOfType<FillFlowContainer<ColourHitErrorMeter.HitErrorShape>>().Single();
+                oldest = flow.Children.Single();
+                oldestLayoutPosition = flow.GetLayoutPosition(oldest);
+            });
+            AddRepeatStep("more judgements", applyOneJudgement, 5);
+            AddStep("remember newest", () => newest = colourHitErrorMeter.ChildrenOfType<FillFlowContainer<ColourHitErrorMeter.HitErrorShape>>()
+                .Single().FlowingChildren.OfType<ColourHitErrorMeter.HitErrorShape>().First());
+            AddAssert("oldest judgement retired or its sprite reused", () => oldest.IsRemoved || oldest.Parent != flow || flow.GetLayoutPosition(oldest) != oldestLayoutPosition);
+            AddAssert("three active judgements", () => colourHitErrorMeter.ChildrenOfType<ColourHitErrorMeter.HitErrorShape>().Count(s => !s.IsRemoved) == 3);
+            AddStep("reduce limit to one", () => colourHitErrorMeter.JudgementCount.Value = 1);
+            AddAssert("newest kept", () => !newest.IsRemoved);
+            AddAssert("one active judgement", () => colourHitErrorMeter.ChildrenOfType<ColourHitErrorMeter.HitErrorShape>().Count(s => !s.IsRemoved) == 1);
+        }
 
         [Test]
         public void TestSpacingChange()

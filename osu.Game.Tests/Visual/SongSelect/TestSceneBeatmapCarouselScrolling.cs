@@ -7,6 +7,9 @@ using osu.Framework.Graphics.Primitives;
 using osu.Framework.Testing;
 using osu.Framework.Utils;
 using osu.Game.Screens.Select;
+using osu.Game.Skinning.Select;
+using osuTK;
+using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.SongSelect
 {
@@ -21,6 +24,35 @@ namespace osu.Game.Tests.Visual.SongSelect
 
             AddBeatmaps(10);
             WaitForDrawablePanels();
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TestAbsoluteScrollingPreservesSelection(bool stable)
+        {
+            AddBeatmaps(120);
+            WaitForFiltering();
+            AddStep("set layout", () => Carousel.StableLayout = stable);
+            WaitForFiltering();
+            WaitForDrawablePanels();
+            object? selection = null;
+            AddStep("remember selection", () => selection = Carousel.CurrentGroupedBeatmap);
+
+            AddStep("begin right-button scroll outside cards", () =>
+            {
+                InputManager.MoveMouseTo(Scroll.ScreenSpaceDrawQuad.TopLeft + new Vector2(1, 5));
+                InputManager.PressButton(MouseButton.Right);
+            });
+            for (int i = 0; i < 10; i++)
+            {
+                bool bottom = i % 2 == 0;
+                AddStep("scrub library", () => InputManager.MoveMouseTo(Scroll.ScreenSpaceDrawQuad.TopLeft + new Vector2(1, bottom ? Scroll.DrawHeight - 5 : 5)));
+            }
+            AddStep("release right button", () => InputManager.ReleaseButton(MouseButton.Right));
+            AddAssert("selection unchanged", () => Carousel.CurrentGroupedBeatmap, () => Is.EqualTo(selection));
+            AddUntilStep("panels displayed", () => Carousel.VisibleItems > 0);
+            if (stable)
+                AddAssert("stable panels still used", () => Carousel.ChildrenOfType<LegacyCarouselPanel>().Any(p => p.Item != null));
         }
 
         [Test]

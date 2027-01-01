@@ -1,5 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
+// Portions adapted from lazer-but-fast, Copyright (c) 2026 shavitush. See LICENCE.lazer-but-fast.
 
 using System;
 using System.Collections.Generic;
@@ -313,7 +314,7 @@ namespace osu.Game.Graphics.Carousel
 
         protected Carousel()
         {
-            InternalChild = Scroll = new ScrollContainer
+            InternalChild = Scroll = new ScrollContainer(this)
             {
                 Masking = false,
                 RelativeSizeAxes = Axes.Both,
@@ -926,9 +927,20 @@ namespace osu.Game.Graphics.Carousel
 
         #region Display handling
 
+        /// <summary>
+        /// Whether the carousel is currently being scrubbed via absolute scrolling.
+        /// </summary>
+        internal bool IsAbsoluteScrolling => Scroll.AbsoluteScrolling;
+
         private DisplayRange? displayedRange;
 
         private readonly CarouselItem carouselBoundsItem = new CarouselItem(new object());
+
+        private readonly List<CarouselItem> itemsToDisplay = new List<CarouselItem>();
+        private readonly List<Drawable> panelsToRemove = new List<Drawable>();
+        private readonly List<Drawable> panelsToExpire = new List<Drawable>();
+        private readonly HashSet<CarouselItem> newlyAddedItems = new HashSet<CarouselItem>();
+        private readonly List<ICarouselPanel> orderedVisiblePanels = new List<ICarouselPanel>();
 
         /// <summary>
         /// The position of the lower visible bound with respect to the current scroll position.
@@ -997,8 +1009,6 @@ namespace osu.Game.Graphics.Carousel
                 if (c.DrawYPosition != c.Item.CarouselYPosition)
                     c.DrawYPosition = Interpolation.DampContinuously(c.DrawYPosition, c.Item.CarouselYPosition, 50, Time.Elapsed);
 
-                panel.X = GetPanelXOffset(panel);
-
                 c.Selected.Value = currentSelection?.CarouselItem != null && CheckModelEquality(c.Item, currentSelection.CarouselItem);
                 c.KeyboardSelected.Value = c.Item == currentKeyboardSelection?.CarouselItem;
                 c.Expanded.Value = c.Item.IsExpanded;
@@ -1006,6 +1016,36 @@ namespace osu.Game.Graphics.Carousel
 
             if (!filterAfterItemsChanged.IsValid && !IsFiltering)
                 FilterAsync();
+        }
+
+        private Drawable? positioningPanel;
+        private float positioningPanelCenterY;
+
+        private void applyPanelPosition(Drawable panel, float y, float panelsOriginY)
+        {
+            var c = (ICarouselPanel)panel;
+
+            if (c.Item == null || visibleHalfHeight <= 0)
+            {
+                panel.Y = y;
+                return;
+            }
+
+            bool simplePosition = panel.Rotation == 0 && panel.Scale.Y == 1 && !panel.RelativePositionAxes.HasFlag(Axes.Y)
+                                  && Scroll.Panels.Rotation == 0 && Scroll.Panels.Scale == Vector2.One;
+            if (!simplePosition)
+                panel.Y = y;
+
+            positioningPanel = simplePosition ? panel : null;
+            positioningPanelCenterY = panelsOriginY + y + panel.DrawHeight * (0.5f - panel.RelativeOriginPosition.Y);
+            try
+            {
+                panel.Position = new Vector2(GetPanelXOffset(panel), y);
+            }
+            finally
+            {
+                positioningPanel = null;
+            }
         }
 
         protected override void UpdateAfterChildren()
@@ -1028,11 +1068,16 @@ namespace osu.Game.Graphics.Carousel
 
         protected virtual float GetPanelXOffset(Drawable panel)
         {
-            Vector2 posInScroll = Scroll.ToLocalSpace(panel.ScreenSpaceDrawQuad.Centre);
-            float dist = Math.Abs(1f - (posInScroll.Y + BleedTop) / visibleHalfHeight);
+            float centerY = GetPanelCentreY(panel);
+            float dist = Math.Abs(1f - (centerY + BleedTop) / visibleHalfHeight);
 
             return offsetX(dist, visibleHalfHeight);
         }
+
+        /// <summary>The panel's centre in scroll coordinates, without recalculating screen-space transforms during layout.</summary>
+        protected float GetPanelCentreY(Drawable panel) => ReferenceEquals(panel, positioningPanel)
+            ? positioningPanelCenterY
+            : Scroll.ToLocalSpace(panel.ScreenSpaceDrawQuad.Centre).Y;
 
         /// <summary>
         /// Computes the x-offset of currently visible items. Makes the carousel appear round.
@@ -1076,39 +1121,74 @@ namespace osu.Game.Graphics.Carousel
         {
             Debug.Assert(carouselItems != null);
 
-            List<CarouselItem> toDisplay = range == DisplayRange.EMPTY
-                ? new List<CarouselItem>()
-                : carouselItems.GetRange(range.First, range.Last - range.First + 1);
+            itemsToDisplay.Clear();
 
-            toDisplay.RemoveAll(i => !i.IsVisible);
+            if (range != DisplayRange.EMPTY)
+            {
+                for (int i = range.First; i <= range.Last; i++)
+                {
+                    var item = carouselItems[i];
+                    if (item.IsVisible)
+                        itemsToDisplay.Add(item);
+                }
+            }
+
+            panelsToRemove.Clear();
+            panelsToExpire.Clear();
+
+            bool immediateExpiry = Scroll.AbsoluteScrolling;
 
             // Iterate over all panels which are already displayed and figure which need to be displayed / removed.
-            foreach (var panel in Scroll.Panels)
+            for (int i = 0; i < Scroll.Panels.Count; i++)
             {
+                var panel = Scroll.Panels[i];
                 var carouselPanel = (ICarouselPanel)panel;
 
                 if (carouselPanel.Item == null)
                 {
-                    // Item is null when a panel is already fading away from existence; should be ignored for tracking purposes.
+                    // Item is null when a panel is already fading away from existence.
+                    // Reclaim immediately if offscreen or absolute scrolling so pools aren't starved.
+                    if (immediateExpiry || isPanelOffscreen(panel, carouselPanel))
+                        panelsToRemove.Add(panel);
+
                     continue;
                 }
 
-                var existing = toDisplay.FirstOrDefault(i => CheckModelEquality(i.Model, carouselPanel.Item!.Model));
+                int matchIndex = -1;
 
-                if (existing != null)
+                for (int j = 0; j < itemsToDisplay.Count; j++)
                 {
-                    carouselPanel.Item = existing;
-                    toDisplay.Remove(existing);
+                    if (CheckModelEquality(itemsToDisplay[j].Model, carouselPanel.Item.Model))
+                    {
+                        matchIndex = j;
+                        break;
+                    }
+                }
+
+                if (matchIndex >= 0)
+                {
+                    carouselPanel.Item = itemsToDisplay[matchIndex];
+                    itemsToDisplay.RemoveAt(matchIndex);
                     continue;
                 }
 
                 // If the new display range doesn't contain the panel, it's no longer required for display.
-                expirePanel(panel);
+                if (immediateExpiry || isPanelOffscreen(panel, carouselPanel))
+                    panelsToRemove.Add(panel);
+                else
+                    panelsToExpire.Add(panel);
             }
 
+            for (int i = 0; i < panelsToRemove.Count; i++)
+                removePanelImmediately(panelsToRemove[i]);
+
+            for (int i = 0; i < panelsToExpire.Count; i++)
+                expirePanel(panelsToExpire[i]);
+
             // Add any new items which need to be displayed and haven't yet.
-            foreach (var item in toDisplay)
+            for (int i = 0; i < itemsToDisplay.Count; i++)
             {
+                var item = itemsToDisplay[i];
                 var drawable = GetDrawableForDisplay(item);
 
                 if (drawable is not ICarouselPanel carouselPanel)
@@ -1120,30 +1200,65 @@ namespace osu.Game.Graphics.Carousel
                 Scroll.Add(drawable);
             }
 
-            if (toDisplay.Any())
+            if (itemsToDisplay.Count > 0 && !Scroll.AbsoluteScrolling)
             {
                 // To make transitions of items appearing in the flow look good, do a pass and make sure newly added items spawn from
                 // just beneath the *current interpolated position* of the previous panel.
-                var orderedPanels = Scroll.Panels
-                                          .Where(p => Scroll.ScreenSpaceDrawQuad.Intersects(p.ScreenSpaceDrawQuad))
-                                          .OfType<ICarouselPanel>()
-                                          .Where(p => p.Item != null)
-                                          .OrderBy(p => p.Item!.CarouselYPosition)
-                                          .ToList();
+                newlyAddedItems.Clear();
 
-                for (int i = 0; i < orderedPanels.Count; i++)
+                for (int i = 0; i < itemsToDisplay.Count; i++)
+                    newlyAddedItems.Add(itemsToDisplay[i]);
+
+                orderedVisiblePanels.Clear();
+                var scrollQuad = Scroll.ScreenSpaceDrawQuad;
+
+                for (int i = 0; i < Scroll.Panels.Count; i++)
                 {
-                    var panel = orderedPanels[i];
+                    var panel = Scroll.Panels[i];
 
-                    if (toDisplay.Contains(panel.Item!))
-                    {
-                        // Don't apply to the last because animating the tail of the list looks bad.
-                        // It's usually off-screen anyway.
-                        if (i > 0 && i < orderedPanels.Count - 1)
-                            panel.DrawYPosition = orderedPanels[i - 1].DrawYPosition;
-                    }
+                    if (panel is ICarouselPanel carouselPanel && carouselPanel.Item != null && scrollQuad.Intersects(panel.ScreenSpaceDrawQuad))
+                        orderedVisiblePanels.Add(carouselPanel);
+                }
+
+                orderedVisiblePanels.Sort(static (a, b) => a.Item!.CarouselYPosition.CompareTo(b.Item!.CarouselYPosition));
+
+                // Don't apply to the first or last because animating the tail of the list looks bad.
+                // It's usually off-screen anyway.
+                for (int i = 1; i < orderedVisiblePanels.Count - 1; i++)
+                {
+                    var panel = orderedVisiblePanels[i];
+
+                    if (newlyAddedItems.Contains(panel.Item!))
+                        panel.DrawYPosition = orderedVisiblePanels[i - 1].DrawYPosition;
                 }
             }
+        }
+
+        private bool isPanelOffscreen(Drawable panel, ICarouselPanel carouselPanel)
+        {
+            if (visibleBottomBound <= visibleUpperBound)
+                return false;
+
+            float height = panel.DrawHeight > 0 ? panel.DrawHeight : carouselPanel.Item?.DrawHeight ?? 0;
+            if (panel.Rotation != 0 || panel.Scale.Y != 1)
+                return false;
+
+            double top = carouselPanel.DrawYPosition - height * panel.RelativeOriginPosition.Y;
+            return top + height < visibleUpperBound || top > visibleBottomBound;
+        }
+
+        private void removePanelImmediately(Drawable panel)
+        {
+            var carouselPanel = (ICarouselPanel)panel;
+
+            panel.ClearTransforms();
+
+            carouselPanel.Item = null;
+            carouselPanel.Selected.Value = false;
+            carouselPanel.KeyboardSelected.Value = false;
+            carouselPanel.Expanded.Value = false;
+
+            Scroll.Panels.Remove(panel, panel.DisposeOnDeathRemoval);
         }
 
         private void expirePanel(Drawable panel)
@@ -1186,7 +1301,7 @@ namespace osu.Game.Graphics.Carousel
         /// <param name="Index">The index of the selection as of the last run of <see cref="Carousel{T}.refreshAfterSelection"/>. May be null if selection is not present as an item, or if <see cref="Carousel{T}.refreshAfterSelection"/> has not been run yet.</param>
         protected record Selection(object? Model = null, CarouselItem? CarouselItem = null, double? YPosition = null, int? Index = null);
 
-        private record DisplayRange(int First, int Last)
+        private readonly record struct DisplayRange(int First, int Last)
         {
             public static readonly DisplayRange EMPTY = new DisplayRange(-1, -1);
         }

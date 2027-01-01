@@ -3,13 +3,17 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Testing;
 using osu.Framework.Timing;
+using osu.Framework.Extensions.LocalisationExtensions;
+using osu.Game.Graphics.Sprites;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.Play.HUD;
 using osu.Game.Screens.Play.HUD.ClicksPerSecond;
 using osuTK;
 
@@ -49,6 +53,54 @@ namespace osu.Game.Tests.Visual.Gameplay
                     },
                 };
             });
+        }
+
+        [Test]
+        public void TestProgressFormattingAtRoundingBoundaries()
+        {
+            SongProgressInfo info = null!;
+            AddStep("create progress text", () => Add(new DependencyProvidingContainer
+            {
+                CachedDependencies = new (Type, object)[] { (typeof(IGameplayClock), manualGameplayClock) },
+                Child = info = new SongProgressInfo { Width = 400, StartTime = 0, EndTime = 100000 },
+            }));
+
+            foreach (double fraction in new[] { 0, 0.0049, 0.005, 0.00501, 0.0149, 0.015, 0.01501, 0.5, 0.995, 0.99501, 1, 0.5, 0 })
+            {
+                double value = fraction;
+                seek(value * 100000);
+                AddAssert($"percentage at {value} matches original formatting", () => info.Children[1].ChildrenOfType<SizePreservingSpriteText>()
+                    .Single().Text.ToString() == value.ToLocalisableString("P0").ToString());
+            }
+        }
+
+        [Test]
+        public void TestWindowCanGrowAfterRateChange()
+        {
+            seek(1000);
+            AddStep("add shuffled inputs", () => addInputs(new double[] { 900, 0, 800, 100, 700, 200, 600, 300, 500, 400 }));
+            AddStep("rate 0.5x", () => manualGameplayClock.TrueGameplayRate = 0.5);
+            checkClicksPerSecondValue(5);
+            AddStep("rate 1x", () => manualGameplayClock.TrueGameplayRate = 1);
+            checkClicksPerSecondValue(10);
+        }
+
+        [Test]
+        public void TestLongHistoryAndRewind()
+        {
+            AddStep("record long play", () =>
+            {
+                for (int i = 0; i < 100000; i++)
+                {
+                    seekClockImmediately(i * 10);
+                    controller.AddInputTimestamp();
+                }
+            });
+            checkClicksPerSecondValue(101);
+            AddStep("rate 2x", () => manualGameplayClock.TrueGameplayRate = 2);
+            checkClicksPerSecondValue(201);
+            seek(500000);
+            checkClicksPerSecondValue(201);
         }
 
         [Test]

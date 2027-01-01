@@ -1,8 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
+// Portions adapted from lazer-but-fast, Copyright (c) 2026 shavitush. See LICENCE.lazer-but-fast.
 
-using System.Collections.Generic;
-using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -78,13 +77,13 @@ namespace osu.Game.Screens.Play.HUD.HitErrorMeters
 
         private partial class JudgementFlow : FillFlowContainer<HitErrorShape>
         {
-            public override IEnumerable<Drawable> FlowingChildren => base.FlowingChildren.Reverse();
-
             public readonly Bindable<ShapeStyle> JudgementShape = new Bindable<ShapeStyle>();
 
             public readonly Bindable<float> JudgementSpacing = new Bindable<float>();
 
             public readonly Bindable<int> JudgementCount = new Bindable<int>();
+
+            private int nextLayoutPosition;
 
             public JudgementFlow()
             {
@@ -109,16 +108,34 @@ namespace osu.Game.Screens.Play.HUD.HitErrorMeters
 
             public void Push(HitErrorShape shape)
             {
-                Add(shape);
+                if (Children.Count == 0)
+                    nextLayoutPosition = 0;
+
+                Insert(--nextLayoutPosition, shape);
                 removeExtraJudgements();
             }
 
             private void removeExtraJudgements()
             {
-                var remainingChildren = Children.Where(c => !c.IsRemoved);
+                int maxCount = JudgementCount.Value;
 
-                while (remainingChildren.Count() > JudgementCount.Value)
-                    remainingChildren.First().Remove();
+                if (Children.Count <= maxCount)
+                    return;
+
+                int kept = 0;
+
+                for (int i = Children.Count - 1; i >= 0; i--)
+                {
+                    var child = Children[i];
+
+                    if (child.IsRemoved)
+                        continue;
+
+                    if (kept < maxCount)
+                        kept++;
+                    else
+                        child.Remove();
+                }
             }
 
             private void updateMetrics()
