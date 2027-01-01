@@ -38,8 +38,12 @@ namespace osu.Game.Tests.NonVisual
 
             Assert.That(english, Has.Length.GreaterThan(150));
 
-            foreach (var language in System.Enum.GetValues<Language>().Where(l => l != Language.en && l != Language.debug))
+            foreach (var language in System.Enum.GetValues<Language>().Where(l => l != Language.en))
             {
+#if DEBUG
+                if (language == Language.debug)
+                    continue;
+#endif
                 // A culture's own files and its parents' (zh-TW → zh-Hant), never the English fallback.
                 var own = new HashSet<string>();
                 for (var culture = new CultureInfo(language.ToCultureCode()); culture.Name.Length > 0; culture = culture.Parent)
