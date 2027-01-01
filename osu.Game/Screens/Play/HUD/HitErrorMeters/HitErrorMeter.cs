@@ -41,6 +41,8 @@ namespace osu.Game.Screens.Play.HUD.HitErrorMeters
 
         private Bindable<float> userScale;
 
+        protected virtual bool SupportsUserScale => true;
+
         [BackgroundDependencyLoader(true)]
         private void load(DrawableRuleset drawableRuleset, OsuConfigManager config)
         {
@@ -49,7 +51,8 @@ namespace osu.Game.Screens.Play.HUD.HitErrorMeters
             // This is to allow the visual state to be correct after HUD comes visible after being hidden.
             AlwaysPresent = true;
 
-            userScale = config?.GetBindable<float>(OsuSetting.HitErrorMeterScale);
+            if (SupportsUserScale)
+                userScale = config?.GetBindable<float>(OsuSetting.HitErrorMeterScale);
         }
 
         /// <summary>The skin's layout set <see cref="Drawable.Scale"/> to its own: the player's size goes on top again.</summary>

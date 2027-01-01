@@ -96,6 +96,8 @@ namespace osu.Game.Tests.Visual.Gameplay
         {
             BarHitErrorMeter meter = null;
 
+            AddStep("set hit windows", () => drawableRuleset.HitWindows = new OsuHitWindows());
+
             AddStep("size 200%", () => config.SetValue(Configuration.OsuSetting.HitErrorMeterScale, 2f));
             AddStep("create meter at skin scale 1.5", () =>
             {

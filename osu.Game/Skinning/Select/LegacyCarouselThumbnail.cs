@@ -78,7 +78,7 @@ namespace osu.Game.Skinning.Select
             [BackgroundDependencyLoader]
             private void load()
             {
-                Texture = working.GetBackground();
+                Texture = working.GetThumbnailBackground();
             }
         }
     }

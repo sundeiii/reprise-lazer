@@ -74,6 +74,7 @@ namespace osu.Game.Beatmaps
         protected abstract IBeatmap GetBeatmap();
         public abstract Texture GetBackground();
         public virtual Texture GetPanelBackground() => GetBackground();
+        public virtual Texture GetThumbnailBackground() => GetBackground();
         protected abstract Track GetBeatmapTrack();
 
         /// <summary>

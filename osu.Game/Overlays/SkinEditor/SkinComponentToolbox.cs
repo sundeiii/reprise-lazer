@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
@@ -58,22 +59,36 @@ namespace osu.Game.Overlays.SkinEditor
 
         public void ReloadComponents()
         {
-            fill.Clear();
+            // A component being added or removed changes availability, but does not invalidate every preview.
+            var previousButtons = fill.OfType<ToolboxComponentButton>().ToDictionary(b => b.Component.GetType());
+            fill.Clear(false);
 
             var skinnableTypes = SerialisedDrawableInfo.GetAllAvailableDrawables(ruleset);
             foreach (var type in skinnableTypes)
-                attemptAddComponent(type);
+                attemptAddComponent(type, previousButtons);
+
+            foreach (var button in previousButtons.Values)
+                button.Dispose();
         }
 
-        private void attemptAddComponent(Type type)
+        private void attemptAddComponent(Type type, Dictionary<Type, ToolboxComponentButton> previousButtons)
         {
+            previousButtons.Remove(type, out var previousButton);
+            Drawable? instance = previousButton?.Component;
             try
             {
-                Drawable instance = (Drawable)Activator.CreateInstance(type)!;
+                instance ??= (Drawable)Activator.CreateInstance(type)!;
 
-                if (!((ISerialisableDrawable)instance).CanBePlaced(target.Components)) return;
+                if (!((ISerialisableDrawable)instance).CanBePlaced(target.Components))
+                {
+                    if (previousButton != null)
+                        previousButton.Dispose();
+                    else
+                        instance.Dispose();
+                    return;
+                }
 
-                fill.Add(new ToolboxComponentButton(instance, target)
+                fill.Add(previousButton ?? new ToolboxComponentButton(instance, target)
                 {
                     RequestPlacement = t => RequestPlacement?.Invoke(t),
                     Expanding = contractOtherButtons,
@@ -103,6 +118,8 @@ namespace osu.Game.Overlays.SkinEditor
 
         public partial class ToolboxComponentButton : OsuButton
         {
+            internal Drawable Component => component;
+
             public Action<Type>? RequestPlacement;
             public Action<ToolboxComponentButton>? Expanding;
 

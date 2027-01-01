@@ -32,6 +32,8 @@ namespace osu.Game.Rulesets.Osu.HUD
     [Cached]
     public partial class AimErrorMeter : HitErrorMeter
     {
+        protected override bool SupportsUserScale => false;
+
         [SettingSource(typeof(AimErrorMeterStrings), nameof(AimErrorMeterStrings.HitMarkerSize), nameof(AimErrorMeterStrings.HitMarkerSizeDescription))]
         public BindableNumber<float> HitMarkerSize { get; } = new BindableNumber<float>(7f)
         {

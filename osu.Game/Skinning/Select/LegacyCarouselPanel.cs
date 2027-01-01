@@ -215,6 +215,12 @@ namespace osu.Game.Skinning.Select
             // skin's letter, or the fallback one, depending on which had loaded when its scores came in).
             updateGrade();
 
+            if (stars.Count > 0)
+            {
+                createStars();
+                DisplayedStarRating = displayedStarRating;
+            }
+
             if (IsLoaded)
                 updateState(false);
         }
@@ -267,7 +273,6 @@ namespace osu.Game.Skinning.Select
             topRank = null;
             grade.Texture = null;
             grade.Size = Vector2.Zero;
-            stars.Clear();
             showsDifficulty = false;
 
             switch (Item?.Model)
@@ -305,6 +310,7 @@ namespace osu.Game.Skinning.Select
             scoreSubscription?.Dispose();
             scoreSubscription = null;
             unbindStars();
+            thumbnail.Beatmap = null;
             item = null;
         }
 
@@ -316,7 +322,6 @@ namespace osu.Game.Skinning.Select
             starDifficulty = null;
             shownStarRating = -1;
             ClearTransforms(false, nameof(DisplayedStarRating));
-            starFills.Clear();
         }
 
         private void showBeatmap(BeatmapInfo beatmap, BeatmapSetInfo set, bool isDifficulty)
@@ -352,8 +357,7 @@ namespace osu.Game.Skinning.Select
             bool first = shownStarRating < 0;
             shownStarRating = rating;
 
-            if (stars.Count == 0)
-                createStars();
+            createStars();
 
             // The first rating straight away; one for other mods glides there.
             if (first)
@@ -384,11 +388,19 @@ namespace osu.Game.Skinning.Select
 
         // The rating's stars over the faint ones.
         private readonly List<Sprite> starFills = new List<Sprite>();
+        private Texture? starTexture;
 
         // Stable's: 10 faint stars, the rating's ones over them (the last one partly), at 60%.
         private void createStars()
         {
             var texture = skin.GetTexture(@"star");
+
+            if (ReferenceEquals(texture, starTexture) && stars.Count > 0)
+                return;
+
+            stars.Clear();
+            starFills.Clear();
+            starTexture = texture;
 
             if (texture == null)
                 return;

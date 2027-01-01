@@ -43,8 +43,14 @@ namespace osu.Game.Overlays.SkinEditor
                 return;
 
             var skinnableInfos = firstTarget.CreateSerialisedInfo().ToArray();
-            string json = JsonConvert.SerializeObject(skinnableInfos, new JsonSerializerSettings { Formatting = Formatting.Indented });
+            string json = JsonConvert.SerializeObject(skinnableInfos);
             stream.Write(Encoding.UTF8.GetBytes(json));
+        }
+
+        protected override void Dispose(bool isDisposing)
+        {
+            components?.UnbindAll();
+            base.Dispose(isDisposing);
         }
 
         protected override void ApplyStateChange(byte[] previousState, byte[] newState)

@@ -14,6 +14,9 @@ using osu.Framework.Input.Events;
 using osu.Game.Rulesets.Osu.Judgements;
 using osu.Game.Rulesets.Osu.Objects;
 using NUnit.Framework;
+using osu.Framework.Allocation;
+using osu.Game.Configuration;
+using osu.Game.Skinning;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Utils;
 using osu.Framework.Threading;
@@ -27,6 +30,9 @@ namespace osu.Game.Rulesets.Osu.Tests
         private ScoreProcessor scoreProcessor = null!;
 
         private TestAimErrorMeter aimErrorMeter = null!;
+
+        [Resolved]
+        private OsuConfigManager config { get; set; } = null!;
 
         private CircularContainer gameObject = null!;
 
@@ -110,6 +116,22 @@ namespace osu.Game.Rulesets.Osu.Tests
             // the division by 2 is because CS=5 applies a 0.5x (plus fudge) multiplier to `OBJECT_RADIUS`
             aimErrorMeter.AddPoint((gameObject.ToLocalSpace(e.ScreenSpaceMouseDownPosition) - new Vector2(OsuHitObject.OBJECT_RADIUS)) / 2);
             return true;
+        }
+
+        [Test]
+        public void TestTimingMeterScaleDoesNotResizeAimMeter()
+        {
+            AddStep("timing meter size 200%", () => config.SetValue(OsuSetting.HitErrorMeterScale, 2f));
+            AddUntilStep("aim meter keeps its scale", () => aimErrorMeter.IsLoaded && aimErrorMeter.Scale == new Vector2(2));
+            AddStep("apply aim meter layout", () => aimErrorMeter.ApplySerialisedInfo(new SerialisedDrawableInfo
+            {
+                Type = typeof(AimErrorMeter),
+                Scale = new Vector2(1.5f),
+            }));
+            AddStep("timing meter size 50%", () => config.SetValue(OsuSetting.HitErrorMeterScale, 0.5f));
+            AddAssert("aim meter stays at skin size", () => aimErrorMeter.Scale == new Vector2(1.5f));
+            AddAssert("saved aim size unchanged", () => aimErrorMeter.CreateSerialisedInfo().Scale == new Vector2(1.5f));
+            AddStep("reset timing meter size", () => config.SetValue(OsuSetting.HitErrorMeterScale, 1f));
         }
 
         [Test]

@@ -75,6 +75,38 @@ namespace osu.Game.Tests.Visual.Gameplay
         }
 
         [Test]
+        public void TestUnchangedPreviewsAreReused()
+        {
+            SkinComponentToolbox toolbox = null!;
+            SkinComponentToolbox.ToolboxComponentButton[] buttons = null!;
+            AddUntilStep("toolbox loaded", () => (toolbox = skinEditor.ChildrenOfType<SkinComponentToolbox>().FirstOrDefault()!) != null
+                                                && toolbox.ChildrenOfType<SkinComponentToolbox.ToolboxComponentButton>().Any());
+            AddStep("remember previews", () => buttons = toolbox.ChildrenOfType<SkinComponentToolbox.ToolboxComponentButton>().ToArray());
+            AddStep("refresh availability", () => toolbox.ReloadComponents());
+            AddAssert("same previews retained", () => toolbox.ChildrenOfType<SkinComponentToolbox.ToolboxComponentButton>().SequenceEqual(buttons));
+        }
+
+        [Test]
+        public void TestChangeNotificationDoesNotMultiply()
+        {
+            int notifications = 0;
+            AddStep("count change notifications", () => skinEditor.OnStateChange += () => notifications++);
+            AddUntilStep("components ready", () => targetContainer.ComponentsLoaded && targetContainer.Components.Any());
+
+            for (int i = 0; i < 5; i++)
+            {
+                AddStep("move a component", () =>
+                {
+                    notifications = 0;
+                    skinEditor.BeginChange();
+                    ((Drawable)targetContainer.Components.First()).Position += new Vector2(1, 0);
+                    skinEditor.EndChange();
+                });
+                AddAssert("one notification", () => notifications == 1);
+            }
+        }
+
+        [Test]
         public void TestDragSelection()
         {
             BigBlackBox box1 = null!;

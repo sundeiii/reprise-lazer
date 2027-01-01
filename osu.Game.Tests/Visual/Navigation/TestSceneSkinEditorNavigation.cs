@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -18,10 +19,12 @@ using osu.Framework.Testing;
 using osu.Framework.Threading;
 using osu.Game.Online.API;
 using osu.Game.Beatmaps;
+using osu.Game.Database;
 using osu.Game.Overlays.Dialog;
 using osu.Game.Overlays.Mods;
 using osu.Game.Overlays.Settings;
 using osu.Game.Overlays.SkinEditor;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Rulesets.Osu.Mods;
@@ -42,6 +45,39 @@ namespace osu.Game.Tests.Visual.Navigation
         private ModSelectOverlay modSelect => Game.ChildrenOfType<ModSelectOverlay>().First();
 
         private SkinEditor skinEditor => Game.ChildrenOfType<SkinEditor>().FirstOrDefault();
+
+        [Test]
+        public void TestRepeatedExternalEditingRequests()
+        {
+            openSkinEditor();
+            AddUntilStep("skin is mutable", () => !Game.Dependencies.Get<SkinManager>().CurrentSkin.Value.SkinInfo.Value.Protected);
+
+            Task<Task> first = null;
+            Task<Task> duplicate = null;
+            Task completion = null;
+            ExternalEditOverlay overlay = null;
+
+            // Repeat after cleanup to verify a new edit can start, too.
+            for (int i = 0; i < 2; i++)
+            {
+                AddStep("begin twice while exporting", () =>
+                {
+                    overlay = Game.ChildrenOfType<ExternalEditOverlay>().Single();
+                    var skin = Game.Dependencies.Get<SkinManager>().CurrentSkin.Value.SkinInfo.PerformRead(s => s.Detach());
+                    first = overlay.Begin(skin);
+                    duplicate = overlay.Begin(skin);
+                });
+                AddUntilStep("export complete", () => first.IsCompleted && duplicate.IsCompleted);
+                AddAssert("same operation returned", () => ReferenceEquals(completion = first.GetAwaiter().GetResult(), duplicate.GetAwaiter().GetResult()));
+                AddStep("begin again while mounted", () => duplicate = overlay.Begin(Game.Dependencies.Get<SkinManager>().CurrentSkin.Value.SkinInfo.PerformRead(s => s.Detach())));
+                AddUntilStep("mounted request completed", () => duplicate.IsCompleted);
+                AddAssert("still the same operation", () => ReferenceEquals(completion, duplicate.GetAwaiter().GetResult()));
+                AddUntilStep("finish button ready", () => overlay.ChildrenOfType<DangerousRoundedButton>().SingleOrDefault()?.Enabled.Value == true);
+                AddStep("finish edit", () => overlay.ChildrenOfType<DangerousRoundedButton>().Single().TriggerClick());
+                AddUntilStep("cleanup complete", () => completion.IsCompletedSuccessfully);
+                AddAssert("skin selection enabled", () => !Game.Dependencies.Get<SkinManager>().CurrentSkin.Disabled);
+            }
+        }
 
         [Test]
         public void TestEditComponentFromGameplayScene()

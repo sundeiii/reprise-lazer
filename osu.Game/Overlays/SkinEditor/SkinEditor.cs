@@ -49,7 +49,7 @@ namespace osu.Game.Overlays.SkinEditor
 
         public readonly BindableList<ISerialisableDrawable> SelectedComponents = new BindableList<ISerialisableDrawable>();
 
-        public bool ExternalEditInProgress => externalEditOperation != null && !externalEditOperation.IsCompleted;
+        public bool ExternalEditInProgress => beginningExternalEdit || (externalEditOperation != null && !externalEditOperation.IsCompleted);
 
         protected override bool StartHidden => true;
 
@@ -112,6 +112,7 @@ namespace osu.Game.Overlays.SkinEditor
         private ExternalEditOverlay? externalEditOverlay { get; set; }
 
         private Task? externalEditOperation;
+        private bool beginningExternalEdit;
 
         public SkinEditor()
         {
@@ -289,11 +290,22 @@ namespace osu.Game.Overlays.SkinEditor
 
         private async Task editExternally()
         {
-            Save();
+            if (ExternalEditInProgress)
+                return;
 
-            var skin = currentSkin.Value.SkinInfo.PerformRead(s => s.Detach());
+            beginningExternalEdit = true;
+            try
+            {
+                Save();
 
-            externalEditOperation = await externalEditOverlay!.Begin(skin).ConfigureAwait(false);
+                var skin = currentSkin.Value.SkinInfo.PerformRead(s => s.Detach());
+
+                externalEditOperation = await externalEditOverlay!.Begin(skin).ConfigureAwait(false);
+            }
+            finally
+            {
+                beginningExternalEdit = false;
+            }
         }
 
         public bool OnPressed(KeyBindingPressEvent<PlatformAction> e)
@@ -449,7 +461,9 @@ namespace osu.Game.Overlays.SkinEditor
 
             void bindSkinnableContainer(SkinnableContainer skinnableContainer)
             {
+                changeHandler?.Dispose();
                 changeHandler = new SkinEditorChangeHandler(skinnableContainer);
+                changeHandler.OnStateChange += () => OnStateChange?.Invoke();
                 changeHandler.CanUndo.BindValueChanged(v => undoMenuItem.Action.Disabled = !v.NewValue, true);
                 changeHandler.CanRedo.BindValueChanged(v => redoMenuItem.Action.Disabled = !v.NewValue, true);
 
@@ -497,11 +511,6 @@ namespace osu.Game.Overlays.SkinEditor
             // See https://github.com/ppy/osu/blob/8e6a4559e3ae8c9892866cf9cf8d4e8d1b72afd0/osu.Game/Skinning/SkinReloadableDrawable.cs#L76.
             Schedule(() =>
             {
-                var targetContainer = getTarget(selectedTarget.Value);
-
-                if (targetContainer != null)
-                    changeHandler = new SkinEditorChangeHandler(targetContainer);
-
                 hasBegunMutating = true;
 
                 // Reload sidebar components.
@@ -796,6 +805,7 @@ namespace osu.Game.Overlays.SkinEditor
 
         protected override void Dispose(bool isDisposing)
         {
+            changeHandler?.Dispose();
             base.Dispose(isDisposing);
 
             game?.UnregisterImportHandler(this);
@@ -847,9 +857,6 @@ namespace osu.Game.Overlays.SkinEditor
             // Change handler may change between begin and end, which can cause unbalanced operations.
             // Let's track the one that was used when beginning the change so we can call EndChange on it specifically.
             (beginChangeHandler = changeHandler)?.BeginChange();
-
-            if (beginChangeHandler != null)
-                beginChangeHandler.OnStateChange += OnStateChange;
         }
 
         public void EndChange() => beginChangeHandler?.EndChange();

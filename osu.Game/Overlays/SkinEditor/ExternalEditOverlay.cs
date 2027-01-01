@@ -105,7 +105,10 @@ namespace osu.Game.Overlays.SkinEditor
         public async Task<Task> Begin(SkinInfo skinInfo)
         {
             if (taskCompletionSource != null)
-                throw new InvalidOperationException("Cannot start multiple concurrent external edits!");
+                return taskCompletionSource.Task;
+
+            // Reserve the operation before exporting, so another request cannot start a second export.
+            var completion = taskCompletionSource = new TaskCompletionSource();
 
             Show();
             showSpinner(EditorStrings.ExternalEditExporting);
@@ -123,7 +126,8 @@ namespace osu.Game.Overlays.SkinEditor
                 setGlobalSkinDisabled(false);
                 Schedule(() => showSpinner(EditorStrings.ExportFailed));
                 Scheduler.AddDelayed(Hide, 1000);
-                return Task.FromException(ex);
+                completion.SetException(ex);
+                return completion.Task;
             }
 
             Schedule(() =>
@@ -173,7 +177,7 @@ namespace osu.Game.Overlays.SkinEditor
                     b.Enabled.Value = true;
                 openDirectory();
             }, 1000);
-            return (taskCompletionSource = new TaskCompletionSource()).Task;
+            return completion.Task;
         }
 
         private void openDirectory()
@@ -216,7 +220,6 @@ namespace osu.Game.Overlays.SkinEditor
                 Scheduler.AddDelayed(Hide, 1000);
                 setGlobalSkinDisabled(false);
                 taskCompletionSource.SetException(ex);
-                taskCompletionSource = null;
                 return;
             }
 
@@ -241,8 +244,6 @@ namespace osu.Game.Overlays.SkinEditor
 
                 Hide();
             });
-            taskCompletionSource.SetResult();
-            taskCompletionSource = null;
         }
 
         private void setGlobalSkinDisabled(bool disabled)
@@ -264,6 +265,8 @@ namespace osu.Game.Overlays.SkinEditor
                 editOperation = null;
                 finishingEdit = false;
                 flow.Children = Array.Empty<Drawable>();
+                taskCompletionSource?.TrySetResult();
+                taskCompletionSource = null;
             });
         }
 

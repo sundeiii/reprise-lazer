@@ -19,6 +19,8 @@ namespace osu.Game.Beatmaps
         /// </summary>
         TextureStore BeatmapPanelTextureStore { get; }
 
+        TextureStore BeatmapThumbnailTextureStore { get; }
+
         /// <summary>
         /// Access a global track store for retrieving beatmap tracks from.
         /// </summary>
